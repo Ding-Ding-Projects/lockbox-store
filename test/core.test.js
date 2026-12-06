@@ -174,3 +174,50 @@ test('a real silent installer runs with its arguments and reports its exit code'
   assert.equal(bad.ok, false);
   assert.equal(bad.exitCode, 5);
 });
+
+test('catalog edits change the install command, rollback restores, and download-only saves files', async () => {
+  const reg = await startFakeRegistry();
+  try {
+    const src = await tmp('lbx-app-');
+    await fsp.writeFile(path.join(src, 'setup.exe'), crypto.randomBytes(5000));
+    const writer = new RegistryClient({ host: reg.host, username: reg.user, password: reg.token });
+    const reader = new RegistryClient({ host: reg.host });
+    const repo = 'alice/catalog';
+    const pw = 'catalog pw';
+    for (const version of ['1.0.0', '1.1.0']) {
+      await lockbox.publishPackage({ client: writer, repo, password: pw, sourceDir: src, meta: { id: 'app', name: 'App', version, command: 'setup.exe', args: '/S' } });
+    }
+
+    const edited = await lockbox.editPackage({ client: writer, repo, password: pw, id: 'app', changes: { description: 'Edited', args: '/S /norestart', requiresAdmin: true, successCodes: '0 1641' } });
+    assert.equal(edited.entry.description, 'Edited');
+    assert.deepEqual(edited.entry.install, { args: '/S /norestart', requiresAdmin: true, successCodes: [0, 1641] });
+    assert.equal(edited.entry.args, '/S', 'the published arguments stay, so the package still verifies');
+    await assert.rejects(lockbox.editPackage({ client: writer, repo, password: pw, id: 'app', changes: { command: '' } }), /command/);
+
+    let ran = null;
+    const stored = await lockbox.readCatalog(reader, repo, pw);
+    const r = await lockbox.installPackage({ client: reader, repo, password: pw, entry: stored.packages[0], runner: async (o) => { ran = o; return { ok: true, exitCode: 0 }; } });
+    assert.equal(r.ok, true);
+    assert.equal(ran.args, '/S /norestart');
+    assert.equal(ran.requiresAdmin, true);
+    assert.deepEqual(ran.successCodes, [0, 1641]);
+
+    // Editing back to the published values clears the override.
+    const back = await lockbox.editPackage({ client: writer, repo, password: pw, id: 'app', changes: { args: '/S', requiresAdmin: false, successCodes: '0 3010' } });
+    assert.equal(back.entry.install, undefined);
+
+    const rolled = await lockbox.rollbackPackage({ client: writer, repo, password: pw, id: 'app', version: '1.0.0' });
+    assert.equal(rolled.entry.version, '1.0.0');
+    assert.equal(rolled.entry.history[0].version, '1.1.0');
+    const again = await lockbox.rollbackPackage({ client: writer, repo, password: pw, id: 'app', version: '1.1.0' });
+    assert.equal(again.entry.version, '1.1.0');
+    await assert.rejects(lockbox.rollbackPackage({ client: writer, repo, password: pw, id: 'app', version: '9' }), /not in the history/);
+
+    const dest = await tmp('lbx-save-');
+    const saved = await lockbox.savePackage({ client: reader, repo, password: pw, entry: again.entry, destDir: dest });
+    assert.equal(saved.files, 1);
+    assert.deepEqual(await fsp.readFile(path.join(dest, 'setup.exe')), await fsp.readFile(path.join(src, 'setup.exe')));
+    assert.deepEqual(await fsp.readdir(dest), ['setup.exe'], 'no staging folder is left behind');
+    await assert.rejects(lockbox.savePackage({ client: reader, repo, password: pw, entry: again.entry, destDir: dest }), /already exist/);
+  } finally { await reg.close(); }
+});

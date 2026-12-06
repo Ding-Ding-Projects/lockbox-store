@@ -3,3 +3,4 @@
 [Back to feature documentation](../README.md)
 
 - [Installing a package](installing.md)
+- [Installing several packages, downloading, and updates](downloads.md)

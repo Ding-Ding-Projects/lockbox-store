@@ -1,11 +1,11 @@
 'use strict';
 /* global RegexBuilder, i18n */
 const api = window.lockbox;
-const { t } = i18n;
+const { t, tf } = i18n;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { settings: {}, catalog: null, selected: null, installing: null, hasSaved: [] };
+const state = { settings: {}, catalog: null, selected: null, installing: null, hasSaved: [], picked: new Set(), catPicked: new Set(), stab: 'all', installed: { packages: {}, history: [] }, queue: null };
 
 // ---------- helpers ----------
 function fmtBytes(n) {
@@ -150,6 +150,8 @@ function onUnlocked() {
   $('#lock-btn').hidden = false;
   $('#catalog-status').textContent = `${state.catalog.name} · ${state.settings.repository} · updated ${new Date(state.catalog.updatedAt).toLocaleString('en-GB', { hour12: false })}`;
   renderList();
+  renderCatalog();
+  renderInstalled();
 }
 
 $('#lock-btn').addEventListener('click', async () => {
@@ -160,6 +162,9 @@ $('#lock-btn').addEventListener('click', async () => {
   $('#unlock-form').hidden = false;
   $('#lock-btn').hidden = true;
   $('#catalog-status').textContent = t('locked');
+  state.picked.clear();
+  state.catPicked.clear();
+  renderCatalog();
 });
 $('#refresh-btn').addEventListener('click', async () => {
   try { state.catalog = await call(api.loadCatalog({})); onUnlocked(); toast('Catalog refreshed.'); } catch (err) { toast(err.message, 'error'); }
@@ -168,7 +173,8 @@ $('#refresh-btn').addEventListener('click', async () => {
 function visiblePackages() {
   if (!state.catalog) return [];
   const m = storeRx.matcher();
-  const list = state.catalog.packages.filter((p) => m(`${p.name} ${p.id} ${p.publisher} ${p.description} ${p.version}`));
+  let list = state.catalog.packages.filter((p) => m(`${p.name} ${p.id} ${p.publisher} ${p.description} ${p.version}`));
+  if (state.stab === 'updates') list = list.filter((p) => hasUpdate(p));
   const sort = $('#store-sort').value;
   if (sort === 'new') list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   else if (sort === 'size') list.sort((a, b) => b.size - a.size);
@@ -191,6 +197,7 @@ function renderList() {
   if (!list.length) { ul.append(el('li', { class: 'empty' }, t('noMatch'))); return; }
   list.forEach((p, i) => {
     const li = el('li', { style: `--i:${Math.min(i, 20)}` },
+      el('input', { type: 'checkbox', class: 'pick', 'aria-label': `Select ${p.name}`, checked: state.picked.has(p.id), onchange: (e) => { if (e.target.checked) state.picked.add(p.id); else state.picked.delete(p.id); renderBulk(); } }),
       el('button', {
         class: `pkg${state.selected === p.id ? ' sel' : ''}`,
         'aria-pressed': String(state.selected === p.id),
@@ -198,10 +205,12 @@ function renderList() {
         oncontextmenu: (e) => { e.preventDefault(); state.selected = p.id; renderList(); renderDetail(); doInstall(p); },
       },
       avatar(p.name),
-      el('span', { class: 'pkg-text' }, el('strong', {}, p.name), el('small', {}, `${p.version} · ${p.publisher || p.id} · ${fmtBytes(p.size)}`)),
-      p.requiresAdmin ? el('span', { class: 'chip small', title: 'Requires administrator' }, 'Admin') : null));
+      el('span', { class: 'pkg-text' }, el('strong', {}, p.name), el('small', {}, `${p.version} · ${p.publisher || p.id} · ${fmtBytes(p.size)}`),
+        hasUpdate(p) ? el('span', { class: 'tag upd' }, `${t('updateAvailable')}: ${state.installed.packages[p.id].version} → ${p.version}`) : null),
+      inst(p).requiresAdmin ? el('span', { class: 'chip small', title: 'Requires administrator' }, 'Admin') : null));
     ul.append(li);
   });
+  renderBulk();
   renderDetail();
 }
 
@@ -217,12 +226,15 @@ function renderDetail() {
       el('dt', {}, 'Version'), el('dd', {}, p.version),
       el('dt', {}, 'Download'), el('dd', {}, fmtBytes(p.size)),
       el('dt', {}, 'Installed size'), el('dd', {}, `${fmtBytes(p.payloadSize)} in ${p.fileCount} files`),
-      el('dt', {}, 'Command'), el('dd', { class: 'mono' }, `${p.command} ${p.args}`.trim()),
-      el('dt', {}, 'Success codes'), el('dd', {}, p.successCodes.join(', ')),
+      el('dt', {}, 'Command'), el('dd', { class: 'mono' }, `${inst(p).command} ${inst(p).args}`.trim()),
+      el('dt', {}, 'Success codes'), el('dd', {}, inst(p).successCodes.join(', ')),
+      state.installed.packages[p.id] ? [el('dt', {}, 'On this computer'), el('dd', {}, `${state.installed.packages[p.id].version} · ${new Date(state.installed.packages[p.id].at).toLocaleString('en-GB', { hour12: false })}`)] : null,
       el('dt', {}, 'Published'), el('dd', {}, new Date(p.createdAt).toLocaleString('en-GB', { hour12: false })),
       p.history?.length ? [el('dt', {}, 'Earlier versions'), el('dd', {}, p.history.map((h) => h.version).join(', '))] : null),
-    p.requiresAdmin ? el('p', { class: 'chip warnchip' }, 'Requires administrator: Windows will ask for your consent.') : null,
-    el('div', { class: 'row' }, el('button', { class: 'btn filled', id: 'install-btn', onclick: () => doInstall(p), disabled: state.installing ? true : false }, t('install'))),
+    inst(p).requiresAdmin ? el('p', { class: 'chip warnchip' }, 'Requires administrator: Windows will ask for your consent.') : null,
+    el('div', { class: 'row' },
+      el('button', { class: 'btn filled', id: 'install-btn', onclick: () => doInstall(p), disabled: state.installing ? true : false }, hasUpdate(p) ? t('update') : state.installed.packages[p.id] ? t('reinstall') : t('install')),
+      el('button', { class: 'btn tonal', id: 'save-btn', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: state.installing ? true : false }, t('downloadOnly'))),
     el('ol', { class: 'stages', id: 'install-stages', hidden: true }),
   );
 }
@@ -275,6 +287,7 @@ async function doInstall(p) {
     state.installing = null;
     const btn = $('#install-btn');
     if (btn) btn.disabled = false;
+    await refreshInstalled();
   }
 }
 
@@ -402,11 +415,365 @@ $('#builder-form').addEventListener('submit', async (e) => {
   } finally { off(); btn.disabled = false; }
 });
 
+// ---------- shared catalog helpers ----------
+// The install settings that actually run: catalog edits override what was published.
+function inst(p) { return { command: p.command, args: p.args, requiresAdmin: p.requiresAdmin, successCodes: p.successCodes, ...(p.install || {}) }; }
+function hasUpdate(p) { const r = state.installed.packages[p.id]; return Boolean(r && r.version !== p.version); }
+function day(iso) { return iso ? new Date(iso).toLocaleString('en-GB', { hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; }
+// Narrow screens show table rows as cards; each cell carries its column name.
+function labelCells(table) {
+  const heads = $$('thead th', table).map((th) => th.textContent.trim());
+  $$('tbody tr', table).forEach((tr) => [...tr.children].forEach((td, i) => { if (heads[i]) td.dataset.label = heads[i]; }));
+}
+function selectTab(container, attr, value) {
+  $$('[role="tab"]', container).forEach((b) => b.setAttribute('aria-selected', String(b.dataset[attr] === value)));
+}
+// Arrow keys move between tabs, as on every tab list.
+function tabKeys(container) {
+  container.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const tabs = $$('[role="tab"]', container);
+    let i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+    else i = e.key === 'Home' ? 0 : tabs.length - 1;
+    tabs[i].focus();
+    tabs[i].click();
+    e.preventDefault();
+  });
+}
+
+// ---------- store tabs, selection, queue, installed ----------
+async function refreshInstalled() {
+  try { state.installed = await call(api.getInstalled()); } catch { /* the installed list is optional */ }
+  if (state.catalog) { renderList(); renderInstalled(); }
+}
+function setStoreTab(tab) {
+  state.stab = tab;
+  selectTab($('#store-tabs'), 'stab', tab);
+  const showTable = tab === 'installed';
+  $('#store-grid').hidden = showTable;
+  $('#installed-panel').hidden = !showTable;
+  $('#store-body > .toolbar').hidden = showTable;
+  $('#store-bulk').hidden = showTable || !state.picked.size;
+  renderList();
+  renderInstalled();
+}
+$$('#store-tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setStoreTab(b.dataset.stab)));
+tabKeys($('#store-tabs'));
+
+function renderBulk() {
+  const n = state.picked.size;
+  $('#store-bulk').hidden = !n || state.stab === 'installed';
+  $('#store-bulk-n').textContent = tf('nSelected', { n });
+  $('#store-bulk-install').disabled = Boolean(state.installing);
+  $('#store-bulk-save').disabled = Boolean(state.installing);
+}
+function pickedEntries() { return state.catalog ? state.catalog.packages.filter((p) => state.picked.has(p.id)) : []; }
+$('#store-bulk-clear').addEventListener('click', () => { state.picked.clear(); renderList(); });
+$('#store-bulk-install').addEventListener('click', () => runQueue(pickedEntries().map((entry) => ({ entry, mode: 'install' }))));
+$('#store-bulk-save').addEventListener('click', async () => {
+  const parent = await call(api.pickFolder());
+  if (!parent) return;
+  const sep = parent.includes('\\') ? '\\' : '/';
+  runQueue(pickedEntries().map((entry) => ({ entry, mode: 'save', destDir: `${parent}${sep}${entry.id}-${entry.version}` })));
+});
+$('#update-all').addEventListener('click', () => {
+  const list = state.catalog ? state.catalog.packages.filter(hasUpdate) : [];
+  if (!list.length) { toast(t('upToDate')); return; }
+  runQueue(list.map((entry) => ({ entry, mode: 'install' })));
+});
+
+function renderQueue() {
+  const q = state.queue;
+  $('#queue').hidden = !q;
+  if (!q) return;
+  $('#queue-sub').textContent = q.finished ? tf('queueDone', { ok: q.items.filter((x) => x.state === 'done').length, n: q.items.length }) : tf('queueSub', { time: q.started });
+  $('#queue-cancel').hidden = q.finished;
+  $('#queue-list').replaceChildren(...q.items.map((it) => el('li', { class: it.state },
+    el('strong', {}, `${it.entry.name} ${it.entry.version}`),
+    el('span', { class: `tag ${it.state === 'done' ? 'ok' : it.state === 'failed' ? 'err' : 'neutral'}` }, it.badge || t('waiting')),
+    el('small', {}, it.info || (it.mode === 'save' ? tf('saveTo', { path: it.destDir || '...' }) : t('waiting'))),
+    el('span', { class: 'bar', 'aria-hidden': 'true' }, el('span', { style: `width:${Math.round((it.frac || 0) * 100)}%` })))));
+}
+$('#queue-cancel').addEventListener('click', () => { if (state.queue) state.queue.cancel = true; });
+
+// Runs installs and downloads one at a time. A single install keeps the full
+// result screen; several end with one summary.
+async function runQueue(items) {
+  if (state.installing || !items.length) return;
+  if (items.length === 1 && items[0].mode === 'install') { doInstall(items[0].entry); return; }
+  const q = { items: items.map((x) => ({ ...x, state: 'waiting' })), started: clock(), cancel: false, finished: false };
+  state.queue = q;
+  state.installing = 'queue';
+  renderBulk();
+  renderDetail();
+  renderQueue();
+  const begin = Date.now();
+  let current = null;
+  const off = api.onInstallProgress((ev) => {
+    if (!current || ev.id !== current.entry.id) return;
+    if (ev.stage === 'download') { current.frac = ev.total ? ev.done / ev.total : 0; current.info = tf('downloading', { done: fmtBytes(ev.done), total: fmtBytes(ev.total) }); }
+    else if (ev.stage === 'run') { current.frac = 1; current.info = tf('running', { cmd: ev.command }); }
+    renderQueue();
+  });
+  for (const it of q.items) {
+    if (q.cancel) { it.state = 'cancelled'; it.badge = t('cancelled'); continue; }
+    current = it;
+    it.state = 'running';
+    it.badge = '...';
+    renderQueue();
+    const t0 = Date.now();
+    try {
+      if (it.mode === 'save') {
+        const r = await call(api.save({ entry: it.entry, destDir: it.destDir }));
+        if (r.cancelled) { it.state = 'cancelled'; it.badge = t('cancelled'); continue; }
+        it.state = 'done'; it.badge = '✓'; it.frac = 1;
+        it.info = tf('doneSave', { path: r.destDir });
+      } else {
+        const r = await call(api.install({ entry: it.entry }));
+        it.state = r.ok ? 'done' : 'failed';
+        it.badge = r.ok ? '✓' : `exit ${r.exitCode}`;
+        it.frac = 1;
+        it.info = r.ok ? tf('doneInstall', { code: r.exitCode, time: fmtMs(r.totalMs ?? (Date.now() - t0)) }) + (r.rebootRequired ? ` · ${t('restartNeeded')}` : '')
+          : tf('failedItem', { msg: r.cancelled ? 'administrator consent was cancelled' : r.error || `exit code ${r.exitCode}` });
+        it.result = r;
+      }
+    } catch (err) {
+      it.state = 'failed'; it.badge = '✕'; it.info = tf('failedItem', { msg: err.message });
+    }
+    renderQueue();
+  }
+  off();
+  q.finished = true;
+  state.installing = null;
+  state.picked.clear();
+  renderQueue();
+  await refreshInstalled();
+  renderDetail();
+  const ok = q.items.filter((x) => x.state === 'done').length;
+  const failed = q.items.filter((x) => x.state === 'failed');
+  takeover(!failed.length && ok > 0, tf('queueDone', { ok, n: q.items.length }), [
+    ...q.items.map((x) => [`${x.entry.name} ${x.entry.version}`, x.info || x.badge]),
+    ['Time taken', fmtMs(Date.now() - begin)], ['Finished', clock()],
+  ], failed.flatMap((x) => x.result?.outputTail?.slice(-5) || []), failed.length ? 'The packages that failed are listed above with their exit codes. Install them one at a time to see the full output.' : '');
+}
+
+function renderInstalled() {
+  const db = state.installed;
+  const ids = Object.keys(db.packages);
+  const byId = new Map((state.catalog?.packages || []).map((p) => [p.id, p]));
+  const updates = ids.filter((id) => byId.has(id) && byId.get(id).version !== db.packages[id].version);
+  $('#upd-count').hidden = !updates.length;
+  $('#upd-count').textContent = String(updates.length);
+  $('#installed-sub').textContent = tf('installedSub', { n: ids.length, u: updates.length });
+  $('#update-all').disabled = !updates.length || Boolean(state.installing);
+  const rows = ids.sort((a, b) => db.packages[a].name.localeCompare(db.packages[b].name)).map((id, i) => {
+    const rec = db.packages[id];
+    const cur = byId.get(id);
+    const status = !cur ? el('span', { class: 'tag neutral' }, t('notInCatalog'))
+      : cur.version !== rec.version ? el('span', { class: 'tag upd' }, t('updateAvailable')) : el('span', { class: 'tag ok' }, t('upToDate'));
+    return el('tr', { style: `--i:${Math.min(i, 20)}` },
+      el('td', {}, el('strong', {}, rec.name), el('br'), el('small', { class: 'mono' }, id)),
+      el('td', { class: 'mono' }, rec.version),
+      el('td', { class: 'mono' }, cur ? cur.version : '-'),
+      el('td', {}, `${day(rec.at)} · exit ${rec.exitCode}`, rec.rebootRequired ? [' ', el('span', { class: 'tag admin' }, t('restartNeeded'))] : null),
+      el('td', {}, el('span', { class: 'acts' }, status, cur ? el('button', { class: 'btn tonal', onclick: () => doInstall(cur), disabled: Boolean(state.installing) }, cur.version !== rec.version ? t('update') : t('reinstall')) : null)));
+  });
+  $('#installed-rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: '5', class: 'muted' }, t('noInstalled')))]));
+  labelCells($('#installed-rows').closest('table'));
+  const hist = db.history.slice(0, 50);
+  $('#hist-list').replaceChildren(...(hist.length ? hist.map((h) => el('li', {},
+    el('span', {}, el('strong', {}, `${h.name} ${h.version}`), ' ', el('small', {}, `${day(h.at)}${h.ms != null ? ` · ${fmtMs(h.ms)}` : ''}`)),
+    el('span', { class: `tag ${h.ok ? (h.rebootRequired ? 'admin' : 'ok') : 'err'}` }, `exit ${h.exitCode}${h.rebootRequired ? `, ${t('restartNeeded')}` : ''}`)))
+    : [el('li', { class: 'muted' }, t('noHistory'))]));
+}
+$('#hist-clear').addEventListener('click', async () => { state.installed = await call(api.clearInstalled()); renderInstalled(); renderList(); toast(t('noHistory')); });
+
+// ---------- builder tabs and catalog management ----------
+function setBuilderTab(tab) {
+  selectTab($('#builder-tabs'), 'tab', tab);
+  $('#btab-publish').hidden = tab !== 'publish';
+  $('#btab-catalog').hidden = tab !== 'catalog';
+  if (tab === 'catalog') renderCatalog();
+}
+$$('#builder-tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setBuilderTab(b.dataset.tab)));
+tabKeys($('#builder-tabs'));
+$('#mgr-go-unlock').addEventListener('click', () => { show('store'); $('#u-password').focus(); });
+
+const catRx = new RegexBuilder($('#mgr-regex'), $('#mgr-regex-btn'), $('#mgr-search'), () => renderCatalog());
+
+function catVisible() {
+  if (!state.catalog) return [];
+  const m = catRx.matcher();
+  return state.catalog.packages.filter((p) => m(`${p.name} ${p.id} ${p.publisher} ${p.description} ${p.version} ${inst(p).command} ${inst(p).args}`));
+}
+function renderCatalog() {
+  const unlocked = Boolean(state.catalog);
+  $('#mgr-locked').hidden = unlocked;
+  $('#mgr-body').hidden = !unlocked;
+  $('#bt-count').textContent = unlocked ? String(state.catalog.packages.length) : '';
+  if (!unlocked) return;
+  if (!$('#c-user').value) $('#c-user').value = state.settings.pushUser || '';
+  for (const id of [...state.catPicked]) if (!state.catalog.packages.some((p) => p.id === id)) state.catPicked.delete(id);
+  const list = catVisible();
+  const rows = list.map((p, i) => {
+    const r = inst(p);
+    const picked = state.catPicked.has(p.id);
+    return el('tr', { style: `--i:${Math.min(i, 20)}`, class: picked ? 'selrow' : '' },
+      el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Select ${p.name}`, checked: picked, onchange: (e) => { if (e.target.checked) state.catPicked.add(p.id); else state.catPicked.delete(p.id); renderCatalog(); } })),
+      el('td', {}, el('strong', {}, p.name), p.install ? [' ', el('span', { class: 'tag upd' }, t('edited'))] : null, el('br'), el('small', { class: 'mono' }, p.id)),
+      el('td', { class: 'mono' }, p.version),
+      el('td', {}, p.publisher || ''),
+      el('td', {}, fmtBytes(p.size)),
+      el('td', {}, r.requiresAdmin ? el('span', { class: 'tag admin' }, 'Required') : el('span', { class: 'tag neutral' }, 'No')),
+      el('td', {}, day(p.createdAt)),
+      el('td', {}, p.history?.length ? tf('nEarlier', { n: p.history.length }) : t('none')),
+      el('td', {}, el('span', { class: 'acts' },
+        el('button', { class: 'btn tonal', type: 'button', onclick: () => openEdit(p), 'aria-label': `${t('edit')} ${p.name}` }, t('edit')),
+        el('button', { class: 'btn text', type: 'button', onclick: () => newVersion(p), 'aria-label': `${t('newVersion')} ${p.name}` }, t('newVersion')),
+        el('button', { class: 'btn text', type: 'button', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: Boolean(state.installing), 'aria-label': `${t('download')} ${p.name}` }, t('download')),
+        el('button', { class: 'btn text danger-text', type: 'button', onclick: () => openRemove([p]), 'aria-label': `${t('remove')} ${p.name}` }, t('remove')))));
+  });
+  $('#mgr-rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: '9', class: 'muted' }, state.catalog.packages.length ? t('noMatch') : t('emptyCatalog')))]));
+  labelCells($('#mgr-table'));
+  const n = state.catPicked.size;
+  $('#mgr-bulk').hidden = !n;
+  $('#mgr-bulk-n').textContent = tf('nSelected', { n });
+  const all = $('#mgr-all');
+  all.checked = list.length > 0 && list.every((p) => state.catPicked.has(p.id));
+  all.indeterminate = !all.checked && list.some((p) => state.catPicked.has(p.id));
+}
+$('#mgr-all').addEventListener('change', (e) => { for (const p of catVisible()) { if (e.target.checked) state.catPicked.add(p.id); else state.catPicked.delete(p.id); } renderCatalog(); });
+$('#mgr-bulk-clear').addEventListener('click', () => { state.catPicked.clear(); renderCatalog(); });
+$('#mgr-bulk-remove').addEventListener('click', () => openRemove(state.catalog.packages.filter((p) => state.catPicked.has(p.id))));
+
+function writeCreds() {
+  return { registry: state.settings.registry, repository: state.settings.repository, pushUser: $('#c-user').value.trim() || state.settings.pushUser, pushToken: $('#c-token').value };
+}
+function afterChange(catalog) {
+  state.catalog = catalog;
+  onUnlocked();
+}
+
+async function exportList(format) {
+  try {
+    const r = await call(api.exportCatalog({ catalog: state.catalog, format }));
+    if (!r.cancelled) toast(tf('exported', { n: r.count, path: r.path }));
+  } catch (err) { toast(err.message, 'error'); }
+}
+$('#mgr-export').addEventListener('click', () => exportList('csv'));
+$('#mgr-export-json').addEventListener('click', () => exportList('json'));
+
+function newVersion(p) {
+  const r = inst(p);
+  setBuilderTab('publish');
+  $('#b-name').value = p.name;
+  $('#b-id').value = p.id;
+  $('#b-id').dataset.touched = '1';
+  $('#b-publisher').value = p.publisher || '';
+  $('#b-desc').value = p.description || '';
+  $('#b-command').value = r.command;
+  $('#b-args').value = r.args;
+  $('#b-admin').checked = r.requiresAdmin;
+  $('#b-codes').value = r.successCodes.join(' ');
+  $('#b-version').value = '';
+  $('#b-folder').value = '';
+  updatePreview();
+  $('#b-folder').focus();
+  toast(`Choose the folder for the new version of ${p.name}, then enter its version.`);
+}
+
+let editing = null;
+function openEdit(p) {
+  editing = p;
+  const r = inst(p);
+  $('#edit-h').textContent = tf('editTitle', { name: p.name, version: p.version });
+  $('#e-name').value = p.name;
+  $('#e-publisher').value = p.publisher || '';
+  $('#e-desc').value = p.description || '';
+  $('#e-command').value = r.command;
+  $('#e-args').value = r.args;
+  $('#e-codes').value = r.successCodes.join(' ');
+  $('#e-admin').checked = r.requiresAdmin;
+  $('#e-published').textContent = `Published with: ${p.command} ${p.args}`.trim() + (p.requiresAdmin ? ' (as administrator)' : '');
+  $('#e-err').textContent = '';
+  $('#e-history').replaceChildren(...(p.history?.length ? p.history.map((h) => el('li', {},
+    el('span', {}, el('strong', {}, h.version), ' ', el('small', {}, day(h.createdAt))),
+    el('button', { class: 'btn text', type: 'button', disabled: !h.layerDigest, title: h.layerDigest ? '' : 'Published by an older release without restore details. Publish it again instead.', onclick: () => doRollback(p, h) }, `${t('rollBack')} → ${h.version}`)))
+    : [el('li', { class: 'muted' }, t('none'))]));
+  $('#edit-dlg').showModal();
+  $('#e-name').focus();
+}
+$('#edit-form').addEventListener('submit', async (e) => {
+  if (e.submitter?.value !== 'save' || !editing) return;
+  e.preventDefault();
+  $('#e-err').textContent = '';
+  const btn = $('#e-save');
+  btn.disabled = true;
+  try {
+    const out = await call(api.edit({
+      ...writeCreds(), id: editing.id,
+      changes: { name: $('#e-name').value, publisher: $('#e-publisher').value, description: $('#e-desc').value, command: $('#e-command').value.trim(), args: $('#e-args').value.trim(), successCodes: $('#e-codes').value, requiresAdmin: $('#e-admin').checked },
+    }));
+    $('#edit-dlg').close();
+    afterChange(out.catalog);
+    toast(tf('savedEdit', { name: out.entry.name }));
+  } catch (err) { $('#e-err').textContent = err.message; } finally { btn.disabled = false; }
+});
+async function doRollback(p, h) {
+  $('#e-err').textContent = '';
+  try {
+    const out = await call(api.rollback({ ...writeCreds(), id: p.id, version: h.version, tag: h.tag }));
+    $('#edit-dlg').close();
+    afterChange(out.catalog);
+    toast(tf('rolledBack', { name: p.name, version: h.version }));
+  } catch (err) { $('#e-err').textContent = err.message; }
+}
+
+let removing = [];
+function openRemove(list) {
+  if (!list.length) return;
+  removing = list;
+  const one = list.length === 1 ? list[0] : null;
+  $('#rm-h').textContent = one ? tf('removeTitle', { name: one.name, version: one.version }) : tf('removeMany', { n: list.length });
+  $('#rm-p').textContent = one ? tf(one.history?.length ? 'removeBody' : 'removeBodyNone', { name: one.name, n: one.history?.length || 0 }) : tf('removeManyBody', { names: list.map((p) => `${p.name} ${p.version}`).join(', ') });
+  $('#rm-go').textContent = one ? tf('removeBtn', { name: one.name }) : tf('removeMany', { n: list.length }).replace(/\?|？/, '');
+  $('#rm-err').textContent = '';
+  $('#remove-dlg').showModal();
+  $('#rm-keep').focus();
+}
+$('#rm-keep').addEventListener('click', () => $('#remove-dlg').close());
+$('#rm-go').addEventListener('click', async () => {
+  const btn = $('#rm-go');
+  btn.disabled = true;
+  let catalog = state.catalog;
+  const done = [];
+  try {
+    for (const p of removing) {
+      catalog = await call(api.remove({ ...writeCreds(), id: p.id }));
+      done.push(p.name);
+      state.catPicked.delete(p.id);
+    }
+    $('#remove-dlg').close();
+  } catch (err) {
+    $('#rm-err').textContent = done.length ? `Removed ${done.join(', ')}. Then: ${err.message}` : err.message;
+  } finally {
+    btn.disabled = false;
+    if (done.length) { afterChange(catalog); toast(done.length === 1 ? tf('removedOne', { name: done[0] }) : `${done.length} packages were removed from the catalog.`); }
+  }
+});
+
 // ---------- command palette ----------
 const COMMANDS = [
   ['Go to Store', () => show('store')],
   ['Go to Builder', () => show('builder')],
   ['Go to Settings', () => show('settings')],
+  ['Builder: catalog management', () => { show('builder'); setBuilderTab('catalog'); }],
+  ['Store: installed on this computer', () => { show('store'); setStoreTab('installed'); }],
+  ['Store: updates', () => { show('store'); setStoreTab('updates'); }],
+  ['Export package list as CSV', () => exportList('csv')],
   ['Lock catalog', () => $('#lock-btn').click()],
   ['Refresh catalog', () => $('#refresh-btn').click()],
   ['Toggle dark theme', () => setSetting({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })],
@@ -476,7 +843,7 @@ if (api.isCapture) {
     packages: [
       { id: '7zip', name: '7-Zip', version: '24.09', publisher: 'Igor Pavlov', description: 'File archiver with a high compression ratio.', command: '7z2409-x64.exe', args: '/S', requiresAdmin: true, successCodes: [0], size: 1650000, payloadSize: 1640000, fileCount: 1, createdAt: '2026-12-05T10:00:00Z' },
       { id: 'vlc', name: 'VLC media player', version: '3.0.21', publisher: 'VideoLAN', description: 'Plays most multimedia files and streams.', command: 'vlc-3.0.21-win64.exe', args: '/S /L=1033', requiresAdmin: true, successCodes: [0], size: 44000000, payloadSize: 43900000, fileCount: 1, createdAt: '2026-12-04T09:00:00Z' },
-      { id: 'notepad-plus-plus', name: 'Notepad++', version: '8.7.4', publisher: 'Don Ho', description: 'Source code editor.', command: 'npp.8.7.4.Installer.x64.exe', args: '/S', requiresAdmin: true, successCodes: [0], size: 6100000, payloadSize: 6000000, fileCount: 1, createdAt: '2026-12-06T08:00:00Z', history: [{ version: '8.7.1' }] },
+      { id: 'notepad-plus-plus', name: 'Notepad++', version: '8.7.4', publisher: 'Don Ho', description: 'Source code editor.', command: 'npp.8.7.4.Installer.x64.exe', args: '/S', install: { args: '/S /noUpdater' }, requiresAdmin: true, successCodes: [0], size: 6100000, payloadSize: 6000000, fileCount: 1, createdAt: '2026-12-06T08:00:00Z', history: [{ version: '8.7.1', createdAt: '2026-11-20T09:00:00Z', layerDigest: 'sha256:demo', size: 1 }, { version: '8.6.9', createdAt: '2026-10-02T09:00:00Z', layerDigest: 'sha256:demo2', size: 1 }] },
       { id: 'office-tools', name: 'Office Tools', version: '2.4.0', publisher: 'Example Ltd', description: 'Internal tools installed from an MSI with a transform.', command: 'OfficeTools.msi', args: '/qn TRANSFORMS=site.mst', requiresAdmin: true, successCodes: [0, 3010], size: 120000000, payloadSize: 119000000, fileCount: 14, createdAt: '2026-12-01T12:00:00Z' },
       { id: 'putty', name: 'PuTTY', version: '0.82', publisher: 'Simon Tatham', description: 'SSH and telnet client.', command: 'putty-64bit-0.82-installer.msi', args: '/qn', requiresAdmin: false, successCodes: [0, 3010], size: 3700000, payloadSize: 3600000, fileCount: 1, createdAt: '2026-11-28T12:00:00Z' },
     ],
@@ -484,8 +851,50 @@ if (api.isCapture) {
   const banner = el('div', { class: 'demo-banner', role: 'note' }, 'Demonstration data: screenshots for documentation. Nothing was installed.');
   document.body.prepend(banner);
   window.__captureTheme = (theme) => { state.settings.theme = theme; state.settings.onboarded = true; state.settings.motion = false; applySettings(); if ($('#wizard').open) $('#wizard').close(); };
+  const DEMO_INSTALLED = {
+    packages: {
+      'notepad-plus-plus': { id: 'notepad-plus-plus', name: 'Notepad++', version: '8.7.1', at: '2026-11-21T09:14:00Z', ok: true, exitCode: 0, ms: 9000 },
+      vlc: { id: 'vlc', name: 'VLC media player', version: '3.0.20', at: '2026-11-02T18:40:00Z', ok: true, exitCode: 0, ms: 21000 },
+      '7zip': { id: '7zip', name: '7-Zip', version: '24.09', at: '2026-12-06T14:20:17Z', ok: true, exitCode: 0, ms: 6000 },
+      'office-tools': { id: 'office-tools', name: 'Office Tools', version: '2.4.0', at: '2026-12-02T11:03:44Z', ok: true, exitCode: 3010, rebootRequired: true, ms: 41000 },
+    },
+    history: [
+      { name: '7-Zip', version: '24.09', at: '2026-12-06T14:20:17Z', ok: true, exitCode: 0, ms: 6000 },
+      { name: 'Office Tools', version: '2.4.0', at: '2026-12-02T11:03:44Z', ok: true, exitCode: 3010, rebootRequired: true, ms: 41000 },
+      { name: 'Office Tools', version: '2.4.0', at: '2026-12-02T10:58:02Z', ok: false, exitCode: 1603, ms: 39000 },
+    ],
+  };
   window.__capture = (what) => {
     closeTakeover();
+    for (const d of ['#edit-dlg', '#remove-dlg']) if ($(d).open) $(d).close();
+    state.queue = null;
+    state.picked.clear();
+    state.catPicked.clear();
+    state.installed = DEMO_INSTALLED;
+    if (['catalog', 'edit', 'remove', 'installed', 'queue'].includes(what)) {
+      state.settings.repository = 'example/catalog';
+      state.catalog = DEMO;
+      state.selected = 'notepad-plus-plus';
+      onUnlocked();
+      if (what === 'installed' || what === 'queue') { show('store'); setStoreTab(what === 'installed' ? 'installed' : 'all'); } else { show('builder'); setBuilderTab('catalog'); }
+      if (what === 'catalog') { state.catPicked.add('putty'); state.catPicked.add('office-tools'); renderCatalog(); }
+      if (what === 'edit') openEdit(DEMO.packages[2]);
+      if (what === 'remove') { state.catPicked.add('putty'); renderCatalog(); openRemove([DEMO.packages[4]]); }
+      if (what === 'queue') {
+        ['7zip', 'vlc', 'putty'].forEach((id) => state.picked.add(id));
+        state.selected = null;
+        renderList();
+        state.queue = { started: '14:20:11', finished: false, items: [
+          { entry: DEMO.packages[0], mode: 'install', state: 'done', badge: '✓', frac: 1, info: tf('doneInstall', { code: 0, time: '6 s' }) },
+          { entry: DEMO.packages[1], mode: 'install', state: 'running', badge: '67%', frac: 0.67, info: tf('downloading', { done: '28.1 MB', total: '42 MB' }) },
+          { entry: DEMO.packages[4], mode: 'save', state: 'waiting', destDir: ['D:', 'Installers', 'putty-0.82'].join(String.fromCharCode(92)) },
+        ] };
+        renderQueue();
+      }
+      return;
+    }
+    setStoreTab('all');
+    setBuilderTab('publish');
     if (what === 'demo' || what === 'success' || what === 'failure') {
       state.settings.repository = 'example/catalog';
       state.catalog = DEMO;
@@ -509,6 +918,8 @@ if (api.isCapture) {
 (async () => {
   try {
     await refreshSettings();
+    await refreshInstalled();
+    renderCatalog();
     if (!state.settings.onboarded) openWizard();
     if (state.hasSaved.includes('catalogPassword') && state.settings.repository) {
       try { state.catalog = await call(api.loadCatalog({})); onUnlocked(); } catch (err) { $('#unlock-err').textContent = err.message; }

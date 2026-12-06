@@ -82,3 +82,18 @@ shows at once.
   restart-needed (3010) success variant are not drawn yet.
 - Settings search is not drawn yet.
 - The design tool itself has not opened these boards yet, and no frames are rendered.
+
+## Catalog management and downloads (second pass)
+
+Six boards were added by `scripts/design/make-boards.js`, which reuses the shared board stylesheet so tokens, Tweaks (accent, motion, dark) and the reduced-motion rule stay identical. Each board has a sticky note beside it on its category page.
+
+| Board | Page | Built in the app |
+| --- | --- | --- |
+| `BuilderCatalog.dc.html` | builder | Catalog tab: search with regex builder, selection, bulk remove, row actions, export |
+| `BuilderEdit.dc.html` | builder | Edit dialog with install command override and rollback |
+| `BuilderRemove.dc.html` | builder | Named remove confirmation |
+| `StoreDownloads.dc.html` | store | Selection bar, Install selected, Download only, queue panel |
+| `StoreInstalled.dc.html` | store | Installed tab, Update all, install history |
+| `PhoneCatalog.dc.html` | phone | Catalog rows become cards at narrow width; all actions stay reachable |
+
+Differences between board and build: the board's Activity tab is not built; the phone board shows an overflow menu, while the build shows the row actions inline on each card.

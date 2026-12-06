@@ -90,6 +90,54 @@
       "h": 1700,
       "title": "Phone, Builder with overflow menu",
       "page": "phone"
+    },
+    "BuilderCatalog.dc.html": {
+      "x": 0,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Builder catalog: every package, edit, new version, remove",
+      "page": "builder"
+    },
+    "BuilderEdit.dc.html": {
+      "x": 2000,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Edit a package, change the install command, roll back",
+      "page": "builder"
+    },
+    "BuilderRemove.dc.html": {
+      "x": 4000,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Remove a package, named confirmation",
+      "page": "builder"
+    },
+    "StoreDownloads.dc.html": {
+      "x": 0,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Store: choose several, install or download only, queue",
+      "page": "store"
+    },
+    "StoreInstalled.dc.html": {
+      "x": 2000,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Store: installed on this computer, updates, history",
+      "page": "store"
+    },
+    "PhoneCatalog.dc.html": {
+      "x": 1840,
+      "y": 0,
+      "w": 360,
+      "h": 1400,
+      "title": "Phone, Builder catalog as cards with overflow menu",
+      "page": "phone"
     }
   },
   "createdOnFiles": {
@@ -237,6 +285,54 @@
       "fill": "teal",
       "page": "phone",
       "text": "Builder at 360 px. Registry target, catalog password and the packages table move into the overflow menu (shown open); the form stacks to one column; publish progress stays inline."
+    },
+    "sticky-buildercatalog": {
+      "x": 1520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "The Catalog tab lists every package with search and the adjacent regex builder, checkboxes and a bulk bar. Row actions: edit, new version, download, remove.\nTry: dark and motion Tweaks; rows rise in with a stagger.\nUnbuilt: Activity tab content."
+    },
+    "sticky-builderedit": {
+      "x": 3520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "Edit saves name, description, command, arguments, administrator and success codes into the encrypted catalog list without uploading again. Earlier versions can be rolled back.\nTry: accent Tweak on the focused field."
+    },
+    "sticky-builderremove": {
+      "x": 5520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "Remove names the exact package and version, says how many earlier versions go with it, and that the registry data stays until deleted there.\nTry: motion Tweak; the dialog pops in."
+    },
+    "sticky-storedownloads": {
+      "x": 1520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "store",
+      "text": "Select several packages, then Install or Download only. The queue runs one at a time with per-item progress.\nTry: motion Tweak stills the shimmer."
+    },
+    "sticky-storeinstalled": {
+      "x": 3520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "store",
+      "text": "Installed and Updates tabs compare what this computer installed with the catalog. Update all runs the queue. History is local.\nTry: dark Tweak."
+    },
+    "sticky-phonecatalog": {
+      "x": 2280,
+      "y": 0,
+      "w": 320,
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 360 px the catalog table becomes cards; every row action moves into the overflow menu, none is removed."
     }
   },
   "order": [

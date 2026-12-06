@@ -1,14 +1,15 @@
 {
   "name": "lockbox-store",
   "productName": "Lockbox Store",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Encrypted software store: publish password-encrypted installer packages to a container registry and install them silently.",
   "main": "src/main.js",
   "license": "MIT",
   "author": "Ding Ding Projects",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/",
+    "test": "node --test test/core.test.js",
+    "e2e": "node scripts/run-e2e.js",
     "make": "electron-forge make"
   },
   "devDependencies": {

@@ -49,6 +49,11 @@
         </form>
 
         <div class="store-body" id="store-body" hidden>
+          <div class="tabs" role="tablist" aria-label="Store" id="store-tabs">
+            <button role="tab" aria-selected="true" data-stab="all" data-i18n="tabAll">All</button>
+            <button role="tab" aria-selected="false" data-stab="installed" data-i18n="tabInstalled">Installed</button>
+            <button role="tab" aria-selected="false" data-stab="updates"><span data-i18n="tabUpdates">Updates</span> <span class="count-badge alert" id="upd-count" hidden></span></button>
+          </div>
           <div class="toolbar">
             <span class="chip-count" id="pkg-count"></span>
             <label class="sort"><span data-i18n="sort">Sort</span>
@@ -56,16 +61,86 @@
             </label>
             <button class="btn text" id="refresh-btn" data-i18n="refresh">Refresh</button>
           </div>
-          <div class="store-grid">
-            <ul class="pkg-list" id="pkg-list" aria-label="Packages"></ul>
-            <aside class="detail card" id="detail" aria-live="polite"></aside>
+          <div class="bulk" id="store-bulk" hidden role="region" aria-label="Selected packages">
+            <strong id="store-bulk-n"></strong>
+            <button class="btn text" type="button" id="store-bulk-clear" data-i18n="clearSel">Clear selection</button>
+            <button class="btn tonal" type="button" id="store-bulk-save" data-i18n="downloadOnly">Download only</button>
+            <button class="btn filled" type="button" id="store-bulk-install" data-i18n="installSelected">Install selected</button>
           </div>
+          <div class="store-grid" id="store-grid">
+            <ul class="pkg-list" id="pkg-list" aria-label="Packages"></ul>
+            <div class="side">
+              <aside class="detail card" id="detail" aria-live="polite"></aside>
+              <section class="card queue" id="queue" hidden aria-labelledby="queue-h">
+                <h2 id="queue-h" data-i18n="queue">Queue</h2>
+                <p class="sub" id="queue-sub"></p>
+                <ol class="queue-list" id="queue-list"></ol>
+                <div class="row"><button class="btn text" type="button" id="queue-cancel" data-i18n="cancelRest">Cancel the rest</button></div>
+              </section>
+            </div>
+          </div>
+          <section id="installed-panel" hidden>
+            <div class="toolbar"><span class="sub" id="installed-sub"></span><button class="btn filled" type="button" id="update-all" data-i18n="updateAll">Update all</button></div>
+            <div class="tblwrap"><table class="pk">
+              <caption class="sr-only">Packages installed on this computer</caption>
+              <thead><tr><th scope="col" data-i18n="package">Package</th><th scope="col" data-i18n="installedVer">Installed</th><th scope="col" data-i18n="catalogVer">In catalog</th><th scope="col" data-i18n="lastInstall">Last install</th><th scope="col" data-i18n="actions">Actions</th></tr></thead>
+              <tbody id="installed-rows"></tbody>
+            </table></div>
+            <section class="card" aria-labelledby="hist-h">
+              <h2 id="hist-h" data-i18n="installHistory">Install history</h2>
+              <p class="sub" data-i18n="historyHelp">Kept on this computer only.</p>
+              <ul class="hist" id="hist-list"></ul>
+              <div class="row"><button class="btn text" type="button" id="hist-clear" data-i18n="clearHistory">Clear history</button></div>
+            </section>
+          </section>
         </div>
       </section>
 
       <!-- BUILDER -->
       <section class="view" id="view-builder" hidden aria-labelledby="builder-h">
         <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
+        <div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs">
+          <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="true" data-tab="publish" data-i18n="tabPublish">Publish</button>
+          <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="false" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count"></span></button>
+        </div>
+        <section id="btab-catalog" role="tabpanel" aria-labelledby="bt-catalog" hidden>
+          <div class="card" id="mgr-locked">
+            <h2 data-i18n="catLockedH">Unlock the catalog to manage it</h2>
+            <p data-i18n="catLockedP">The package list is encrypted. Unlock it in the Store with the catalog password, then come back here.</p>
+            <div class="row"><button class="btn filled" type="button" id="mgr-go-unlock" data-i18n="goUnlock">Go to unlock</button></div>
+          </div>
+          <div id="mgr-body" hidden>
+            <div class="toolbar">
+              <div class="search-wrap grow">
+                <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
+                <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
+              </div>
+              <button class="btn tonal" type="button" id="mgr-export" data-i18n="exportCsv">Export CSV</button>
+              <button class="btn text" type="button" id="mgr-export-json" data-i18n="exportJson">Export JSON</button>
+            </div>
+            <div class="regex-panel" id="mgr-regex" hidden></div>
+            <details class="card creds" id="mgr-creds">
+              <summary data-i18n="writeAccess">Write access for changes</summary>
+              <p class="hint" data-i18n="writeAccessHelp">Editing, rolling back and removing change the catalog, so they need an account with write access. A saved access token is used when these are empty.</p>
+              <div class="grid2">
+                <label><span data-i18n="pushUser">Username</span><input id="c-user" autocomplete="off"></label>
+                <label><span data-i18n="pushToken">Access token with write access</span><input id="c-token" type="password" autocomplete="off"></label>
+              </div>
+            </details>
+            <div class="bulk" id="mgr-bulk" hidden role="region" aria-label="Selected packages">
+              <strong id="mgr-bulk-n"></strong>
+              <button class="btn text" type="button" id="mgr-bulk-clear" data-i18n="clearSel">Clear selection</button>
+              <button class="btn danger" type="button" id="mgr-bulk-remove" data-i18n="removeSelected">Remove selected</button>
+            </div>
+            <div class="tblwrap"><table class="pk" id="mgr-table">
+              <caption class="sr-only">Packages in this catalog</caption>
+              <thead><tr><th scope="col" class="c-check"><input type="checkbox" id="mgr-all" aria-label="Select every package shown"></th><th scope="col" data-i18n="pkgName">Name</th><th scope="col" data-i18n="version">Version</th><th scope="col" data-i18n="publisher">Publisher</th><th scope="col" data-i18n="size">Size</th><th scope="col" data-i18n="admin">Administrator</th><th scope="col" data-i18n="publishedCol">Published</th><th scope="col" data-i18n="history">History</th><th scope="col" data-i18n="actions">Actions</th></tr></thead>
+              <tbody id="mgr-rows"></tbody>
+            </table></div>
+            <p class="hint" data-i18n="catHelp">Edit changes how a package shows and installs without uploading it again. New version opens Publish with these details filled in. Remove takes the entry out of the encrypted catalog list; the opaque data stays in the registry until you delete it there.</p>
+          </div>
+        </section>
+        <section id="btab-publish" role="tabpanel" aria-labelledby="bt-publish">
         <form class="builder card" id="builder-form" autocomplete="off">
           <fieldset><legend data-i18n="step1">1. Installer folder</legend>
             <div class="row path-row">
@@ -117,6 +192,7 @@
           <div class="row"><button class="btn filled" type="submit" id="b-publish" data-i18n="publish">Encrypt and publish</button><span class="err" id="b-err" role="alert"></span></div>
           <ol class="stages" id="b-stages" hidden></ol>
         </form>
+        </section>
       </section>
 
       <!-- SETTINGS -->
@@ -150,6 +226,39 @@
     <div class="wiz-page" data-page="1" hidden><label><span data-i18n="registry">Registry</span><input id="w-registry"></label><label><span data-i18n="repository">Repository</span><input id="w-repo" placeholder="yourname/catalog"></label><p class="hint" data-i18n="wizConnectHelp">Docker Hub is the default registry. Any registry that stores container images works.</p></div>
     <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p></div>
     <div class="row end"><button class="btn text" id="wiz-skip" data-i18n="skip2">Skip</button><button class="btn text" id="wiz-back" data-i18n="back">Back</button><button class="btn filled" id="wiz-next" data-i18n="next">Next</button></div>
+  </dialog>
+
+  <!-- Edit a package -->
+  <dialog id="edit-dlg" aria-labelledby="edit-h">
+    <form method="dialog" id="edit-form" autocomplete="off">
+      <h2 id="edit-h"></h2>
+      <p class="hint" data-i18n="editHelp">Saved into the encrypted catalog list. Nothing is uploaded again.</p>
+      <div class="grid2">
+        <label><span data-i18n="pkgName">Name</span><input id="e-name" required></label>
+        <label><span data-i18n="publisher">Publisher</span><input id="e-publisher"></label>
+      </div>
+      <label><span data-i18n="description">Description</span><textarea id="e-desc" rows="2"></textarea></label>
+      <div class="grid2">
+        <label><span data-i18n="command">Command to run</span><input id="e-command" required></label>
+        <label><span data-i18n="args">Arguments</span><input id="e-args"></label>
+        <label><span data-i18n="successCodes">Success exit codes</span><input id="e-codes"></label>
+        <label class="check"><input type="checkbox" id="e-admin"> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
+      </div>
+      <p class="hint mono" id="e-published"></p>
+      <h3 data-i18n="earlierVersions">Earlier versions</h3>
+      <ul class="hist" id="e-history"></ul>
+      <p class="err" id="e-err" role="alert"></p>
+      <div class="row end"><button class="btn text" value="cancel" formnovalidate data-i18n="cancel">Cancel</button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <!-- Remove confirmation -->
+  <dialog id="remove-dlg" role="alertdialog" aria-labelledby="rm-h" aria-describedby="rm-p">
+    <h2 id="rm-h"></h2>
+    <p id="rm-p"></p>
+    <p class="warnbox" data-i18n="removeWarn">Computers that already installed it keep it. The encrypted data stays in the registry under an opaque tag until you delete that tag there.</p>
+    <p class="err" id="rm-err" role="alert"></p>
+    <div class="row end"><button class="btn text" id="rm-keep" data-i18n="keepIt">Keep it</button><button class="btn danger" id="rm-go"></button></div>
   </dialog>
 
   <!-- Command palette -->

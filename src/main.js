@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 // Electron main process: owns the window, settings, protected secrets and all
 // registry, encryption and install work. The renderer only talks through IPC.
 
@@ -62,6 +62,31 @@ async function saveSecret(name, value) {
 
 const session = { password: '' };
 
+// What this computer installed through Lockbox, kept locally only.
+const installedPath = () => path.join(app.getPath('userData'), 'installed.json');
+function loadInstalled() {
+  const v = readJson(installedPath(), {});
+  return { packages: v.packages || {}, history: Array.isArray(v.history) ? v.history : [] };
+}
+async function recordInstall(entry, result) {
+  const db = loadInstalled();
+  const rec = {
+    id: entry.id, name: entry.name, version: entry.version, at: new Date().toISOString(),
+    ok: Boolean(result.ok), exitCode: result.exitCode ?? null, rebootRequired: Boolean(result.rebootRequired),
+    ms: result.totalMs ?? result.elapsedMs ?? null, repository: loadSettings().repository,
+  };
+  if (rec.ok) db.packages[entry.id] = rec;
+  db.history = [rec, ...db.history].slice(0, 300);
+  await fsp.mkdir(path.dirname(installedPath()), { recursive: true });
+  await fsp.writeFile(installedPath(), JSON.stringify(db, null, 2));
+  return rec;
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 function client(kind, input = {}) {
   const st = loadSettings();
   const secrets = loadSecrets();
@@ -120,10 +145,42 @@ function registerIpc() {
       client: client('pull'), repo, password: catalogPassword({}), entry, workRoot, keepFiles: st.keepFiles,
       onProgress: (p) => send('install:progress', { id: entry.id, ...p }),
     });
+    await recordInstall(entry, result).catch(() => {});
     if (Notification.isSupported()) {
       new Notification({ title: result.ok ? `${entry.name} installed` : `${entry.name} did not install`, body: `Exit code ${result.exitCode}`, silent: true }).show();
     }
     return result;
+  });
+
+  handle('package:save', async ({ entry, destDir }) => {
+    let dest = destDir;
+    if (!dest) {
+      const r = await dialog.showOpenDialog(win, { title: `Save ${entry.name} ${entry.version} to a folder`, properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled) return { cancelled: true };
+      dest = r.filePaths[0];
+    }
+    return lockbox.savePackage({
+      client: client('pull'), repo: loadSettings().repository, password: catalogPassword({}), entry, destDir: dest,
+      onProgress: (p) => send('install:progress', { id: entry.id, ...p }),
+    });
+  });
+
+  handle('installed:get', async () => loadInstalled());
+  handle('installed:clear', async () => { await fsp.rm(installedPath(), { force: true }); return loadInstalled(); });
+
+  handle('catalog:export', async ({ catalog, format }) => {
+    const ext = format === 'json' ? 'json' : 'csv';
+    const r = await dialog.showSaveDialog(win, { title: 'Export the package list', defaultPath: `lockbox-catalog.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (r.canceled) return { cancelled: true };
+    const rows = (catalog?.packages || []).map((p) => {
+      const run = lockbox.effectiveInstall(p);
+      return { id: p.id, name: p.name, version: p.version, publisher: p.publisher, description: p.description, command: run.command, args: run.args, requiresAdmin: run.requiresAdmin, successCodes: run.successCodes.join(' '), size: p.size, files: p.fileCount, published: p.createdAt, earlierVersions: (p.history || []).map((h) => h.version).join(' ') };
+    });
+    // The export holds names and commands only: never tags, digests or passwords.
+    const body = ext === 'json' ? JSON.stringify(rows, null, 2)
+      : [Object.keys(rows[0] || { id: '' }).join(','), ...rows.map((row) => Object.values(row).map(csvCell).join(','))].join('\r\n');
+    await fsp.writeFile(r.filePath, body);
+    return { path: r.filePath, count: rows.length };
   });
 
   handle('builder:pick-folder', async () => {
@@ -160,9 +217,21 @@ function registerIpc() {
     return out;
   });
 
-  handle('builder:remove', async ({ id, repository, password }) => {
+  function pushCreds(input) {
+    if (input.pushToken && input.rememberPushToken) saveSecret('pushToken', input.pushToken).catch(() => {});
+    return client('push', input);
+  }
+  handle('builder:remove', async (input) => {
     const st = loadSettings();
-    return lockbox.removePackage({ client: client('push'), repo: repository || st.repository, password: catalogPassword({ password }), id });
+    return lockbox.removePackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id });
+  });
+  handle('builder:edit', async (input) => {
+    const st = loadSettings();
+    return lockbox.editPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id, changes: input.changes || {} });
+  });
+  handle('builder:rollback', async (input) => {
+    const st = loadSettings();
+    return lockbox.rollbackPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id, version: input.version, tag: input.tag });
   });
 
   handle('shell:open-external', async ({ url }) => {
@@ -185,6 +254,12 @@ async function captureAll(dir) {
     ['install-success', `window.__capture('success')`],
     ['install-failure', `window.__capture('failure')`],
     ['phone-store', `window.__capture('demo')`, [390, 844]],
+    ['builder-catalog', `window.__capture('catalog')`],
+    ['builder-edit', `window.__capture('edit')`],
+    ['builder-remove', `window.__capture('remove')`],
+    ['store-installed', `window.__capture('installed')`],
+    ['store-queue', `window.__capture('queue')`],
+    ['phone-catalog', `window.__capture('catalog')`, [390, 844]],
   ];
   for (const [name, js, size] of shots) {
     win.setContentSize(...(size || [1360, 880]));
@@ -199,7 +274,7 @@ async function captureAll(dir) {
 }
 
 function createWindow() {
-  const capture = process.env.LOCKBOX_CAPTURE;
+  const capture = process.env.LOCKBOX_CAPTURE || process.env.LOCKBOX_E2E;
   win = new BrowserWindow({
     show: !capture,
     paintWhenInitiallyHidden: true,
@@ -210,17 +285,19 @@ function createWindow() {
     title: 'Lockbox Store',
     backgroundColor: '#1b1b1f',
     autoHideMenuBar: true,
-    webPreferences: { backgroundThrottling: !capture, additionalArguments: capture ? ['--lockbox-capture'] : [], preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { backgroundThrottling: !capture, additionalArguments: process.env.LOCKBOX_CAPTURE ? ['--lockbox-capture'] : [], preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   if (capture) win.webContents.on('console-message', (e) => console.log(`[renderer] ${e.message || e}`));
-  if (capture) win.webContents.once('did-finish-load', () => setTimeout(() => captureAll(capture).catch((e) => { console.error(e); app.exit(1); }), 800));
+  if (process.env.LOCKBOX_E2E) win.webContents.once('did-finish-load', () => setTimeout(() => require('../test/e2e')(win, app).catch((e) => { console.error(e); app.exit(1); }), 800));
+  if (process.env.LOCKBOX_CAPTURE) win.webContents.once('did-finish-load', () => setTimeout(() => captureAll(process.env.LOCKBOX_CAPTURE).catch((e) => { console.error(e); app.exit(1); }), 800));
 }
 
-if (process.env.LOCKBOX_CAPTURE) app.setPath('userData', path.join(os.tmpdir(), `lockbox-capture-${process.pid}`));
-if (!process.env.LOCKBOX_CAPTURE && !app.requestSingleInstanceLock()) app.quit();
+const isolated = process.env.LOCKBOX_CAPTURE || process.env.LOCKBOX_E2E;
+if (isolated) app.setPath('userData', path.join(os.tmpdir(), `lockbox-capture-${process.pid}`));
+if (!isolated && !app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => { registerIpc(); createWindow(); });

@@ -20,9 +20,12 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Success and failure result screens, failure stays until dismissed (captured)
 - [x] First-run guide, command palette (Ctrl+Shift+F)
 - [x] Narrow window layout down to 360 px with bottom navigation (captured at 390 px)
-- [ ] Remove and edit packages from the Builder (engine supports removal; no screen yet)
-- [ ] Catalog table in the Builder
-- [ ] Interactive tests of the built app (clicks, keyboard, persistence)
+- [x] Remove and edit packages from the Builder, with rollback to earlier versions
+- [x] Catalog table in the Builder with search, regex builder, selection, bulk remove and CSV/JSON export
+- [x] End-to-end test of the real app window (`npm run e2e`): unlock, queue install, Installed tab, edit, remove
+- [ ] Keyboard-only and persistence checks of the built app
+- [x] Store: select several packages, install as a queue, download only
+- [x] Store: Installed and Updates tabs with Update all and local install history
 - [ ] Full Cantonese coverage of dynamic messages (static labels are translated)
 
 ## Phase 3: delivery
@@ -30,7 +33,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] `build.bat` and `build-installer.bat`; Squirrel.Windows installer built locally
 - [ ] Release workflow on GitHub Actions publishing the installer
 - [ ] Installer verified: install, launch, update, uninstall
-- [ ] Website on GitHub Pages with guided walkthroughs
+- [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion
 

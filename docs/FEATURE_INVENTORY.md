@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 132 features. Finished: 0. Partial: 13. Not applicable: 1. Not started: 118.
+Summary: 132 features. Finished: 0. Partial: 17. Not applicable: 1. Not started: 114.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Summary: 132 features. Finished: 0. Partial: 13. Not applicable: 1. Not started:
 | `functional-ui` | Partial | Empty catalog, no match, locked and error states are real; not every state is covered |
 | `onboarding-wizard` | Partial | Three-step first-run guide with Back, Next and Skip; does not save partial progress |
 | `extension-support` | Not started | |
-| `tabs` | Not started | |
+| `tabs` | Partial | Builder has Publish and Catalog tabs; Store has All, Installed and Updates tabs with arrow-key navigation. No per-repository workspace tabs, New tab catalog or tab management yet |
 | `regex-search` | Partial | Plain text and regex modes with flags, tokens and validation on the Store and Settings searches; far short of a full regex workbench |
 | `command-palette` | Partial | Ctrl+Shift+F palette with navigation, lock, refresh, theme, motion and language commands |
 | `context-menus` | Not started | |
@@ -55,9 +55,9 @@ Summary: 132 features. Finished: 0. Partial: 13. Not applicable: 1. Not started:
 | `qr-pairing` | Not started | |
 | `honest-monetization` | Not started | |
 | `first-account-owner` | Not applicable | No accounts: the app has no server and no sign-in of its own. |
-| `local-history` | Not started | |
-| `exports` | Not started | |
-| `bulk-actions` | Not started | |
+| `local-history` | Partial | Local install history (time, duration, exit code, failures) with Clear history; catalog keeps 20 earlier versions with rollback. No general undo history |
+| `exports` | Partial | Package list exports to CSV and JSON; no other export formats yet |
+| `bulk-actions` | Partial | Store: select several packages to install as a queue or download only; Builder catalog: select and remove several. No bulk edit |
 | `changelog` | Not started | |
 | `offline-docs` | Not started | |
 | `rendered-provider-text` | Not started | |

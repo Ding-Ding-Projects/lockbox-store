@@ -107,6 +107,24 @@ function unwrapLayer() {
   });
 }
 
+const MAX_HISTORY = 20;
+const EDITABLE = ['name', 'publisher', 'description'];
+const INSTALL_FIELDS = ['command', 'args', 'requiresAdmin', 'successCodes'];
+
+// A history item is the earlier catalog entry itself, without its own history,
+// so it can be restored later.
+function snapshot(entry) {
+  const { history, ...rest } = entry;
+  return rest;
+}
+
+// The install settings that actually run: catalog edits override what the
+// package was published with.
+function effectiveInstall(entry) {
+  const base = { command: entry.command, args: entry.args, requiresAdmin: entry.requiresAdmin, successCodes: entry.successCodes };
+  return { ...base, ...(entry.install || {}) };
+}
+
 function emptyCatalog(name) {
   return { format: 1, name: name || 'Lockbox catalog', updatedAt: new Date().toISOString(), packages: [] };
 }
@@ -175,7 +193,7 @@ async function publishPackage({ client, repo, password, sourceDir, meta, catalog
       fileCount: packed.entries.filter((e) => e.type === '0').length, commandInPackage: hasFile,
     };
     const prior = existing.packages.find((p) => p.id === clean.id);
-    if (prior) entry.history = [{ version: prior.version, tag: prior.tag, createdAt: prior.createdAt }, ...(prior.history || [])].slice(0, 20);
+    if (prior) entry.history = [snapshot(prior), ...(prior.history || [])].slice(0, MAX_HISTORY);
     const packages = existing.packages.filter((p) => p.id !== clean.id).concat(entry).sort((a, b) => a.name.localeCompare(b.name));
     const catalog = await writeCatalog(client, repo, password, { ...existing, name: catalogName || existing.name, packages });
     onProgress({ stage: 'done' });
@@ -191,6 +209,68 @@ async function removePackage({ client, repo, password, id }) {
   const packages = catalog.packages.filter((p) => p.id !== id);
   if (packages.length === catalog.packages.length) throw new Error(`No package with ID "${id}" is in the catalog.`);
   return writeCatalog(client, repo, password, { ...catalog, packages });
+}
+
+async function editPackage({ client, repo, password, id, changes }) {
+  const catalog = await readCatalog(client, repo, password);
+  if (!catalog) throw new Error('This repository has no catalog yet.');
+  const entry = catalog.packages.find((p) => p.id === id);
+  if (!entry) throw new Error(`No package with ID "${id}" is in the catalog.`);
+  const next = { ...entry };
+  for (const k of EDITABLE) if (k in changes) next[k] = String(changes[k] ?? '').trim();
+  if (!next.name) throw new Error('Package name is required.');
+  const merged = { ...effectiveInstall(entry) };
+  for (const k of INSTALL_FIELDS) if (k in changes) merged[k] = changes[k];
+  const checked = validateMeta({ id, name: next.name, version: entry.version, ...merged });
+  const install = {};
+  for (const k of INSTALL_FIELDS) {
+    if (JSON.stringify(checked[k]) !== JSON.stringify(entry[k])) install[k] = checked[k];
+  }
+  if (Object.keys(install).length) next.install = install; else delete next.install;
+  next.editedAt = new Date().toISOString();
+  const packages = catalog.packages.map((p) => (p.id === id ? next : p)).sort((a, b) => a.name.localeCompare(b.name));
+  const written = await writeCatalog(client, repo, password, { ...catalog, packages });
+  return { entry: next, catalog: written };
+}
+
+async function rollbackPackage({ client, repo, password, id, version, tag }) {
+  const catalog = await readCatalog(client, repo, password);
+  if (!catalog) throw new Error('This repository has no catalog yet.');
+  const entry = catalog.packages.find((p) => p.id === id);
+  if (!entry) throw new Error(`No package with ID "${id}" is in the catalog.`);
+  const history = entry.history || [];
+  const idx = history.findIndex((h) => (tag ? h.tag === tag : h.version === version));
+  if (idx < 0) throw new Error(`Version ${version || tag} is not in the history of ${entry.name}.`);
+  const target = history[idx];
+  if (!target.layerDigest || !target.size) throw new Error(`Version ${target.version} was published by an older release without the details needed to restore it. Publish it again instead.`);
+  const rest = history.filter((_, i) => i !== idx);
+  const restored = { ...target, history: [snapshot(entry), ...rest].slice(0, MAX_HISTORY), restoredAt: new Date().toISOString() };
+  const packages = catalog.packages.map((p) => (p.id === id ? restored : p)).sort((a, b) => a.name.localeCompare(b.name));
+  const written = await writeCatalog(client, repo, password, { ...catalog, packages });
+  return { entry: restored, catalog: written };
+}
+
+// Download, verify and decrypt a package into a folder of the user's choice,
+// without running anything. Existing files are never overwritten.
+async function savePackage({ client, repo, password, entry, destDir, onProgress = () => {} }) {
+  await fsp.mkdir(destDir, { recursive: true });
+  const stage = path.join(destDir, `.lockbox-${crypto.randomBytes(4).toString('hex')}`);
+  try {
+    const pkg = await downloadPackage({ client, repo, password, entry, destDir: stage, onProgress });
+    const names = await fsp.readdir(pkg.filesDir).catch(() => []);
+    const clash = [];
+    for (const n of names) if (await fsp.stat(path.join(destDir, n)).catch(() => null)) clash.push(n);
+    if (clash.length) {
+      const e = new Error(`These names already exist in ${destDir}: ${clash.slice(0, 5).join(', ')}${clash.length > 5 ? ' and more' : ''}. Choose an empty folder.`);
+      e.code = 'LBX_EXISTS';
+      throw e;
+    }
+    for (const n of names) await fsp.rename(path.join(pkg.filesDir, n), path.join(destDir, n));
+    onProgress({ stage: 'done' });
+    return { destDir, files: names.length, command: effectiveInstall(entry) };
+  } finally {
+    await fsp.rm(stage, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 async function downloadPackage({ client, repo, password, entry, destDir, onProgress = () => {} }) {
@@ -223,10 +303,12 @@ async function installPackage({ client, repo, password, entry, workRoot = path.j
   try {
     onProgress({ stage: 'download', done: 0, total: entry.size });
     const pkg = await downloadPackage({ client, repo, password, entry, destDir, onProgress });
-    onProgress({ stage: 'run', command: `${entry.command} ${entry.args}`.trim() });
+    // Catalog edits (inside the same encrypted catalog) override the published settings.
+    const run = { ...{ command: pkg.manifest.command, args: pkg.manifest.args, requiresAdmin: pkg.manifest.requiresAdmin, successCodes: pkg.manifest.successCodes }, ...(entry.install || {}) };
+    onProgress({ stage: 'run', command: `${run.command} ${run.args}`.trim() });
     const result = await runner({
-      filesDir: pkg.filesDir, command: pkg.manifest.command, args: pkg.manifest.args,
-      requiresAdmin: pkg.manifest.requiresAdmin, successCodes: pkg.manifest.successCodes,
+      filesDir: pkg.filesDir, command: run.command, args: run.args,
+      requiresAdmin: run.requiresAdmin, successCodes: run.successCodes,
       onOutput: (text) => onProgress({ stage: 'output', text }),
     });
     return { ...result, totalMs: Date.now() - started, keptAt: keepFiles ? destDir : null };
@@ -237,6 +319,6 @@ async function installPackage({ client, repo, password, entry, workRoot = path.j
 }
 
 module.exports = {
-  publishPackage, removePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
-  validateMeta, emptyCatalog, WrongPasswordError, CATALOG_TAG,
+  publishPackage, removePackage, editPackage, rollbackPackage, savePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
+  validateMeta, emptyCatalog, effectiveInstall, WrongPasswordError, CATALOG_TAG,
 };

@@ -12,6 +12,7 @@ function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => `<img src="screenshots/${path.basename(src)}" alt="${alt}" loading="lazy">`)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, href) => {
       if (/^https?:/.test(href)) return `<a href="${href}" rel="noopener">${t}</a>`;
       const id = articleId(href);
@@ -53,7 +54,10 @@ function md(text) {
       const items = [];
       while (i < lines.length && (/^\s*[-*] /.test(lines[i]) || /^\d+\. /.test(lines[i]))) items.push(lines[i++].replace(/^\s*(?:[-*]|\d+\.) /, ''));
       html.push(`<${ordered ? 'ol' : 'ul'}>${items.map((x) => `<li>${inline(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`);
-    } else if (/^!\[/.test(l) || !l.trim()) {
+    } else if (/^!\[/.test(l)) {
+      html.push(`<figure>${inline(l.trim())}</figure>`);
+      i += 1;
+    } else if (!l.trim()) {
       i += 1;
     } else {
       const buf = [];
@@ -66,18 +70,20 @@ function md(text) {
 
 const articles = [
   ['store/installing.md', 'Install'],
+  ['store/downloads.md', 'Install'],
   ['builder/packaging.md', 'Publish'],
+  ['builder/catalog.md', 'Manage'],
   ['security/encryption.md', 'Security'],
   ['registry/storage.md', 'Registry'],
-].map(([rel, cat]) => {
+].map(([rel, kicker]) => {
   const text = fs.readFileSync(path.join(root, 'docs/features', rel), 'utf8').replace(/^\[Back to [^\n]+\n/m, '');
   const title = text.match(/^# (.+)$/m)[1];
-  return { id: articleId(rel), cat, title, html: md(text.replace(/^# .+\n/, '')), src: `docs/features/${rel}` };
+  return { id: articleId(rel), kicker, title, html: md(text.replace(/^# .+\n/, '')), src: `docs/features/${rel}` };
 });
 
 const template = fs.readFileSync(path.join(root, 'docs/site/template.html'), 'utf8');
-const nav = articles.map((a) => `<li><a href="#${a.id}"><span class="cat">${a.cat}</span> ${esc(a.title)}</a></li>`).join('');
-const body = articles.map((a) => `<article id="${a.id}" class="article" data-search="${esc(a.title.toLowerCase())}"><p class="cat">${a.cat}</p><h2>${esc(a.title)}</h2>${a.html}<p class="src"><a href="https://github.com/Ding-Ding-Projects/lockbox-store/blob/main/${a.src}" rel="noopener">Source on GitHub</a></p></article>`).join('\n');
+const nav = articles.map((a) => `<li><a href="#${a.id}"><span class="kicker">${a.kicker}</span> ${esc(a.title)}</a></li>`).join('');
+const body = articles.map((a) => `<article id="${a.id}" class="article" data-search="${esc(a.title.toLowerCase())}"><p class="kicker">${a.kicker}</p><h2>${esc(a.title)}</h2>${a.html}<p class="src"><a href="https://github.com/Ding-Ding-Projects/lockbox-store/blob/main/${a.src}" rel="noopener">Source on GitHub</a></p></article>`).join('\n');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const html = template
   .replace('{{NAV}}', nav)
