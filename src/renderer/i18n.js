@@ -298,6 +298,21 @@ const STRINGS = {
   rpCheck: ["Check access", "檢查權限"],
   rpBadName: ["Enter the repository as owner/name in lowercase.", "請用細楷輸入 owner/name 格式嘅儲存庫。"],
   rpBrowseLabel: ["Browse repositories", "瀏覽儲存庫"],
+  vbOptsHelp: ["Switches the installer documents. Changing one rewrites the arguments below.", "安裝程式文件寫明嘅開關。改任何一個，下面嘅參數會跟住改。"],
+  vbOptsFor: ["{kind} options", "{kind} 選項"],
+  vbNoSwitch: ["No switch", "冇開關"],
+  vbExtraH: ["Add a vendor switch", "加入廠商開關"],
+  vbExtraHelp: ["For options this installer documents that are not listed above, such as skipping prerequisites at the end. Check the vendor's documentation for the exact name, then run Test.", "上面冇列出、但安裝程式文件有寫嘅選項，例如最後唔裝必要元件。請查廠商文件確認準確名稱，再撳「測試」。"],
+  vbStyle: ["Style", "格式"],
+  vbName: ["Name", "名稱"],
+  vbValue: ["Value (optional)", "值（可選）"],
+  vbAddSwitch: ["Add switch", "加入開關"],
+  vbSwitchAdded: ["Added {sw}", "已加入 {sw}"],
+  vbExamples: ["Examples to adapt:", "可以改嚟用嘅例子："],
+  vbExSkipPrereq: ["Skip prerequisites", "唔裝必要元件"],
+  vbExNoLaunch: ["Do not launch when done", "完成後唔好開啟"],
+  vbExLang: ["Language", "語言"],
+  vbExMsiProp: ["Prerequisite property (MSI)", "必要元件屬性（MSI）"],
 };
 
 let currentLang = 'en';

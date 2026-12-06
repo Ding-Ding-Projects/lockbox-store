@@ -102,9 +102,14 @@ module.exports = async function runE2E(win, app) {
     await until(`document.querySelectorAll('#vb-files .vb-file').length === 2 && /NSIS/.test(document.querySelector('#vb-files').textContent)`, 'file cards with detection');
     check('visual builder shows file cards and detects NSIS', true, await js(`document.querySelector('#vb-files').textContent.replace(/\\s+/g, ' ').slice(0, 160)`));
     check('the setup.exe card is chosen and gets /S', await js(`document.querySelector('#b-command').value === 'setup.exe' && document.querySelector('#b-args').value === '/S' && /Nullsoft|NSIS/.test(document.querySelector('#vb-detect').textContent)`));
+    await until(`!document.querySelector('#vb-opts').hidden && document.querySelector('#opt-ncrc')`, 'NSIS options');
+    await js(`(() => { document.querySelector('#opt-ncrc').click(); const d = document.querySelector('#opt-dir'); d.value = 'C:/Apps/Npp Test'; d.dispatchEvent(new Event('change')); return true; })()`);
+    await sleep(100);
+    await js(`(() => { document.querySelector('#vb-extra').open = true; document.querySelector('#vx-style').value = 'slash'; const n = document.querySelector('#vx-name'); n.value = 'NoPrereqs'; n.dispatchEvent(new Event('input')); document.querySelector('#vx-add').click(); return true; })()`);
+    check('options builder writes NSIS switches with /D= last', await js(`document.querySelector('#b-args').value === '/S /NCRC /NoPrereqs /D=C:/Apps/Npp Test'`), await js(`document.querySelector('#b-args').value`));
     await js(`[...document.querySelectorAll('#vb-files .vb-file')].find((b) => /tool\\.cmd/.test(b.textContent)).click(); true`);
     await until(`document.querySelector('#b-command').value === 'tool.cmd'`, 'tool.cmd chosen');
-    await js(`(() => { document.querySelector('#vb-args .x')?.click(); const a = document.querySelector('#vb-add'); a.value = '/quiet /log'; document.querySelector('#vb-add-btn').click(); return true; })()`);
+    await js(`(() => { const b = document.querySelector('#b-args'); b.value = ''; b.dispatchEvent(new Event('input')); const a = document.querySelector('#vb-add'); a.value = '/quiet /log'; document.querySelector('#vb-add-btn').click(); return true; })()`);
     check('switching to a script unticks administrator', await js(`!document.querySelector('#b-admin').checked`));
     check('argument chips build the command line', await js(`document.querySelectorAll('#vb-args .argchip').length === 2 && document.querySelector('#b-args').value === '/quiet /log' && /tool\\.cmd \\/quiet \\/log/.test(document.querySelector('#b-preview').textContent)`), await js(`document.querySelector('#b-preview').textContent`));
     await js(`document.querySelector('#vb-test').click(); true`);

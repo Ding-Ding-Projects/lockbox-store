@@ -158,6 +158,21 @@
               <label class="grow"><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required placeholder="setup.exe" spellcheck="false"><datalist id="b-runnable"></datalist></label>
             </div>
             <div class="vb-detect card tonal-card" id="vb-detect" hidden aria-live="polite"></div>
+            <details class="card vb-opts" id="vb-opts" hidden open>
+              <summary><span id="vb-opts-h">Installer options</span> <span class="hint" data-i18n="vbOptsHelp">Switches the installer documents. Changing one rewrites the arguments below.</span></summary>
+              <div class="opt-grid" id="vb-opts-body"></div>
+            </details>
+            <details class="card vb-extra" id="vb-extra">
+              <summary data-i18n="vbExtraH">Add a vendor switch</summary>
+              <p class="hint" data-i18n="vbExtraHelp">For options this installer documents that are not listed above, such as skipping prerequisites at the end. Check the vendor's documentation for the exact name.</p>
+              <div class="grid3">
+                <label><span data-i18n="vbStyle">Style</span><select id="vx-style"><option value="slash">/Name or /Name=value</option><option value="slashspace">/Name value</option><option value="dash">-Name value</option><option value="dashdash">--name=value</option><option value="property">NAME=value (MSI property)</option></select></label>
+                <label><span data-i18n="vbName">Name</span><input id="vx-name" spellcheck="false" placeholder="NoPrereqs"></label>
+                <label><span data-i18n="vbValue">Value (optional)</span><input id="vx-value" spellcheck="false"></label>
+              </div>
+              <div class="row"><code class="mono" id="vx-preview" aria-live="polite"></code><button class="btn tonal push-end" type="button" id="vx-add" data-i18n="vbAddSwitch">Add switch</button></div>
+              <div class="presets" role="group" aria-label="Common vendor switches" id="vx-common"></div>
+            </details>
             <div class="vb-argwrap">
               <div class="row wrap between"><span class="lbl" id="vb-args-lbl" data-i18n="args">Arguments</span>
                 <button class="btn text small" type="button" id="vb-astext" aria-pressed="false" data-i18n="vbAsText">Edit as text</button></div>
@@ -393,6 +408,7 @@
   </div>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="../core/install-options.js"></script>
   <script src="regex.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>

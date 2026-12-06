@@ -1,5 +1,5 @@
 'use strict';
-/* global RegexBuilder, i18n */
+/* global RegexBuilder, i18n, InstallOptions */
 const api = window.lockbox;
 const { t, tf } = i18n;
 const $ = (s, r = document) => r.querySelector(s);
@@ -340,7 +340,10 @@ function setArgs(value, { focus } = {}) {
   $('#b-args').value = Array.isArray(value) ? value.join(' ') : String(value || '');
   renderArgs(focus);
   updatePreview();
+  if (!vb.inOpts) { vb.inOpts = true; try { renderOptionsSoon(); } finally { vb.inOpts = false; } }
 }
+let optTimer = null;
+function renderOptionsSoon() { clearTimeout(optTimer); optTimer = setTimeout(() => { if (typeof renderOptions === 'function' && !document.activeElement?.closest?.('#vb-opts-body input')) renderOptions(); }, 30); }
 function renderArgs(focusIndex) {
   const list = argList();
   const box = $('#vb-args');
@@ -424,7 +427,8 @@ async function chooseFile(rel, { keepArgs = false } = {}) {
 }
 function renderDetect(d, keepArgs) {
   const box = $('#vb-detect');
-  if (!d) { box.hidden = true; return; }
+  vb.kind = d?.kind || null;
+  if (!d) { box.hidden = true; renderOptions(); return; }
   box.hidden = false;
   const apply = (args) => { setArgs(args); setAutoAdmin(d.needsAdmin); updatePreview(); toast(tf('vbApplied', { args: args || t('vbNone') }), 'success'); };
   const BADGE = { nsis: 'NSIS', inno: 'INNO', msi: 'MSI', installshield: 'IS', 'wix-burn': 'WIX', squirrel: 'SQ', 'advanced-installer': 'AI', 'electron-nsis': 'EB', script: '>_', msix: 'MSIX', unknown: '?' };
@@ -439,6 +443,7 @@ function renderDetect(d, keepArgs) {
   else if (!keepArgs && vb.autoArgs && !d.args) { setArgs(''); }
   if (!keepArgs) setAutoAdmin(d.needsAdmin);
   updatePreview();
+  renderOptions();
 }
 async function loadFiles(r) {
   vb.folder = r.folder;
@@ -463,6 +468,58 @@ $('#vb-pick').addEventListener('click', async () => {
     chooseFile(rel);
   } catch (err) { toast(err.message, 'error'); }
 });
+
+// ---------- options builder (per installer type) ----------
+function renderOptions() {
+  const box = $('#vb-opts');
+  const schema = vb.kind ? InstallOptions.schemaFor(vb.kind) : null;
+  if (!schema) { box.hidden = true; return; }
+  box.hidden = false;
+  $('#vb-opts-h').textContent = tf('vbOptsFor', { kind: schema.title.replace(/ options$/, '') });
+  const { values, extras } = InstallOptions.parseArgs(vb.kind, $('#b-args').value);
+  const apply = () => setArgs(InstallOptions.buildArgs(vb.kind, values, extras));
+  $('#vb-opts-body').replaceChildren(...schema.options.map((o) => {
+    const id = `opt-${o.id}`;
+    if (o.kind === 'toggle') {
+      return el('label', { class: 'opt opt-toggle', for: id },
+        el('input', { type: 'checkbox', class: 'switch', id, checked: Boolean(values[o.id]), onchange: (e) => { values[o.id] = e.target.checked; apply(); } }),
+        el('span', {}, el('b', {}, o.label), o.help ? el('small', {}, o.help) : '', el('code', { class: 'mono' }, o.on)));
+    }
+    if (o.kind === 'choice') {
+      return el('div', { class: 'opt opt-choice', role: 'radiogroup', 'aria-label': o.label }, el('b', {}, o.label),
+        el('div', { class: 'seg' }, ...o.choices.map(([val, arg, label]) => el('button', {
+          type: 'button', role: 'radio', 'aria-checked': String((values[o.id] ?? '') === val), class: (values[o.id] ?? '') === val ? 'sel' : '', title: arg || t('vbNoSwitch'),
+          onclick: () => { values[o.id] = val; apply(); renderOptions(); },
+        }, label))));
+    }
+    return el('label', { class: 'opt opt-value', for: id }, el('b', {}, o.label), o.help ? el('small', {}, o.help) : '',
+      el('input', { id, value: values[o.id] || '', placeholder: o.placeholder || '', spellcheck: 'false', onchange: (e) => { values[o.id] = e.target.value; apply(); } }));
+  }));
+}
+const VX_EXAMPLES = [
+  ['vbExSkipPrereq', 'slash', 'NoPrereqs', ''],
+  ['vbExNoLaunch', 'slash', 'NoLaunch', ''],
+  ['vbExLang', 'slash', 'LANG', 'en'],
+  ['vbExMsiProp', 'property', 'INSTALL_PREREQUISITES', '0'],
+];
+function vxPreview() {
+  try { $('#vx-preview').textContent = $('#vx-name').value.trim() ? InstallOptions.formatSwitch($('#vx-style').value, $('#vx-name').value, $('#vx-value').value) : ''; }
+  catch (err) { $('#vx-preview').textContent = err.message; }
+}
+['#vx-style', '#vx-name', '#vx-value'].forEach((x) => $(x).addEventListener('input', vxPreview));
+$('#vx-add').addEventListener('click', () => {
+  try {
+    const sw = InstallOptions.formatSwitch($('#vx-style').value, $('#vx-name').value, $('#vx-value').value);
+    vb.autoArgs = false;
+    const { values, extras } = InstallOptions.parseArgs(vb.kind, $('#b-args').value);
+    setArgs(vb.kind && InstallOptions.schemaFor(vb.kind) ? InstallOptions.buildArgs(vb.kind, values, [...extras, sw]) : [...argList(), sw]);
+    toast(tf('vbSwitchAdded', { sw }), 'success');
+    $('#vx-name').value = ''; $('#vx-value').value = ''; vxPreview();
+  } catch (err) { toast(err.message, 'error'); }
+});
+$('#vx-common').append(el('span', { class: 'hint' }, t('vbExamples')), ...VX_EXAMPLES.map(([key, style, name, value]) => el('button', {
+  type: 'button', class: 'chip', onclick: () => { $('#vx-style').value = style; $('#vx-name').value = name; $('#vx-value').value = value; vxPreview(); $('#vx-name').focus(); },
+}, t(key))));
 
 // Test: runs the chosen command on this computer, as the Store will.
 function testInput() {

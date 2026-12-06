@@ -186,6 +186,14 @@
       "h": 1000,
       "title": "Repository picker: your repositories, recent, access at a glance",
       "page": "store"
+    },
+    "OptionsBuilder.dc.html": {
+      "x": 4000,
+      "y": 2800,
+      "w": 1440,
+      "h": 1100,
+      "title": "Options builder: every documented switch for this installer type",
+      "page": "builder"
     }
   },
   "createdOnFiles": {
@@ -429,6 +437,14 @@
       "fill": "yellow",
       "page": "store",
       "text": "Browse beside every repository field opens this picker. It lists the account and its organizations from Docker Hub (or the registry catalog), with search and the regex builder, a Recent tab, and Check access that shows read, write and whether a catalog is already there.\nStill unbuilt here: paging past 1000 repositories."
+    },
+    "sticky-optionsbuilder": {
+      "x": 5520,
+      "y": 2800,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "The detected installer type opens its own options: switches, choices and fields for the switches it documents (Inno Setup, NSIS, MSI, WiX Burn, InstallShield, Advanced Installer, Squirrel). Each change rewrites the argument chips; unknown arguments are kept. The vendor switch form adds anything else, like skipping prerequisites, in the style the vendor uses.\nTry: the motion Tweak stills the switch spring."
     }
   },
   "order": [
