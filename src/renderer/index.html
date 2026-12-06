@@ -315,6 +315,24 @@
     <div class="row end"><button class="btn text" type="button" id="cr-cancel" data-i18n="cancel">Cancel</button><button class="btn text" type="button" id="cr-back" data-i18n="back">Back</button><button class="btn filled" type="button" id="cr-next" data-i18n="next">Next</button></div>
   </dialog>
 
+  <!-- Repository picker -->
+  <dialog id="repo-dlg" aria-labelledby="rp-h">
+    <div class="row wrap between"><h2 id="rp-h" data-i18n="rpH">Choose a repository</h2><button class="btn text small" type="button" id="rp-refresh" data-i18n="refresh">Refresh</button></div>
+    <p class="hint" id="rp-who" aria-live="polite"></p>
+    <div class="search-wrap"><input id="rp-search" type="search" data-i18n-placeholder="rpSearch" placeholder="Search repositories" aria-label="Search repositories"><button class="icon-btn" id="rp-regex-btn" aria-expanded="false" aria-controls="rp-regex" title="Regular expression builder">.*</button></div>
+    <div class="regex-panel" id="rp-regex" hidden></div>
+    <div class="tabs" role="tablist" id="rp-tabs" aria-label="Repository lists">
+      <button role="tab" id="rpt-all" data-rpt="all" aria-selected="true" data-i18n="rpAll">Your repositories</button>
+      <button role="tab" id="rpt-recent" data-rpt="recent" aria-selected="false" data-i18n="rpRecent">Recent</button>
+    </div>
+    <ul class="rp-list" id="rp-list" role="listbox" aria-label="Repositories"></ul>
+    <p class="hint" id="rp-msg" role="status"></p>
+    <div class="row wrap">
+      <label class="grow"><span data-i18n="rpTyped">Or type one</span><input id="rp-typed" placeholder="yourname/catalog" spellcheck="false"></label>
+    </div>
+    <div class="row end"><button class="btn text" type="button" id="rp-new" data-i18n="createH">Create a catalog</button><span class="push-end"></span><button class="btn text" type="button" id="rp-cancel" data-i18n="cancel">Cancel</button><button class="btn filled" type="button" id="rp-ok" data-i18n="rpUse">Use this repository</button></div>
+  </dialog>
+
   <!-- Confirm a test install -->
   <dialog id="test-dlg" role="alertdialog" aria-labelledby="td-h" aria-describedby="td-p">
     <h2 id="td-h" data-i18n="tdH">Install on this computer?</h2>

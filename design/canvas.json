@@ -162,6 +162,30 @@
       "h": 1000,
       "title": "Appearance: infinite colour picker, animated rainbow and its settings",
       "page": "settings"
+    },
+    "VisualBuilder.dc.html": {
+      "x": 0,
+      "y": 2800,
+      "w": 1440,
+      "h": 1000,
+      "title": "Visual builder: choose what runs and build its arguments",
+      "page": "builder"
+    },
+    "BuilderTest.dc.html": {
+      "x": 2000,
+      "y": 2800,
+      "w": 1440,
+      "h": 1000,
+      "title": "Test before publishing: real run, live output, clear verdict",
+      "page": "builder"
+    },
+    "RepoPicker.dc.html": {
+      "x": 0,
+      "y": 2800,
+      "w": 1440,
+      "h": 1000,
+      "title": "Repository picker: your repositories, recent, access at a glance",
+      "page": "store"
     }
   },
   "createdOnFiles": {
@@ -381,6 +405,30 @@
       "fill": "yellow",
       "page": "settings",
       "text": "Infinite picker with a 2D field, hue slider and translator. Rainbow is one of the choices; its settings set speed (default 8 s lap), direction, colours, saturation, brightness and smooth or stepped, with a live strip and Reset rainbow.\nTry: motion Tweak; reduced motion settles on one hue."
+    },
+    "sticky-visualbuilder": {
+      "x": 1520,
+      "y": 2800,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "Every runnable file is a card; Lockbox reads each one and names its installer technology with the silent arguments it documents. Arguments are chips you add, move and remove; the dark command line shows exactly what will run.\nTry: the motion Tweak stills the card rise and the chip pop."
+    },
+    "sticky-buildertest": {
+      "x": 3520,
+      "y": 2800,
+      "w": 320,
+      "fill": "yellow",
+      "page": "builder",
+      "text": "Test really runs the command from the folder, after a confirmation that says so. Output streams into the console; the verdict card names the exit code, time and whether it counts as success. A failure shakes red and stays.\nTry: dark Tweak for the console contrast."
+    },
+    "sticky-repopicker": {
+      "x": 1520,
+      "y": 2800,
+      "w": 320,
+      "fill": "yellow",
+      "page": "store",
+      "text": "Browse beside every repository field opens this picker. It lists the account and its organizations from Docker Hub (or the registry catalog), with search and the regex builder, a Recent tab, and Check access that shows read, write and whether a catalog is already there.\nStill unbuilt here: paging past 1000 repositories."
     }
   },
   "order": [

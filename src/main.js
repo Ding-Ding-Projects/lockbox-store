@@ -28,6 +28,7 @@ const DEFAULTS = {
   keepFiles: false,
   workFolder: '',
   onboarded: false,
+  recentRepos: [],
 };
 
 let win;
@@ -39,6 +40,15 @@ function readJson(p, fallback) {
 }
 
 function loadSettings() { return { ...DEFAULTS, ...readJson(settingsPath(), {}) }; }
+
+// Remembers the last repositories used, newest first, for the repository picker.
+async function rememberRepo(registry, repository) {
+  if (!repository) return;
+  const st = loadSettings();
+  const list = (Array.isArray(st.recentRepos) ? st.recentRepos : []).filter((r) => !(r.repository === repository && r.registry === registry));
+  list.unshift({ registry, repository, usedAt: new Date().toISOString() });
+  await saveSettings({ recentRepos: list.slice(0, 8) });
+}
 
 async function saveSettings(patch) {
   const allowed = Object.keys(DEFAULTS);
@@ -135,6 +145,7 @@ function registerIpc() {
     const catalog = await lockbox.readCatalog(client('pull', input), repo, pw);
     session.password = pw;
     if (input.remember) await saveSecret('catalogPassword', pw);
+    if (catalog) await rememberRepo(input.registry || st.registry, repo);
     return catalog || lockbox.emptyCatalog();
   });
 
@@ -252,6 +263,7 @@ function registerIpc() {
       onProgress: (p) => send('publish:progress', p),
     });
     session.password = pw;
+    await rememberRepo(input.registry || st.registry, repo);
     return out;
   });
 
@@ -302,6 +314,39 @@ function registerIpc() {
     }
     return { ...access, username: who.username };
   });
+  // Repository picker: lists what the signed-in account can see.
+  function anySignIn(input) {
+    const st = loadSettings();
+    const host = input.registry || st.registry;
+    if (input.user && input.token) return { host, username: input.user, secret: input.token, source: 'access token' };
+    if (session.detected && session.detected.host === host) return { host, username: session.detected.username, secret: session.detected.secret, source: session.detected.source };
+    const sec = loadSecrets();
+    if (st.pushUser && sec.pushToken) return { host, username: st.pushUser, secret: sec.pushToken, source: 'saved access token' };
+    if (st.pullUser && sec.pullToken) return { host, username: st.pullUser, secret: sec.pullToken, source: 'saved access token' };
+    return { host, username: '', secret: '', source: '' };
+  }
+  handle('repos:list', async (input) => {
+    let who = anySignIn(input);
+    if (!who.secret) {
+      const found = await dockerAuth.findDockerCredentials({ host: who.host });
+      if (found) { session.detected = { ...found, host: who.host }; who = anySignIn(input); }
+    }
+    const recent = (loadSettings().recentRepos || []).filter((r) => r.registry === who.host);
+    if (!who.secret) return { signedIn: false, username: '', source: '', repos: [], recent, message: 'Sign in to list your repositories. Recent repositories are still shown.' };
+    let repos;
+    if (dockerAuth.isDockerHub(who.host)) repos = await dockerAuth.listHubRepositories({ username: who.username, secret: who.secret });
+    else {
+      try { repos = await dockerAuth.listRegistryRepositories(new RegistryClient({ host: who.host, username: who.username, password: who.secret })); }
+      catch (err) { return { signedIn: true, username: who.username, source: who.source, repos: [], recent, message: `This registry does not list repositories (${err.message}). Type the name instead.` }; }
+    }
+    return { signedIn: true, username: who.username, source: who.source, repos, recent, message: '' };
+  });
+  handle('repos:check', async (input) => {
+    const who = anySignIn(input);
+    const c = new RegistryClient({ host: who.host, username: who.username, password: who.secret });
+    return dockerAuth.checkAccess(c, input.repository);
+  });
+
   handle('catalog:create', async (input) => {
     const who = signInFrom(input);
     if (!who.username || !who.secret) throw new Error('Sign in first: use the saved Docker sign-in or enter a Docker ID and access token.');
@@ -332,6 +377,7 @@ function registerIpc() {
     }
     if (input.rememberPassword) await saveSecret('catalogPassword', input.password);
     session.password = input.password;
+    await rememberRepo(who.host, repo);
     return { repository: repo, catalog, steps };
   });
 
@@ -364,6 +410,7 @@ async function captureAll(dir) {
     ['builder-test', `window.__capture('builder-test')`],
     ['docker-signin', `window.__capture('signin')`],
     ['create-catalog', `window.__capture('create')`],
+    ['repo-picker', `window.__capture('repos')`],
     ['phone-builder', `window.__capture('builder')`, [390, 844]],
   ];
   for (const [name, js, size] of shots) {

@@ -106,3 +106,20 @@ test('Docker Hub repository creation signs in, creates and reports an existing o
   await assert.rejects(auth.createHubRepository({ username: 'alice', secret: 'pat', name: 'Bad Name', fetchImpl }), /lowercase/);
   assert.ok(calls.some(([, u]) => u.endsWith('/v2/repositories/')));
 });
+
+test('Docker Hub repositories are listed across the user and organizations, page by page', async () => {
+  const fetchImpl = async (url, opts = {}) => {
+    const json = (status, body) => ({ ok: status < 300, status, json: async () => body });
+    if (url.endsWith('/v2/auth/token')) return json(200, { access_token: 'jwt' });
+    if (opts.headers?.Authorization !== 'Bearer jwt') return json(401, {});
+    if (url.includes('/v2/user/orgs/')) return json(200, { results: [{ orgname: 'Team' }] });
+    if (url.includes('/v2/repositories/alice/') && !url.includes('page=2')) return json(200, { next: 'https://hub.docker.com/v2/repositories/alice/?page=2', results: [{ namespace: 'alice', name: 'apps', is_private: true, last_updated: '2026-12-01T00:00:00Z' }] });
+    if (url.includes('page=2')) return json(200, { next: null, results: [{ namespace: 'alice', name: 'old', is_private: false }] });
+    if (url.includes('/v2/repositories/team/')) return json(200, { results: [{ namespace: 'team', name: 'catalog', is_private: true }] });
+    return json(404, {});
+  };
+  const list = await auth.listHubRepositories({ username: 'alice', secret: 'pat', fetchImpl });
+  assert.deepEqual(list.map((r) => r.repository), ['alice/apps', 'alice/old', 'team/catalog']);
+  assert.equal(list[0].isPrivate, true);
+  assert.equal(list[1].isPrivate, false);
+});

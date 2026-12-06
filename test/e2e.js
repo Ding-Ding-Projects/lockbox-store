@@ -138,6 +138,18 @@ module.exports = async function runE2E(win, app) {
     const made = await lockbox.readCatalog(reader, 'alice/created', 'a long wizard password 1');
     check('assisted creation wrote an encrypted catalog that reads back', made && made.name === 'Made by the wizard' && made.packages.length === 0 && (await js(`document.querySelector('#takeover').classList.contains('success')`)), JSON.stringify(made) + ' ' + (await js(`document.querySelector('#to-title').textContent + ' ' + document.querySelector('#cr-stages').textContent`)));
     await js(`document.querySelector('#to-close').click(); true`);
+
+    // Repository picker: lists repositories from the registry and checks access.
+    await js(`document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('#lock-btn').hidden || document.querySelector('#lock-btn').click(); true`);
+    await until(`!document.querySelector('#unlock-form').hidden`, 'unlock form');
+    await js(`(() => { const r = document.querySelector('#u-registry'); r.value = ${JSON.stringify(reg.host)}; document.querySelector('#u-repo').closest('.repo-field').querySelector('button').click(); return true; })()`);
+    await until(`document.querySelector('#repo-dlg').open && document.querySelectorAll('#rp-list .rp-item:not(.skeleton)').length >= 2`, 'repository list');
+    check('repository picker lists the registry repositories', await js(`/alice\\/catalog/.test(document.querySelector('#rp-list').textContent) && /alice\\/created/.test(document.querySelector('#rp-list').textContent)`), await js(`document.querySelector('#rp-list').textContent.slice(0, 200)`));
+    await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).querySelector('button').click(); true`);
+    await until(`/Catalog found/.test(document.querySelector('#rp-list').textContent)`, 'access check');
+    check('access check shows read and write and the catalog', await js(`/Read and write/.test([...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).textContent)`));
+    await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).click(); document.querySelector('#rp-ok').click(); true`);
+    check('choosing fills the repository field', await js(`!document.querySelector('#repo-dlg').open && document.querySelector('#u-repo').value === 'alice/created'`));
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

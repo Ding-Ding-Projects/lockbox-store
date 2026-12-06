@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld('lockbox', {
   clearInstalled: () => invoke('installed:clear'),
   detectDocker: (input) => invoke('docker:detect', input),
   checkDocker: (input) => invoke('docker:check', input),
+  listRepos: (input) => invoke('repos:list', input),
+  checkRepo: (input) => invoke('repos:check', input),
   createCatalog: (input) => invoke('catalog:create', input),
   onCreateProgress: (fn) => on('create:progress', fn),
   openExternal: (url) => invoke('shell:open-external', { url }),

@@ -311,3 +311,28 @@ fieldset.seg { border: 1px solid var(--outline); border-radius: var(--radius); p
 .vb-file .fmeta .tag { align-self: flex-start; margin-top: 4px; height: 22px; }
 .row.align-end { align-items: flex-end; }
 .push-end { margin-left: auto; }
+
+/* Repository picker */
+#repo-dlg { width: min(680px, calc(100vw - 32px)); }
+.repo-field { display: flex; gap: 8px; align-items: center; } .repo-field input { flex: 1; min-width: 0; }
+.rp-list { list-style: none; margin: 8px 0; padding: 4px; display: grid; gap: 6px; max-height: 340px; overflow: auto; border-radius: var(--radius); background: var(--surface-2); }
+.rp-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--surface); cursor: pointer; border: 2px solid transparent; transition: transform var(--dur) var(--spring), border-color var(--dur) var(--ease); }
+.rp-list.fresh .rp-item { animation: enter calc(var(--dur) * 1.5) var(--ease) both; }
+.rp-list.fresh .rp-item:nth-child(2) { animation-delay: 40ms; } .rp-list.fresh .rp-item:nth-child(3) { animation-delay: 80ms; } .rp-list.fresh .rp-item:nth-child(n+4) { animation-delay: 120ms; }
+.rp-item:hover { transform: translateX(3px); }
+.rp-item.on { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
+.rp-item .rp-text { display: flex; flex-direction: column; min-width: 0; flex: 1; } .rp-item strong { overflow-wrap: anywhere; } .rp-item small { opacity: .8; }
+.rp-item .rp-acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.rp-item.skeleton { cursor: default; } .rp-item.skeleton span { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; flex: 1; }
+.rp-item.skeleton span:first-child { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+
+/* Matches the VisualBuilder and BuilderTest boards */
+.tonal-card { background: linear-gradient(120deg, var(--primary-container), color-mix(in oklab, #f3dcff 55%, var(--primary-container))); border-radius: var(--radius-l); animation: pop calc(var(--dur) * 2) var(--spring); }
+:root[data-theme="dark"] .tonal-card { background: linear-gradient(120deg, var(--primary-container), color-mix(in oklab, #4a2a63 60%, var(--primary-container))); }
+.detect-row { align-items: center; gap: 16px; }
+.detect-badge { flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font: 800 14px var(--mono); }
+.vb-result.ok, .vb-result.bad { grid-template-columns: 56px 1fr; column-gap: 16px; position: relative; overflow: hidden; }
+.vb-result > :not(.verdict-ico) { grid-column: 2; }
+.verdict-ico { grid-row: 1 / span 4; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #fff; background: var(--success); align-self: start; animation: pop calc(var(--dur) * 2) var(--spring); }
+.vb-result.bad .verdict-ico { background: var(--error); color: var(--on-error); }
+.vb-result.ok::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 15% 20%, #fff8 0 4px, transparent 5px), radial-gradient(circle at 70% 30%, #ffe066aa 0 5px, transparent 6px), radial-gradient(circle at 45% 80%, #4fc3f7aa 0 4px, transparent 5px), radial-gradient(circle at 88% 70%, #ff5e7eaa 0 4px, transparent 5px); animation: confetti 1.8s var(--ease) both; }

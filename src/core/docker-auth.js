@@ -139,4 +139,43 @@ async function createHubRepository({ username, secret, namespace, name, isPrivat
   throw new Error(`Docker Hub did not create ${ns}/${name} (HTTP ${r.status}). ${detail}`.trim());
 }
 
-module.exports = { findDockerCredentials, checkAccess, createHubRepository, hubToken, isDockerHub, configKeys, runHelper, readDockerConfig };
+// Lists repositories the account can see on Docker Hub: its own and its organizations'.
+async function listHubRepositories({ username, secret, namespace, fetchImpl = fetch, maxPages = 10 }) {
+  const jwt = await hubToken({ username, secret, fetchImpl });
+  const auth = { Authorization: `Bearer ${jwt}` };
+  const namespaces = new Set([String(namespace || username).toLowerCase()]);
+  if (!namespace) {
+    const r = await fetchImpl(`${HUB}/v2/user/orgs/?page_size=100`, { headers: auth }).catch(() => null);
+    if (r?.ok) { const j = await r.json().catch(() => ({})); for (const o of j.results || []) if (o.orgname) namespaces.add(String(o.orgname).toLowerCase()); }
+  }
+  const out = [];
+  for (const ns of namespaces) {
+    let url = `${HUB}/v2/repositories/${encodeURIComponent(ns)}/?page_size=100&ordering=last_updated`;
+    for (let page = 0; url && page < maxPages; page += 1) {
+      const r = await fetchImpl(url, { headers: auth });
+      if (!r.ok) { if (ns === username.toLowerCase()) throw new Error(`Docker Hub did not list repositories for ${ns} (HTTP ${r.status}).`); break; }
+      const j = await r.json();
+      for (const x of j.results || []) {
+        out.push({
+          repository: `${x.namespace || ns}/${x.name}`, namespace: x.namespace || ns, name: x.name,
+          isPrivate: Boolean(x.is_private), lastUpdated: x.last_updated || null, pullCount: x.pull_count ?? null,
+          description: String(x.description || '').slice(0, 200),
+        });
+      }
+      url = j.next && String(j.next).startsWith(HUB) ? j.next : null;
+    }
+  }
+  return out;
+}
+
+// Other registries: the standard catalog endpoint, which many registries allow for signed-in users.
+async function listRegistryRepositories(client) {
+  const res = await client.request('GET', '/v2/_catalog?n=1000', { scope: 'registry:catalog:*', okStatus: [200] });
+  const chunks = [];
+  for await (const c of res) chunks.push(c);
+  const j = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+  return (j.repositories || []).map((r) => ({ repository: r, namespace: r.split('/')[0], name: r.split('/').slice(1).join('/') || r, isPrivate: null, lastUpdated: null, pullCount: null, description: '' }));
+}
+
+module.exports = {
+  listHubRepositories, listRegistryRepositories, findDockerCredentials, checkAccess, createHubRepository, hubToken, isDockerHub, configKeys, runHelper, readDockerConfig };

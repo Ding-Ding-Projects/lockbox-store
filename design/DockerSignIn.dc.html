@@ -355,7 +355,7 @@ tr.newrow td { animation: flash 1.6s var(--e-std) both; }
 @keyframes huespin { from { --hue: 0; } to { --hue: 360; } }
 .rainbow-on { animation: huespin 8s linear infinite; }
 .aurora { position: absolute; inset: -40% -10% auto -10%; height: 420px; filter: blur(60px); opacity: .55; background: conic-gradient(from calc(var(--hue) * 1deg), #ff5e7e, #ffb347, #ffe066, #6be585, #4fc3f7, #7c6cff, #ff5e7e); animation: huespin 8s linear infinite; pointer-events: none; z-index: 0; }
-.work > * { position: relative; z-index: 1; }
+.work { position: relative; overflow: hidden; } .work > *:not(.aurora) { position: relative; z-index: 1; }
 .glass { background: color-mix(in oklab, var(--surface-1) 78%, transparent); backdrop-filter: blur(18px); }
 .big-step { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; padding: 18px; border-radius: var(--r-l); background: var(--surface-1); margin-bottom: 12px; animation: rise var(--d-long) var(--e-emph) both; animation-delay: calc(var(--i,0) * 80ms); }
 .big-step .n { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 22px; background: var(--primary-container); color: var(--on-primary-container); }

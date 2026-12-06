@@ -38,6 +38,11 @@ function startFakeRegistry({ user = 'alice', token = 's3cret', publicRead = true
     }
 
     let m;
+    if (url.pathname === '/v2/_catalog') {
+      const repos = [...new Set([...manifests.keys()].map((k) => k.split('@')[0]))].sort();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ repositories: repos }));
+    }
     if ((m = /^\/v2\/(.+)\/blobs\/uploads\/$/.exec(url.pathname)) && req.method === 'POST') {
       const id = crypto.randomUUID();
       uploads.set(id, []);

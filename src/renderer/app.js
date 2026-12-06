@@ -427,9 +427,11 @@ function renderDetect(d, keepArgs) {
   if (!d) { box.hidden = true; return; }
   box.hidden = false;
   const apply = (args) => { setArgs(args); setAutoAdmin(d.needsAdmin); updatePreview(); toast(tf('vbApplied', { args: args || t('vbNone') }), 'success'); };
+  const BADGE = { nsis: 'NSIS', inno: 'INNO', msi: 'MSI', installshield: 'IS', 'wix-burn': 'WIX', squirrel: 'SQ', 'advanced-installer': 'AI', 'electron-nsis': 'EB', script: '>_', msix: 'MSIX', unknown: '?' };
   box.replaceChildren(
-    el('div', { class: 'row wrap between' },
-      el('div', {}, el('strong', {}, d.kind === 'unknown' ? t('vbUnknown') : tf('vbDetected', { kind: d.label })),
+    el('div', { class: 'row wrap between detect-row' },
+      el('span', { class: 'detect-badge', 'aria-hidden': 'true' }, BADGE[d.kind] || '?'),
+      el('div', { class: 'grow' }, el('strong', {}, d.kind === 'unknown' ? t('vbUnknown') : tf('vbDetected', { kind: d.label })),
         el('p', { class: 'hint' }, d.args ? tf('vbSuggest', { args: d.args }) : t('vbNoSilent'), d.note ? ` ${d.note}` : '', d.needsAdmin ? ` ${t('vbNeedsAdmin')}` : '')),
       d.args ? el('button', { type: 'button', class: 'btn filled', onclick: () => apply(d.args) }, t('vbUseSuggested')) : ''),
     d.alternatives.length ? el('div', { class: 'presets', role: 'group', 'aria-label': t('vbAlternatives') }, el('span', { class: 'hint' }, t('vbAlternatives')), ...d.alternatives.map((a) => el('button', { type: 'button', class: 'chip', onclick: () => apply(a) }, a))) : '');
@@ -500,7 +502,7 @@ $('#td-go').addEventListener('click', async () => {
     res.className = `vb-result ${r.ok ? 'ok' : 'bad'}`;
     const facts = [[t('exitCode'), String(r.exitCode)], [t('took'), fmtMs(r.elapsedMs)], [t('countsAs'), r.ok ? t('success') : t('failure')]];
     if (r.rebootRequired) facts.push([t('note'), t('rebootNeeded')]);
-    res.replaceChildren(el('strong', {}, r.ok ? t('vbPassed') : r.stopped ? t('vbStopped') : r.cancelled ? t('vbCancelled') : t('vbFailed')),
+    res.replaceChildren(el('span', { class: 'verdict-ico', 'aria-hidden': 'true' }, r.ok ? '✓' : '✕'), el('strong', {}, r.ok ? t('vbPassed') : r.stopped ? t('vbStopped') : r.cancelled ? t('vbCancelled') : t('vbFailed')),
       el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
       r.error ? el('p', { class: 'hint' }, r.error) : '',
       !r.ok && !r.stopped && !r.cancelled ? el('p', { class: 'hint' }, tf('vbFailHelp', { code: r.exitCode })) : '');
@@ -963,6 +965,7 @@ const COMMANDS = [
   ['Go to Settings', () => show('settings')],
   ['Docker sign-in', () => openSignIn()],
   ['Create a catalog', () => openCreate()],
+  ['Choose a repository', () => openRepoPicker($('#u-repo'))],
   ['Builder: catalog management', () => { show('builder'); setBuilderTab('catalog'); }],
   ['Store: installed on this computer', () => { show('store'); setStoreTab('installed'); }],
   ['Store: updates', () => { show('store'); setStoreTab('updates'); }],
@@ -1053,6 +1056,105 @@ $('#si-use').addEventListener('click', () => checkSignIn(true));
 $('#si-check').addEventListener('click', () => checkSignIn(false));
 $('#si-close').addEventListener('click', () => $('#signin-dlg').close());
 $('#si-make-token').addEventListener('click', () => api.openExternal(TOKEN_URL));
+
+// ---------- repository picker ----------
+const rp = { target: null, registry: '', data: null, tab: 'all', chosen: '', access: new Map() };
+const rpRx = new RegexBuilder($('#rp-regex'), $('#rp-regex-btn'), $('#rp-search'), () => renderRepos());
+function registryFor(input) {
+  const map = { 'u-repo': 'u-registry', 'b-repo': 'b-registry', 'w-repo': 'w-registry', 'si-repo': null };
+  const id = map[input.id];
+  return (id && $(`#${id}`)?.value.trim()) || state.settings.registry || 'registry-1.docker.io';
+}
+async function openRepoPicker(input) {
+  rp.target = input;
+  rp.registry = registryFor(input);
+  rp.chosen = input.value.trim();
+  rp.tab = 'all';
+  $('#rp-typed').value = rp.chosen;
+  $('#rp-search').value = '';
+  $('#repo-dlg').showModal();
+  $('#rp-search').focus();
+  await loadRepos();
+}
+async function loadRepos() {
+  $('#rp-who').textContent = t('rpLoading');
+  $('#rp-list').replaceChildren(...[0, 1, 2].map(() => el('li', { class: 'rp-item skeleton', 'aria-hidden': 'true' }, el('span'), el('span'))));
+  try {
+    rp.data = await call(api.listRepos({ registry: rp.registry }));
+    $('#rp-who').textContent = rp.data.signedIn ? tf('rpSignedIn', { user: rp.data.username, source: rp.data.source, registry: rp.registry }) : t('rpSignedOut');
+    if (!rp.data.repos.length && rp.data.recent.length) rp.tab = 'recent';
+    $('#rp-list').classList.add('fresh');
+    setTimeout(() => $('#rp-list').classList.remove('fresh'), 600);
+  } catch (err) {
+    rp.data = { signedIn: false, repos: [], recent: [], message: err.message };
+    $('#rp-who').textContent = err.message;
+  }
+  renderRepos();
+}
+function renderRepos() {
+  if (!rp.data) return;
+  selectTab($('#rp-tabs'), 'data-rpt', rp.tab);
+  const m = rpRx.matcher();
+  const recentSet = new Set(rp.data.recent.map((r) => r.repository));
+  const rows = rp.tab === 'recent'
+    ? rp.data.recent.map((r) => ({ repository: r.repository, isPrivate: rp.data.repos.find((x) => x.repository === r.repository)?.isPrivate ?? null, lastUpdated: null, usedAt: r.usedAt }))
+    : rp.data.repos;
+  const list = rows.filter((r) => m(`${r.repository} ${r.description || ''}`));
+  $('#rp-msg').textContent = rp.data.message || (!list.length ? t(rows.length ? 'rpNoMatch' : rp.tab === 'recent' ? 'rpNoRecent' : 'rpNone') : tf('rpCount', { n: list.length }));
+  $('#rp-list').replaceChildren(...list.map((r, i) => {
+    const on = r.repository === rp.chosen;
+    const acc = rp.access.get(`${rp.registry} ${r.repository}`);
+    return el('li', {
+      role: 'option', class: `rp-item${on ? ' on' : ''}`, 'aria-selected': String(on), tabindex: on || (!rp.chosen && i === 0) ? '0' : '-1',
+      onclick: () => pickRepo(r.repository), ondblclick: () => { pickRepo(r.repository); useRepo(); },
+      onkeydown: (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); pickRepo(r.repository); useRepo(); return; }
+        const k = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (k) { e.preventDefault(); const items = $$('#rp-list .rp-item'); const n = items[(i + k + items.length) % items.length]; n.focus(); n.click(); }
+      },
+    },
+    el('span', { class: 'avatar', style: `--h:${[...r.repository].reduce((a, c) => a + c.charCodeAt(0), 0) % 360}`, 'aria-hidden': 'true' }, r.repository.split('/').pop().slice(0, 1).toUpperCase()),
+    el('span', { class: 'rp-text' }, el('strong', { class: 'mono' }, r.repository),
+      el('small', {}, [r.isPrivate === true ? t('privateWord') : r.isPrivate === false ? t('publicWord') : '', r.lastUpdated ? tf('rpUpdated', { when: day(r.lastUpdated) }) : '', r.usedAt ? tf('rpUsed', { when: day(r.usedAt) }) : '', recentSet.has(r.repository) && rp.tab !== 'recent' ? t('rpRecentTag') : ''].filter(Boolean).join(' · '))),
+    acc ? el('span', { class: 'rp-acc' }, acc.pending ? el('span', { class: 'spinner', 'aria-label': t('checking') }) : [
+      el('span', { class: `tag ${acc.read ? 'ok' : 'err'}` }, acc.read ? (acc.write ? t('rpRW') : t('rpRO')) : t('rpNoAccess')),
+      acc.catalogExists ? el('span', { class: 'tag ok' }, t('rpHasCatalog')) : acc.read ? el('span', { class: 'tag' }, t('rpNoCatalog')) : '']) :
+      el('button', { type: 'button', class: 'btn text small', onclick: (e) => { e.stopPropagation(); checkRepo(r.repository); } }, t('rpCheck')));
+  }));
+}
+function pickRepo(repo) { rp.chosen = repo; $('#rp-typed').value = repo; renderRepos(); }
+async function checkRepo(repo) {
+  const key = `${rp.registry} ${repo}`;
+  rp.access.set(key, { pending: true });
+  renderRepos();
+  try { rp.access.set(key, await call(api.checkRepo({ registry: rp.registry, repository: repo }))); }
+  catch (err) { rp.access.set(key, { read: false, write: false, message: err.message }); }
+  renderRepos();
+}
+function useRepo() {
+  const v = $('#rp-typed').value.trim().toLowerCase();
+  if (!/^[a-z0-9._-]+(\/[a-z0-9._-]+)+$/.test(v)) { toast(t('rpBadName'), 'error'); $('#rp-typed').focus(); return; }
+  rp.target.value = v;
+  rp.target.dispatchEvent(new Event('input', { bubbles: true }));
+  rp.target.dispatchEvent(new Event('change', { bubbles: true }));
+  $('#repo-dlg').close();
+  rp.target.focus();
+}
+$('#rp-typed').addEventListener('input', () => { rp.chosen = $('#rp-typed').value.trim(); renderRepos(); });
+$('#rp-typed').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); useRepo(); } });
+$('#rp-ok').addEventListener('click', useRepo);
+$('#rp-cancel').addEventListener('click', () => $('#repo-dlg').close());
+$('#rp-refresh').addEventListener('click', loadRepos);
+$('#rp-new').addEventListener('click', () => { $('#repo-dlg').close(); openCreate(); });
+$$('#rp-tabs [role=tab]').forEach((b) => b.addEventListener('click', () => { rp.tab = b.dataset.rpt; renderRepos(); }));
+tabKeys($('#rp-tabs'));
+// A Browse button beside every repository field.
+for (const id of ['u-repo', 'b-repo', 'w-repo', 'si-repo']) {
+  const input = $(`#${id}`);
+  const wrap = el('span', { class: 'repo-field' });
+  input.replaceWith(wrap);
+  wrap.append(input, el('button', { type: 'button', class: 'btn tonal small', 'aria-label': t('rpBrowseLabel'), onclick: () => openRepoPicker(input) }, t('browse')));
+}
 
 // ---------- assisted creation ----------
 const cr = { step: 0, useDetected: false, busy: false };
@@ -1241,7 +1343,7 @@ if (api.isCapture) {
   };
   window.__capture = (what) => {
     closeTakeover();
-    for (const d of ['#edit-dlg', '#remove-dlg', '#signin-dlg', '#create-dlg', '#test-dlg']) if ($(d).open) $(d).close();
+    for (const d of ['#edit-dlg', '#remove-dlg', '#signin-dlg', '#create-dlg', '#test-dlg', '#repo-dlg']) if ($(d).open) $(d).close();
     state.queue = null;
     state.picked.clear();
     state.catPicked.clear();
@@ -1276,7 +1378,7 @@ if (api.isCapture) {
       state.selected = 'notepad-plus-plus';
       show('store');
       onUnlocked();
-    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder' }[what] || what);
+    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store' }[what] || what);
     if (what === 'builder' || what === 'builder-test') {
       $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join(String.fromCharCode(92));
       $('#b-scan').textContent = '3 files, 6.1 MB. 2 runnable file(s) found.';
@@ -1290,7 +1392,7 @@ if (api.isCapture) {
       $('#vb-result').hidden = true; $('#vb-console').hidden = true;
       if (what === 'builder-test') {
         $('#vb-result').hidden = false; $('#vb-result').className = 'vb-result ok';
-        $('#vb-result').replaceChildren(el('strong', {}, t('vbPassed')), el('dl', {}, el('dt', {}, t('exitCode')), el('dd', {}, '0'), el('dt', {}, t('took')), el('dd', {}, '14 s'), el('dt', {}, t('countsAs')), el('dd', {}, t('success'))));
+        $('#vb-result').replaceChildren(el('span', { class: 'verdict-ico', 'aria-hidden': 'true' }, '✓'), el('strong', {}, t('vbPassed')), el('dl', {}, el('dt', {}, t('exitCode')), el('dd', {}, '0'), el('dt', {}, t('took')), el('dd', {}, '14 s'), el('dt', {}, t('countsAs')), el('dd', {}, t('success'))));
         $('#vb-console').hidden = false;
         $('#vb-console').textContent = ['14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)', '14:21:06  exit code 0 · 14 s', ''].join(String.fromCharCode(10));
         $('#vb').scrollIntoView({ block: 'start' });
@@ -1302,6 +1404,20 @@ if (api.isCapture) {
       $('#si-who').textContent = tf('signedInAs', { user: 'example', source: 'Docker Desktop' }); $('#si-src').textContent = t('quickStays');
       $('#si-access').textContent = tf('accessRW', { user: 'example', repo: 'example/catalog' });
       $('#si-found').hidden = false; $('#si-use').hidden = false; $('#si-user').value = 'example'; $('#si-repo').value = 'example/catalog';
+    }
+    if (what === 'repos') {
+      rp.target = $('#u-repo'); rp.registry = 'registry-1.docker.io'; rp.chosen = 'example/catalog'; rp.tab = 'all';
+      $('#rp-typed').value = 'example/catalog';
+      rp.data = { signedIn: true, username: 'example', source: 'Docker Desktop', message: '', recent: [{ registry: 'registry-1.docker.io', repository: 'example/catalog', usedAt: '2026-12-06T09:12:00Z' }], repos: [
+        { repository: 'example/catalog', isPrivate: true, lastUpdated: '2026-12-06T14:05:00Z' },
+        { repository: 'example/work-apps', isPrivate: true, lastUpdated: '2026-11-30T10:00:00Z' },
+        { repository: 'example/website', isPrivate: false, lastUpdated: '2026-11-12T08:00:00Z' },
+        { repository: 'family/apps', isPrivate: true, lastUpdated: '2026-10-02T19:30:00Z' },
+      ] };
+      rp.access.set('registry-1.docker.io example/catalog', { read: true, write: true, catalogExists: true });
+      rp.access.set('registry-1.docker.io example/website', { read: true, write: true, catalogExists: false });
+      $('#rp-who').textContent = tf('rpSignedIn', { user: 'example', source: 'Docker Desktop', registry: 'registry-1.docker.io' });
+      $('#repo-dlg').showModal(); renderRepos();
     }
     if (what === 'create') {
       Object.assign(cr, { step: 3, useDetected: true, busy: true });
