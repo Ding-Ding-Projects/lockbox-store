@@ -1,0 +1,281 @@
+{
+  "v": 3,
+  "title": "Lockbox Store",
+  "attachments": {},
+  "boards": {
+    "Store.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Store workspace, package detail open",
+      "page": "store"
+    },
+    "StoreStates.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Store states: locked, empty, offline",
+      "page": "store"
+    },
+    "InstallProgress.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Install progress, every stage",
+      "page": "install"
+    },
+    "InstallSuccess.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Install success celebration",
+      "page": "install"
+    },
+    "InstallFailure.dc.html": {
+      "x": 4000,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Install failure alarm, stays until dismissed",
+      "page": "install"
+    },
+    "Builder.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1440,
+      "title": "Builder, create a package",
+      "page": "builder"
+    },
+    "BuilderPublish.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Publish progress and packages in this catalog",
+      "page": "builder"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Settings",
+      "page": "settings"
+    },
+    "Onboarding.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "First-run wizard, unlock step",
+      "page": "onboarding"
+    },
+    "PhoneStore.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 1500,
+      "title": "Phone, Store with detail sheet",
+      "page": "phone"
+    },
+    "PhoneBuilder.dc.html": {
+      "x": 920,
+      "y": 0,
+      "w": 360,
+      "h": 1700,
+      "title": "Phone, Builder with overflow menu",
+      "page": "phone"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T00:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas",
+    "page": "store"
+  },
+  "notes": {
+    "title-store": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Store",
+      "maxW": 5360,
+      "page": "store"
+    },
+    "title-install": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Install",
+      "maxW": 5360,
+      "page": "install"
+    },
+    "title-builder": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Builder",
+      "maxW": 5360,
+      "page": "builder"
+    },
+    "title-settings": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Settings",
+      "maxW": 5360,
+      "page": "settings"
+    },
+    "title-onboarding": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Onboarding",
+      "maxW": 5360,
+      "page": "onboarding"
+    },
+    "title-phone": {
+      "x": 0,
+      "y": -300,
+      "kind": "title1",
+      "text": "Lockbox Store: Narrow phone",
+      "maxW": 5360,
+      "page": "phone"
+    },
+    "sticky-store": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "store",
+      "text": "Store workspace at 1440 px: navigation rail, connected and unlocked catalog bar, search with the adjacent regex builder, filter chips, package grid and the detail panel with the install command, administrator chip, success exit codes and Install.\nTry: accent, dark and motion Tweaks; cards rise in with a stagger.\nUnbuilt: the regex builder dialog itself is not drawn yet."
+    },
+    "sticky-storestates": {
+      "x": 3520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "store",
+      "text": "Store states: wrong catalog password (field outlined in red, shakes once, message tied to the field), empty catalog, registry unreachable with a cached list, and a regular expression that matches nothing.\nTry: dark.\nUnbuilt: the pull sign-in failure (401) message is not drawn separately."
+    },
+    "sticky-installprogress": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "install",
+      "text": "Install progress: Download, Verify and decrypt, Extract, Run installer, Clean up, each with its state, bytes and 24-hour start time plus elapsed time. The running bar shimmers; the side panel shows the exact command and live output.\nTry: motion off to see the still end state.\nUnbuilt: the administrator permission wait state."
+    },
+    "sticky-installsuccess": {
+      "x": 3520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "install",
+      "text": "Success takeover: confetti burst, ringing tick, the package name, exit code, time taken and finish time. Leaves on Done, on Escape or by itself after a few seconds.\nTry: motion off; the confetti is hidden and the card shows at once.\nUnbuilt: a separate restart-needed (3010) variant."
+    },
+    "sticky-installfailure": {
+      "x": 5520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "install",
+      "text": "Failure takeover: a pulsing alarm header, exit code against the expected codes, the exact command, the last output lines and three recovery actions. It stays until Dismiss.\nTry: dark.\nUnbuilt: a download or decrypt failure variant (only the installer failure is drawn)."
+    },
+    "sticky-builder": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "builder",
+      "text": "Builder form: installer folder with drop helper and file tree, command picker with silent presets (NSIS, Inno, MSI, InstallShield), requires administrator, success exit codes, package details, registry target with masked token, and the catalog password with strength meter and the cannot-be-recovered warning.\nUnbuilt: the custom system command editor state."
+    },
+    "sticky-builderpublish": {
+      "x": 3520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "builder",
+      "text": "Publish progress: Pack, Encrypt, Upload layer, Upload manifest, Update catalog, plus the Packages in this catalog table with edit and remove.\nTry: accent.\nUnbuilt: the remove confirmation dialog and the edit form."
+    },
+    "sticky-settings": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "settings",
+      "text": "Settings: language mode (English, Cantonese, both), theme, motion, remember catalog password with Windows protected storage, download cache folder, keep installers after install, catalog connection and version.\nUnbuilt: settings search and its regex builder."
+    },
+    "sticky-onboarding": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "onboarding",
+      "text": "First-run wizard on the Unlock step: stepper with Connect done, password field, remember switch, Back, Skip for now and Unlock. The three cards below summarise each step.\nUnbuilt: the Connect and Done steps as full boards."
+    },
+    "sticky-phonestore": {
+      "x": 440,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "phone",
+      "text": "Store at 360 px. The rail becomes a bottom bar, the package detail becomes a bottom sheet, filters fold into a More chip. Nothing is removed; every touch target is at least 48 px.\nTry: dark."
+    },
+    "sticky-phonebuilder": {
+      "x": 1360,
+      "y": 0,
+      "w": 320,
+      "fill": "teal",
+      "page": "phone",
+      "text": "Builder at 360 px. Registry target, catalog password and the packages table move into the overflow menu (shown open); the form stacks to one column; publish progress stays inline."
+    }
+  },
+  "order": [
+    "Store.dc.html",
+    "StoreStates.dc.html",
+    "InstallProgress.dc.html",
+    "InstallSuccess.dc.html",
+    "InstallFailure.dc.html",
+    "Builder.dc.html",
+    "BuilderPublish.dc.html",
+    "Settings.dc.html",
+    "Onboarding.dc.html",
+    "PhoneStore.dc.html",
+    "PhoneBuilder.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "store",
+      "name": "Store"
+    },
+    {
+      "id": "install",
+      "name": "Install"
+    },
+    {
+      "id": "builder",
+      "name": "Builder"
+    },
+    {
+      "id": "settings",
+      "name": "Settings"
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding"
+    },
+    {
+      "id": "phone",
+      "name": "Narrow phone"
+    }
+  ]
+}

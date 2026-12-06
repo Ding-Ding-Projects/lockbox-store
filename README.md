@@ -1,0 +1,59 @@
+# Lockbox Store
+
+**Website and guide:** https://ding-ding-projects.github.io/lockbox-store/
+
+Lockbox Store is a Windows desktop app for running your own private software catalog on top of a container registry such as Docker Hub.
+
+- **Builder:** pick an installer folder, choose the command that installs it silently (for example `setup.exe /S` or `msiexec /i app.msi /qn`), and publish. The folder is packed, encrypted with your catalog password, and uploaded to the registry.
+- **Store:** connect to the same repository, unlock it with the same password, browse the catalog, and install any package with one click. The package is downloaded, verified, decrypted into a temporary folder, and its install command runs silently. The result, the exit code and the time taken are shown, and the temporary files are removed.
+
+One password protects the whole catalog. The registry only ever stores encrypted bytes under random tags, so package names, versions and commands are not visible to anyone who can read the repository.
+
+![Store with a package selected (demonstration data)](docs/screenshots/store-demo-light.png)
+
+| Builder | Install failure, kept until dismissed |
+| --- | --- |
+| ![Builder](docs/screenshots/builder-dark.png) | ![Install failure](docs/screenshots/install-failure-light.png) |
+
+Screenshots are captured from the real app with demonstration data and are labelled as such inside the image. More are in [docs/screenshots](docs/screenshots).
+
+## How it works
+
+1. **Pack.** The installer folder becomes a tar archive under `files/`, plus a `lockbox-package.json` with the name, version and install command.
+2. **Encrypt.** The archive is encrypted in 4 MiB chunks with AES-256-GCM. The key is derived from the catalog password with scrypt (N = 2^17, r = 8, p = 1) and a random salt per file. Every chunk is authenticated, and the last chunk carries an end marker, so a wrong password, a changed byte or a cut-off download is refused before anything runs.
+3. **Upload.** The encrypted file is stored as an ordinary one-layer OCI image under a random tag such as `p-3f9c...`. Any registry that stores container images accepts it, and Docker is not needed on either computer.
+4. **Catalog.** The list of packages is itself an encrypted image under the tag `catalog`.
+5. **Install.** The Store downloads the layer, checks its digest, decrypts and extracts it, checks that the contents match the catalog entry, then runs the command. Packages that need administrator rights trigger the normal Windows consent prompt.
+
+Details: [encryption](docs/features/security/encryption.md), [registry storage](docs/features/registry/storage.md), [installing](docs/features/store/installing.md), [building packages](docs/features/builder/packaging.md).
+
+## Getting started
+
+Download `LockboxStoreSetup.exe` from the [latest release](https://github.com/Ding-Ding-Projects/lockbox-store/releases/latest) and run it. Windows shows an unknown publisher warning because the installer is not signed.
+
+To publish to Docker Hub you need a repository (public or private) and an access token with read and write access, created under Docker Hub account settings. To install from a public repository no account is needed; a private repository needs a read-only token.
+
+## Building from source
+
+```powershell
+.\build.bat
+```
+
+`build.bat` installs Node.js through Chocolatey when it is missing (Windows asks for consent), installs dependencies, and runs the tests. `build.bat run` also starts the app. `build-installer.bat` builds the Squirrel.Windows installer into `out\make\squirrel.windows\x64`.
+
+```powershell
+npm test
+```
+
+The tests cover encryption edge cases, tampering and truncation, the tar format, path safety, and a full publish, list, download and install cycle against a local registry that follows Docker Hub's token flow.
+
+## Project documents
+
+- [Roadmap](ROADMAP.md)
+- [Handoff notes](HANDOFF.md)
+- [Feature documentation](docs/features/README.md)
+- [Design canvas](design/HANDOFF.md)
+
+## License
+
+MIT

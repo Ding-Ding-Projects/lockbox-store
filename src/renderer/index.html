@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lockbox Store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="shell">
+    <nav class="rail" aria-label="Workspaces" data-i18n-aria="workspaces">
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store" aria-current="page"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      <section class="view" id="view-store" aria-labelledby="store-h">
+        <header class="topbar">
+          <div>
+            <h1 id="store-h" data-i18n="store">Store</h1>
+            <p class="sub" id="catalog-status" role="status" data-i18n="locked">Catalog locked</p>
+          </div>
+          <div class="search-wrap">
+            <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
+            <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
+          </div>
+          <button class="btn tonal" id="lock-btn" hidden data-i18n="lock">Lock</button>
+        </header>
+        <div class="regex-panel" id="store-regex" hidden></div>
+
+        <form class="unlock card" id="unlock-form" autocomplete="off">
+          <h2 data-i18n="connectCatalog">Connect a catalog</h2>
+          <div class="grid2">
+            <label><span data-i18n="registry">Registry</span><input id="u-registry" required></label>
+            <label><span data-i18n="repository">Repository</span><input id="u-repo" required placeholder="yourname/catalog"></label>
+            <label><span data-i18n="pullUser">Username (private catalogs only)</span><input id="u-user"></label>
+            <label><span data-i18n="pullToken">Access token (private catalogs only)</span><input id="u-token" type="password"></label>
+          </div>
+          <label><span data-i18n="catalogPassword">Catalog password</span><input id="u-password" type="password" required></label>
+          <label class="check"><input type="checkbox" id="u-remember"> <span data-i18n="rememberPassword">Remember the password on this computer</span></label>
+          <div class="row"><button class="btn filled" type="submit" data-i18n="unlock">Unlock catalog</button><span class="err" id="unlock-err" role="alert"></span></div>
+        </form>
+
+        <div class="store-body" id="store-body" hidden>
+          <div class="toolbar">
+            <span class="chip-count" id="pkg-count"></span>
+            <label class="sort"><span data-i18n="sort">Sort</span>
+              <select id="store-sort"><option value="name" data-i18n="byName">Name</option><option value="new" data-i18n="byNewest">Newest</option><option value="size" data-i18n="bySize">Size</option></select>
+            </label>
+            <button class="btn text" id="refresh-btn" data-i18n="refresh">Refresh</button>
+          </div>
+          <div class="store-grid">
+            <ul class="pkg-list" id="pkg-list" aria-label="Packages"></ul>
+            <aside class="detail card" id="detail" aria-live="polite"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUILDER -->
+      <section class="view" id="view-builder" hidden aria-labelledby="builder-h">
+        <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
+        <form class="builder card" id="builder-form" autocomplete="off">
+          <fieldset><legend data-i18n="step1">1. Installer folder</legend>
+            <div class="row path-row">
+              <input id="b-folder" class="grow" required data-i18n-placeholder="dropFolder" placeholder="Drop a folder here or browse" aria-label="Installer folder">
+              <button class="btn tonal" type="button" id="b-browse" data-i18n="browse">Browse</button>
+            </div>
+            <p class="hint" id="b-scan" role="status"></p>
+            <details id="b-tree-wrap"><summary data-i18n="files">Files</summary><ul class="tree" id="b-tree"></ul></details>
+          </fieldset>
+          <fieldset><legend data-i18n="step2">2. Install command</legend>
+            <div class="grid2">
+              <label><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required placeholder="setup.exe"><datalist id="b-runnable"></datalist></label>
+              <label><span data-i18n="args">Arguments</span><input id="b-args" placeholder="/S"></label>
+            </div>
+            <div class="presets" role="group" aria-label="Argument presets">
+              <button type="button" class="chip" data-args="/S">NSIS /S</button>
+              <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART">Inno Setup</button>
+              <button type="button" class="chip" data-args="/qn /norestart">MSI /qn</button>
+              <button type="button" class="chip" data-args="/s /v&quot;/qn&quot;">InstallShield</button>
+              <button type="button" class="chip" data-args="--silent">--silent</button>
+            </div>
+            <p class="hint mono" id="b-preview"></p>
+            <div class="grid2">
+              <label class="check"><input type="checkbox" id="b-admin"> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
+              <label><span data-i18n="successCodes">Success exit codes</span><input id="b-codes" value="0 3010"></label>
+            </div>
+          </fieldset>
+          <fieldset><legend data-i18n="step3">3. Details</legend>
+            <div class="grid3">
+              <label><span data-i18n="pkgName">Name</span><input id="b-name" required></label>
+              <label><span data-i18n="pkgId">Package ID</span><input id="b-id" required pattern="[a-z0-9][a-z0-9._\-]{0,63}"></label>
+              <label><span data-i18n="version">Version</span><input id="b-version" required value="1.0.0"></label>
+              <label><span data-i18n="publisher">Publisher</span><input id="b-publisher"></label>
+            </div>
+            <label><span data-i18n="description">Description</span><textarea id="b-desc" rows="2"></textarea></label>
+          </fieldset>
+          <fieldset><legend data-i18n="step4">4. Registry and password</legend>
+            <div class="grid2">
+              <label><span data-i18n="registry">Registry</span><input id="b-registry" required></label>
+              <label><span data-i18n="repository">Repository</span><input id="b-repo" required placeholder="yourname/catalog"></label>
+              <label><span data-i18n="pushUser">Username</span><input id="b-user" required></label>
+              <label><span data-i18n="pushToken">Access token with write access</span><input id="b-token" type="password"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="b-remember-token"> <span data-i18n="rememberToken">Remember the access token on this computer</span></label>
+            <label><span data-i18n="catalogPassword">Catalog password</span><input id="b-password" type="password" required minlength="8"></label>
+            <meter id="b-strength" min="0" max="4" low="2" high="3" optimum="4" value="0" aria-label="Password strength"></meter>
+            <p class="warn" data-i18n="passwordWarn">One password protects the whole catalog. It cannot be recovered: if it is lost, every package must be published again.</p>
+          </fieldset>
+          <div class="row"><button class="btn filled" type="submit" id="b-publish" data-i18n="publish">Encrypt and publish</button><span class="err" id="b-err" role="alert"></span></div>
+          <ol class="stages" id="b-stages" hidden></ol>
+        </form>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings" hidden aria-labelledby="settings-h">
+        <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
+          <div class="search-wrap"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+        </header>
+        <div class="regex-panel" id="settings-regex" hidden></div>
+        <div class="settings card" id="settings-list">
+          <div class="setting" data-keywords="language cantonese english bilingual 語言"><div><h3 data-i18n="language">Language</h3><p data-i18n="languageHelp">English, Cantonese, or both side by side.</p></div>
+            <select id="s-language"><option value="en">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option></select></div>
+          <div class="setting" data-keywords="theme dark light 主題"><div><h3 data-i18n="theme">Theme</h3><p data-i18n="themeHelp">Follow Windows, or choose light or dark.</p></div>
+            <select id="s-theme"><option value="system" data-i18n="system">System</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></div>
+          <div class="setting" data-keywords="motion animation reduced 動畫"><div><h3 data-i18n="motion">Motion</h3><p data-i18n="motionHelp">Animations and transitions. Windows reduced motion always wins.</p></div><input type="checkbox" id="s-motion" class="switch"></div>
+          <div class="setting" data-keywords="sound audio 聲效"><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch"></div>
+          <div class="setting" data-keywords="keep files installer cache 保留"><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
+          <div class="setting" data-keywords="work folder temp download 資料夾"><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
+          <div class="setting" data-keywords="password forget saved 密碼"><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets"></p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
+          <div class="setting" data-keywords="reset defaults 重設"><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  <dialog id="wizard" aria-labelledby="wiz-h">
+    <h2 id="wiz-h" data-i18n="welcome">Welcome to Lockbox Store</h2>
+    <ol class="wiz-steps"><li data-step="0" data-i18n="wizStep1">Choose a role</li><li data-step="1" data-i18n="wizStep2">Connect</li><li data-step="2" data-i18n="wizStep3">Done</li></ol>
+    <div class="wiz-page" data-page="0"><p data-i18n="wizRole">Do you want to install software from a catalog, or publish software to one?</p>
+      <div class="row"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button></div></div>
+    <div class="wiz-page" data-page="1" hidden><label><span data-i18n="registry">Registry</span><input id="w-registry"></label><label><span data-i18n="repository">Repository</span><input id="w-repo" placeholder="yourname/catalog"></label><p class="hint" data-i18n="wizConnectHelp">Docker Hub is the default registry. Any registry that stores container images works.</p></div>
+    <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p></div>
+    <div class="row end"><button class="btn text" id="wiz-skip" data-i18n="skip2">Skip</button><button class="btn text" id="wiz-back" data-i18n="back">Back</button><button class="btn filled" id="wiz-next" data-i18n="next">Next</button></div>
+  </dialog>
+
+  <!-- Command palette -->
+  <dialog id="palette" aria-label="Command palette">
+    <input id="palette-input" type="search" placeholder="Type a command" aria-label="Command">
+    <ul id="palette-list" role="listbox"></ul>
+  </dialog>
+
+  <!-- Install / publish result takeovers -->
+  <div class="takeover" id="takeover" role="alertdialog" aria-modal="true" aria-labelledby="to-title" hidden>
+    <div class="to-card">
+      <div class="burst" aria-hidden="true"></div>
+      <h2 id="to-title"></h2>
+      <dl id="to-facts"></dl>
+      <pre id="to-output" hidden></pre>
+      <p id="to-help"></p>
+      <div class="row end"><button class="btn filled" id="to-close" data-i18n="close">Close</button></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="regex.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
