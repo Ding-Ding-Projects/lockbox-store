@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lockbox Store: publish password-encrypted installer packages to a container registry and install them silently from a Windows desktop catalog.">
+<title>Lockbox Store</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to the guide</a>
+<header class="top">
+  <strong class="logo">Lockbox Store</strong>
+  <nav aria-label="Sections"><a href="#guide">Guide</a><a href="#tasks">Tasks</a><a href="#docs">Documentation</a><a href="https://github.com/Ding-Ding-Projects/lockbox-store/releases/latest">Download</a></nav>
+  <div class="prefs">
+    <label>Language <select id="lang"><option value="en">English</option><option value="yue">廣東話</option><option value="both">Both</option></select></label>
+    <button id="theme" type="button" aria-pressed="false">Dark</button>
+    <button id="motion" type="button" aria-pressed="true">Motion on</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1 data-en="Your own encrypted software catalog" data-yue="屬於你自己嘅加密軟件目錄">Your own encrypted software catalog</h1>
+    <p data-en="Package any installer folder, encrypt it with one catalog password, store it in Docker Hub or any container registry, and install it silently from a desktop store." data-yue="將任何安裝程式資料夾打包，用一個目錄密碼加密，擺喺 Docker Hub 或者任何容器倉庫，再喺桌面商店一撳就靜靜雞裝好。">Package any installer folder, encrypt it with one catalog password, store it in Docker Hub or any container registry, and install it silently from a desktop store.</p>
+    <p class="cta"><a class="btn" href="https://github.com/Ding-Ding-Projects/lockbox-store/releases/latest">Download for Windows</a> <span class="ver">Version {{VERSION}} · updated {{UPDATED}}</span></p>
+  </div>
+  <img src="screenshots/store-demo-light.png" alt="The Store workspace with a package selected, showing demonstration data" width="680" height="440">
+</section>
+
+<section id="guide" class="guide" aria-labelledby="guide-h">
+  <h2 id="guide-h">Guided walkthrough</h2>
+  <p class="note">This walkthrough explains what the app does. It is an illustration and does not run anything on your computer.</p>
+  <div class="tabs" role="tablist" aria-label="Choose a task">
+    <button role="tab" aria-selected="true" aria-controls="flow" data-flow="publish" id="t-publish">Publish a package</button>
+    <button role="tab" aria-selected="false" aria-controls="flow" data-flow="install" id="t-install">Install a package</button>
+  </div>
+  <div id="flow" role="tabpanel" class="flow">
+    <ol class="steps" id="steps"></ol>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </div>
+  <p class="progress" id="progress"></p>
+</section>
+
+<section id="tasks" class="tasks" aria-labelledby="tasks-h">
+  <h2 id="tasks-h">Find the silent switch for your installer</h2>
+  <p>Choose the kind of installer to see the command the Builder should use. These are the common switches; the vendor's documentation is the final word.</p>
+  <div class="cmd-builder">
+    <label>Installer type <select id="itype">
+      <option value="nsis">NSIS (.exe)</option><option value="inno">Inno Setup (.exe)</option><option value="msi">Windows Installer (.msi)</option>
+      <option value="is">InstallShield (.exe)</option><option value="squirrel">Squirrel (.exe)</option><option value="bat">Script (.bat or .cmd)</option>
+    </select></label>
+    <label>File name <input id="ifile" value="setup.exe"></label>
+    <output id="icmd" class="cmd"></output>
+    <p id="inote" class="note"></p>
+  </div>
+</section>
+
+<section id="docs" class="docs" aria-labelledby="docs-h">
+  <h2 id="docs-h">Documentation</h2>
+  <div class="docs-layout">
+    <aside>
+      <label class="search">Search articles <input id="q" type="search" placeholder="for example password"></label>
+      <label class="rx"><input type="checkbox" id="rx"> Regular expression</label>
+      <p id="rx-err" class="err" role="status"></p>
+      <ul class="toc">{{NAV}}</ul>
+      <p><a href="https://github.com/Ding-Ding-Projects/lockbox-store/blob/main/docs/FEATURE_INVENTORY.md" rel="noopener">Feature inventory</a> · <a href="https://github.com/Ding-Ding-Projects/lockbox-store/blob/main/ROADMAP.md" rel="noopener">Roadmap</a></p>
+    </aside>
+    <div class="articles">{{ARTICLES}}</div>
+  </div>
+</section>
+
+<section class="gallery" aria-labelledby="gal-h">
+  <h2 id="gal-h">Screens</h2>
+  <p class="note">Captured from the real app with demonstration data.</p>
+  <div class="shots">
+    <figure><img src="screenshots/builder-dark.png" alt="Builder form in dark theme" loading="lazy"><figcaption>Builder</figcaption></figure>
+    <figure><img src="screenshots/install-success-light.png" alt="Install success result" loading="lazy"><figcaption>Install succeeded</figcaption></figure>
+    <figure><img src="screenshots/install-failure-light.png" alt="Install failure result with exit code and output" loading="lazy"><figcaption>Install failed</figcaption></figure>
+    <figure><img src="screenshots/settings-light.png" alt="Settings" loading="lazy"><figcaption>Settings</figcaption></figure>
+    <figure class="phone"><img src="screenshots/phone-store-dark.png" alt="Narrow window layout" loading="lazy"><figcaption>Narrow window</figcaption></figure>
+  </div>
+</section>
+</main>
+<footer><p>MIT licensed · <a href="https://github.com/Ding-Ding-Projects/lockbox-store">Source code</a></p></footer>
+<script src="site.js"></script>
+</body>
+</html>
