@@ -10,6 +10,9 @@ const os = require('node:os');
 
 const { RegistryClient } = require('./core/registry');
 const lockbox = require('./core/lockbox');
+const dockerAuth = require('./core/docker-auth');
+const { detectInstaller } = require('./core/detect');
+const { runInstaller } = require('./core/runner');
 const { listTree } = require('./core/tar');
 
 const DEFAULTS = {
@@ -188,6 +191,41 @@ function registerIpc() {
     return r.canceled ? null : r.filePaths[0];
   });
 
+  // Visual builder: choose the file to run from inside the installer folder.
+  handle('builder:pick-file', async ({ folder }) => {
+    const r = await dialog.showOpenDialog(win, {
+      defaultPath: folder, properties: ['openFile'],
+      filters: [{ name: 'Installers and scripts', extensions: ['exe', 'msi', 'bat', 'cmd', 'ps1'] }, { name: 'All files', extensions: ['*'] }],
+    });
+    if (r.canceled) return null;
+    const rel = path.relative(folder, r.filePaths[0]);
+    if (!folder || rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('Choose a file inside the installer folder. Everything the installer needs must be in that folder so it travels in the package.');
+    return rel.split(path.sep).join('/');
+  });
+  handle('builder:detect', async ({ folder, rel }) => {
+    const full = path.resolve(folder, rel);
+    const inside = path.relative(folder, full);
+    if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error('That file is outside the installer folder.');
+    return detectInstaller(full);
+  });
+  // Test: runs the chosen command on this computer from the installer folder,
+  // exactly as the Store will run it after decrypting.
+  let testAbort = null;
+  handle('builder:test', async (input) => {
+    if (testAbort) throw new Error('A test is already running.');
+    const st = await fsp.stat(input.folder || '').catch(() => null);
+    if (!st || !st.isDirectory()) throw new Error('Choose the installer folder first.');
+    testAbort = new AbortController();
+    try {
+      return await runInstaller({
+        filesDir: input.folder, command: input.command, args: input.args, requiresAdmin: Boolean(input.requiresAdmin),
+        successCodes: input.successCodes, timeoutMs: 30 * 60 * 1000, signal: testAbort.signal,
+        onOutput: (text, stream) => send('test:output', { text: text.slice(0, 20000), stream }),
+      });
+    } finally { testAbort = null; }
+  });
+  handle('builder:test-stop', async () => { if (testAbort) testAbort.abort(); return true; });
+
   handle('builder:scan', async ({ folder }) => {
     const st = await fsp.stat(folder).catch(() => null);
     if (!st || !st.isDirectory()) throw new Error('That folder does not exist.');
@@ -234,6 +272,69 @@ function registerIpc() {
     return lockbox.rollbackPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id, version: input.version, tag: input.tag });
   });
 
+  // Docker quick sign-in: the found secret stays in this process; only the
+  // username and where it came from go to the window.
+  handle('docker:detect', async (input) => {
+    const host = input.registry || loadSettings().registry;
+    const found = await dockerAuth.findDockerCredentials({ host });
+    session.detected = found ? { ...found, host } : null;
+    return { found: Boolean(found), username: found?.username || '', source: found?.source || '', isHub: dockerAuth.isDockerHub(host) };
+  });
+  function signInFrom(input) {
+    const st = loadSettings();
+    const host = input.registry || st.registry;
+    if (input.useDetected) {
+      if (!session.detected || session.detected.host !== host) throw new Error('No saved Docker sign-in was found for this registry. Use an access token instead.');
+      return { host, username: session.detected.username, secret: session.detected.secret };
+    }
+    return { host, username: input.user || st.pushUser || '', secret: input.token || loadSecrets().pushToken || '' };
+  }
+  handle('docker:check', async (input) => {
+    const who = signInFrom(input);
+    const repo = input.repository || loadSettings().repository;
+    if (!repo) throw new Error('Enter the repository first, for example yourname/apps.');
+    const access = await dockerAuth.checkAccess(new RegistryClient({ host: who.host, username: who.username, password: who.secret }), repo);
+    if (input.remember && access.read) {
+      const patch = { registry: who.host, repository: repo };
+      if (access.write) { patch.pushUser = who.username; await saveSecret('pushToken', who.secret); }
+      patch.pullUser = who.username; await saveSecret('pullToken', who.secret);
+      await saveSettings(patch);
+    }
+    return { ...access, username: who.username };
+  });
+  handle('catalog:create', async (input) => {
+    const who = signInFrom(input);
+    if (!who.username || !who.secret) throw new Error('Sign in first: use the saved Docker sign-in or enter a Docker ID and access token.');
+    const namespace = (input.namespace || who.username).trim().toLowerCase();
+    const name = String(input.name || '').trim().toLowerCase();
+    const repo = `${namespace}/${name}`;
+    const steps = [];
+    const step = (id, state, detail = '') => { steps.push({ id, state, detail }); send('create:progress', { id, state, detail }); };
+    if (dockerAuth.isDockerHub(who.host) && !input.skipHubCreate) {
+      step('repository', 'running');
+      const r = await dockerAuth.createHubRepository({ username: who.username, secret: who.secret, namespace, name, isPrivate: input.isPrivate !== false, description: 'Encrypted Lockbox Store catalog' });
+      step('repository', 'done', r.created ? `Created ${r.repository} (${r.isPrivate ? 'private' : 'public'})` : `${r.repository} already exists`);
+    } else {
+      step('repository', 'done', 'This registry creates the repository on first upload.');
+    }
+    step('access', 'running');
+    const c = new RegistryClient({ host: who.host, username: who.username, password: who.secret });
+    const access = await dockerAuth.checkAccess(c, repo);
+    if (!access.write) throw new Error(`The sign-in can read ${repo} but cannot upload to it. Use an access token with Read and Write scope.`);
+    step('access', 'done', 'Read and write confirmed');
+    step('catalog', 'running');
+    const catalog = await lockbox.createCatalog({ client: c, repo, password: input.password, name: input.catalogName });
+    step('catalog', 'done', `Encrypted catalog "${catalog.name}" written and read back`);
+    await saveSettings({ registry: who.host, repository: repo, pushUser: who.username, pullUser: input.isPrivate === false ? '' : who.username });
+    if (input.remember) {
+      await saveSecret('pushToken', who.secret);
+      if (input.isPrivate !== false) await saveSecret('pullToken', who.secret);
+    }
+    if (input.rememberPassword) await saveSecret('catalogPassword', input.password);
+    session.password = input.password;
+    return { repository: repo, catalog, steps };
+  });
+
   handle('shell:open-external', async ({ url }) => {
     if (!/^https:\/\//.test(url)) throw new Error('Only https links can be opened.');
     await shell.openExternal(url);
@@ -260,6 +361,10 @@ async function captureAll(dir) {
     ['store-installed', `window.__capture('installed')`],
     ['store-queue', `window.__capture('queue')`],
     ['phone-catalog', `window.__capture('catalog')`, [390, 844]],
+    ['builder-test', `window.__capture('builder-test')`],
+    ['docker-signin', `window.__capture('signin')`],
+    ['create-catalog', `window.__capture('create')`],
+    ['phone-builder', `window.__capture('builder')`, [390, 844]],
   ];
   for (const [name, js, size] of shots) {
     win.setContentSize(...(size || [1360, 880]));

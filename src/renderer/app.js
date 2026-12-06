@@ -322,13 +322,205 @@ function prefillBuilder() {
   if (!$('#b-user').value) $('#b-user').value = s.pushUser;
 }
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64); }
-function updatePreview() {
-  $('#b-preview').textContent = `Will run: ${$('#b-command').value || 'setup.exe'} ${$('#b-args').value}`.trim() + ($('#b-admin').checked ? '   (as administrator)' : '');
+// ---------- visual builder: what runs ----------
+const vb = { folder: '', files: [], detected: new Map(), asText: false, testing: false };
+function tokenize(str) {
+  const out = [];
+  let cur = '';
+  let q = false;
+  for (const ch of String(str || '')) {
+    if (ch === '"') q = !q;
+    if (/\s/.test(ch) && !q) { if (cur) out.push(cur); cur = ''; } else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
 }
-['#b-command', '#b-args', '#b-admin'].forEach((s) => $(s).addEventListener('input', updatePreview));
+function argList() { return tokenize($('#b-args').value); }
+function setArgs(value, { focus } = {}) {
+  $('#b-args').value = Array.isArray(value) ? value.join(' ') : String(value || '');
+  renderArgs(focus);
+  updatePreview();
+}
+function renderArgs(focusIndex) {
+  const list = argList();
+  const box = $('#vb-args');
+  box.replaceChildren(...list.map((a, i) => el('span', { class: 'argchip', role: 'listitem' },
+    el('button', { type: 'button', class: 'mv', 'aria-label': tf('vbMoveLeft', { arg: a }), disabled: i === 0, onclick: () => { const l = argList(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; setArgs(l, { focus: i - 1 }); } }, '‹'),
+    el('code', {}, a),
+    el('button', { type: 'button', class: 'mv', 'aria-label': tf('vbMoveRight', { arg: a }), disabled: i === list.length - 1, onclick: () => { const l = argList(); [l[i + 1], l[i]] = [l[i], l[i + 1]]; setArgs(l, { focus: i + 1 }); } }, '›'),
+    el('button', { type: 'button', class: 'x', 'aria-label': tf('vbRemoveArg', { arg: a }), onclick: () => { const l = argList(); l.splice(i, 1); setArgs(l); $('#vb-add').focus(); } }, '✕'))));
+  if (!list.length) box.append(el('span', { class: 'hint' }, t('vbNoArgs')));
+  if (focusIndex != null) box.children[focusIndex]?.querySelector('code')?.parentElement.querySelector('.x')?.focus();
+  box.hidden = vb.asText;
+  $('#b-args').hidden = !vb.asText;
+}
+function addArg() {
+  vb.autoArgs = false;
+  const v = $('#vb-add').value.trim();
+  if (!v) return;
+  setArgs([...argList(), ...tokenize(v)]);
+  $('#vb-add').value = '';
+}
+$('#vb-add').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addArg(); } });
+$('#vb-add-btn').addEventListener('click', addArg);
+$('#vb-astext').addEventListener('click', () => {
+  vb.asText = !vb.asText;
+  $('#vb-astext').setAttribute('aria-pressed', String(vb.asText));
+  $('#vb-astext').textContent = t(vb.asText ? 'vbAsChips' : 'vbAsText');
+  renderArgs();
+  if (vb.asText) $('#b-args').focus();
+});
+$('#b-args').addEventListener('input', () => { renderArgs(); updatePreview(); });
+function updatePreview() {
+  const cmd = $('#b-command').value.trim() || 'setup.exe';
+  const isMsi = /\.msi$/i.test(cmd);
+  const line = isMsi ? `msiexec /i "${cmd}" ${$('#b-args').value}` : `${/\s/.test(cmd) ? `"${cmd}"` : cmd} ${$('#b-args').value}`;
+  $('#b-preview').replaceChildren(el('span', { class: 'prompt', 'aria-hidden': 'true' }, $('#b-admin').checked ? '# ' : '> '), line.trim(), $('#b-admin').checked ? el('span', { class: 'tag' }, t('asAdmin')) : '');
+}
+['#b-command', '#b-admin'].forEach((s) => $(s).addEventListener('input', updatePreview));
+$('#b-command').addEventListener('change', () => chooseFile($('#b-command').value.trim(), { keepArgs: true }));
+
+const FILE_ICON = { '.exe': '⬢', '.msi': '◆', '.bat': '›_', '.cmd': '›_', '.ps1': 'PS' };
+function renderFiles() {
+  const box = $('#vb-files');
+  if (!vb.files.length) { box.replaceChildren(el('p', { class: 'hint' }, vb.folder ? t('vbNoRunnable') : t('vbNoFolder'))); return; }
+  const cur = $('#b-command').value.trim();
+  box.replaceChildren(...vb.files.map((f, i) => {
+    const d = vb.detected.get(f.rel);
+    const ext = (f.rel.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+    const on = f.rel === cur;
+    return el('button', {
+      type: 'button', role: 'radio', class: `vb-file${on ? ' on' : ''}`, 'aria-checked': String(on), tabindex: on || (!cur && i === 0) ? '0' : '-1',
+      onclick: () => chooseFile(f.rel),
+      onkeydown: (e) => {
+        const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!k) return;
+        e.preventDefault();
+        const next = box.children[(i + k + vb.files.length) % vb.files.length];
+        next.focus(); next.click();
+      },
+    },
+    el('span', { class: `ficon k-${ext.slice(1)}`, 'aria-hidden': 'true' }, FILE_ICON[ext] || '•'),
+    el('span', { class: 'fmeta' }, el('strong', { class: 'mono' }, f.rel), el('small', {}, `${fmtBytes(f.size)}${d ? ` · ${d.label}` : ` · ${t('vbReading')}`}`),
+      f.best ? el('span', { class: 'tag ok' }, t('vbRecommended')) : ''));
+  }));
+}
+// Administrator is ticked for installer types that need it, and unticked again
+// when the choice changes, unless the publisher set it by hand.
+function setAutoAdmin(on) {
+  if (vb.manualAdmin) return;
+  $('#b-admin').checked = Boolean(on);
+}
+$('#b-admin').addEventListener('change', () => { vb.manualAdmin = true; });
+async function chooseFile(rel, { keepArgs = false } = {}) {
+  if (!rel) return;
+  $('#b-command').value = rel;
+  renderFiles();
+  updatePreview();
+  let d = vb.detected.get(rel);
+  if (!d && vb.folder) { try { d = await call(api.detect(vb.folder, rel)); vb.detected.set(rel, d); } catch { d = null; } }
+  renderFiles();
+  renderDetect(d, keepArgs);
+}
+function renderDetect(d, keepArgs) {
+  const box = $('#vb-detect');
+  if (!d) { box.hidden = true; return; }
+  box.hidden = false;
+  const apply = (args) => { setArgs(args); setAutoAdmin(d.needsAdmin); updatePreview(); toast(tf('vbApplied', { args: args || t('vbNone') }), 'success'); };
+  box.replaceChildren(
+    el('div', { class: 'row wrap between' },
+      el('div', {}, el('strong', {}, d.kind === 'unknown' ? t('vbUnknown') : tf('vbDetected', { kind: d.label })),
+        el('p', { class: 'hint' }, d.args ? tf('vbSuggest', { args: d.args }) : t('vbNoSilent'), d.note ? ` ${d.note}` : '', d.needsAdmin ? ` ${t('vbNeedsAdmin')}` : '')),
+      d.args ? el('button', { type: 'button', class: 'btn filled', onclick: () => apply(d.args) }, t('vbUseSuggested')) : ''),
+    d.alternatives.length ? el('div', { class: 'presets', role: 'group', 'aria-label': t('vbAlternatives') }, el('span', { class: 'hint' }, t('vbAlternatives')), ...d.alternatives.map((a) => el('button', { type: 'button', class: 'chip', onclick: () => apply(a) }, a))) : '');
+  if (!keepArgs && (!$('#b-args').value.trim() || vb.autoArgs) && d.args) { setArgs(d.args); vb.autoArgs = true; }
+  else if (!keepArgs && vb.autoArgs && !d.args) { setArgs(''); }
+  if (!keepArgs) setAutoAdmin(d.needsAdmin);
+  updatePreview();
+}
+async function loadFiles(r) {
+  vb.folder = r.folder;
+  vb.detected.clear();
+  const sizes = new Map(r.tree.map((f) => [f.rel, f.size]));
+  vb.files = r.runnable.map((rel) => ({ rel, size: sizes.get(rel) ?? NaN })).sort((a, b) => a.rel.split('/').length - b.rel.split('/').length || a.rel.localeCompare(b.rel));
+  const guess = r.runnable.find((x) => /^setup\.exe$/i.test(x)) || r.runnable.find((x) => /\.msi$/i.test(x)) || r.runnable.find((x) => /\.exe$/i.test(x)) || r.runnable[0];
+  vb.files.forEach((f) => { f.best = f.rel === guess; });
+  renderFiles();
+  await Promise.all(vb.files.slice(0, 24).map(async (f) => { try { vb.detected.set(f.rel, await call(api.detect(vb.folder, f.rel))); } catch { /* shown as unread */ } }));
+  renderFiles();
+  if (guess && !$('#b-command').value) chooseFile(guess);
+  else if ($('#b-command').value) renderDetect(vb.detected.get($('#b-command').value.trim()), true);
+}
+$('#vb-pick').addEventListener('click', async () => {
+  const folder = $('#b-folder').value.trim();
+  if (!folder) { toast(t('vbNoFolder'), 'error'); $('#b-folder').focus(); return; }
+  try {
+    const rel = await call(api.pickFile(folder));
+    if (!rel) return;
+    if (!vb.files.some((f) => f.rel === rel)) { vb.files.push({ rel, size: NaN }); }
+    chooseFile(rel);
+  } catch (err) { toast(err.message, 'error'); }
+});
+
+// Test: runs the chosen command on this computer, as the Store will.
+function testInput() {
+  return { folder: $('#b-folder').value.trim(), command: $('#b-command').value.trim(), args: $('#b-args').value.trim(), requiresAdmin: $('#b-admin').checked, successCodes: $('#b-codes').value };
+}
+$('#vb-test').addEventListener('click', () => {
+  const inp = testInput();
+  if (!inp.folder) { toast(t('vbNoFolder'), 'error'); return; }
+  if (!inp.command) { toast(t('vbNoCommand'), 'error'); $('#b-command').focus(); return; }
+  $('#td-p').textContent = t(inp.requiresAdmin ? 'tdPAdmin' : 'tdP');
+  $('#td-cmd').textContent = $('#b-preview').textContent;
+  $('#test-dlg').showModal();
+  $('#td-cancel').focus();
+});
+$('#td-cancel').addEventListener('click', () => $('#test-dlg').close());
+$('#td-go').addEventListener('click', async () => {
+  $('#test-dlg').close();
+  const inp = testInput();
+  const con = $('#vb-console');
+  const res = $('#vb-result');
+  con.hidden = false;
+  con.textContent = `${clock()}  ${$('#b-preview').textContent}\n`;
+  res.hidden = false;
+  res.className = 'vb-result running';
+  res.replaceChildren(el('span', { class: 'spinner', 'aria-hidden': 'true' }), t('vbRunning'));
+  vb.testing = true;
+  $('#vb-test').disabled = true;
+  $('#vb-stop').hidden = false;
+  const off = api.onTestOutput(({ text, stream }) => {
+    con.append(stream === 'stderr' ? el('span', { class: 'err' }, text) : text);
+    if (con.textContent.length > 200000) con.textContent = con.textContent.slice(-150000);
+    con.scrollTop = con.scrollHeight;
+  });
+  try {
+    const r = await call(api.testInstall(inp));
+    con.append(`\n${clock()}  exit code ${r.exitCode} · ${fmtMs(r.elapsedMs)}\n`);
+    res.className = `vb-result ${r.ok ? 'ok' : 'bad'}`;
+    const facts = [[t('exitCode'), String(r.exitCode)], [t('took'), fmtMs(r.elapsedMs)], [t('countsAs'), r.ok ? t('success') : t('failure')]];
+    if (r.rebootRequired) facts.push([t('note'), t('rebootNeeded')]);
+    res.replaceChildren(el('strong', {}, r.ok ? t('vbPassed') : r.stopped ? t('vbStopped') : r.cancelled ? t('vbCancelled') : t('vbFailed')),
+      el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+      r.error ? el('p', { class: 'hint' }, r.error) : '',
+      !r.ok && !r.stopped && !r.cancelled ? el('p', { class: 'hint' }, tf('vbFailHelp', { code: r.exitCode })) : '');
+    beep(r.ok);
+    if (r.ok) toast(t('vbPassed'), 'success');
+  } catch (err) {
+    res.className = 'vb-result bad';
+    res.replaceChildren(el('strong', {}, t('vbFailed')), el('p', { class: 'hint' }, err.message));
+  } finally {
+    off();
+    vb.testing = false;
+    $('#vb-test').disabled = false;
+    $('#vb-stop').hidden = true;
+    $('#vb-test').focus();
+  }
+});
+$('#vb-stop').addEventListener('click', () => api.stopTest());
 $('#b-name').addEventListener('input', () => { if (!$('#b-id').dataset.touched) $('#b-id').value = slug($('#b-name').value); });
 $('#b-id').addEventListener('input', () => { $('#b-id').dataset.touched = '1'; });
-$$('.presets .chip').forEach((c) => c.addEventListener('click', () => { $('#b-args').value = c.dataset.args; updatePreview(); }));
+$$('#vb > .presets .chip').forEach((c) => c.addEventListener('click', () => setArgs(c.dataset.args)));
 $('#b-password').addEventListener('input', (e) => {
   const v = e.target.value;
   let score = 0;
@@ -346,8 +538,7 @@ async function scanFolder(folder) {
     $('#b-folder').value = r.folder;
     $('#b-scan').textContent = `${r.fileCount} files, ${fmtBytes(r.totalBytes)}. ${r.runnable.length} runnable file(s) found.`;
     $('#b-runnable').replaceChildren(...r.runnable.map((x) => el('option', { value: x })));
-    const guess = r.runnable.find((x) => /^setup\.exe$/i.test(x)) || r.runnable.find((x) => /\.msi$/i.test(x)) || r.runnable[0];
-    if (guess && !$('#b-command').value) $('#b-command').value = guess;
+    loadFiles(r);
     if (!$('#b-name').value) { $('#b-name').value = r.folder.split(/[\\/]/).filter(Boolean).pop(); $('#b-name').dispatchEvent(new Event('input')); }
     $('#b-tree').replaceChildren(...r.tree.map((f) => el('li', {}, el('span', { class: 'mono' }, f.rel), ' ', el('small', {}, fmtBytes(f.size)))), r.truncated ? el('li', {}, '...') : '');
     updatePreview();
@@ -675,7 +866,7 @@ function newVersion(p) {
   $('#b-publisher').value = p.publisher || '';
   $('#b-desc').value = p.description || '';
   $('#b-command').value = r.command;
-  $('#b-args').value = r.args;
+  setArgs(r.args);
   $('#b-admin').checked = r.requiresAdmin;
   $('#b-codes').value = r.successCodes.join(' ');
   $('#b-version').value = '';
@@ -770,6 +961,8 @@ const COMMANDS = [
   ['Go to Store', () => show('store')],
   ['Go to Builder', () => show('builder')],
   ['Go to Settings', () => show('settings')],
+  ['Docker sign-in', () => openSignIn()],
+  ['Create a catalog', () => openCreate()],
   ['Builder: catalog management', () => { show('builder'); setBuilderTab('catalog'); }],
   ['Store: installed on this computer', () => { show('store'); setStoreTab('installed'); }],
   ['Store: updates', () => { show('store'); setStoreTab('updates'); }],
@@ -803,6 +996,185 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('#takeover').hidden) closeTakeover();
 });
 
+// ---------- Docker quick sign-in ----------
+const TOKEN_URL = 'https://app.docker.com/settings/personal-access-tokens';
+const signin = { detected: null };
+async function detectDocker(registry) {
+  try { signin.detected = await call(api.detectDocker({ registry })); } catch { signin.detected = { found: false }; }
+  return signin.detected;
+}
+async function openSignIn() {
+  const d = $('#signin-dlg');
+  $('#si-user').value = state.settings.pushUser || '';
+  $('#si-token').value = '';
+  $('#si-repo').value = state.settings.repository || '';
+  $('#si-found').hidden = true;
+  $('#si-use').hidden = true;
+  $('#si-access').textContent = '';
+  $('#si-quick-p').textContent = t('quickLooking');
+  d.showModal();
+  const r = await detectDocker(state.settings.registry);
+  if (r.found) {
+    $('#si-quick-p').textContent = t('quickFoundP');
+    $('#si-av').textContent = r.username.slice(0, 1).toUpperCase();
+    $('#si-who').textContent = tf('signedInAs', { user: r.username, source: r.source });
+    $('#si-src').textContent = t('quickStays');
+    $('#si-found').hidden = false;
+    $('#si-use').hidden = false;
+    if (!$('#si-user').value) $('#si-user').value = r.username;
+  } else {
+    $('#si-quick-p').textContent = t('quickNone');
+  }
+}
+function accessText(a, repo) {
+  if (!a.read) return tf('accessNone', { repo });
+  return tf(a.write ? 'accessRW' : 'accessRO', { repo, user: a.username });
+}
+async function checkSignIn(useDetected) {
+  const repo = $('#si-repo').value.trim();
+  const btn = useDetected ? $('#si-use') : $('#si-check');
+  btn.disabled = true;
+  $('#si-access').textContent = t('checking');
+  try {
+    const a = await call(api.checkDocker({ useDetected, user: $('#si-user').value.trim(), token: $('#si-token').value, repository: repo, remember: true }));
+    $('#si-access').textContent = accessText(a, repo);
+    if (!useDetected) $('#si-found').hidden = false;
+    if (a.read) {
+      await refreshSettings();
+      toast(accessText(a, repo), a.write ? 'success' : 'info');
+      $('#si-token').value = '';
+    } else toast(accessText(a, repo), 'error');
+  } catch (err) {
+    $('#si-access').textContent = err.message;
+    toast(err.message, 'error');
+  } finally { btn.disabled = false; }
+}
+$('#si-use').addEventListener('click', () => checkSignIn(true));
+$('#si-check').addEventListener('click', () => checkSignIn(false));
+$('#si-close').addEventListener('click', () => $('#signin-dlg').close());
+$('#si-make-token').addEventListener('click', () => api.openExternal(TOKEN_URL));
+
+// ---------- assisted creation ----------
+const cr = { step: 0, useDetected: false, busy: false };
+function pwScore(pw) {
+  let s = 0;
+  if (pw.length >= 12) s += 1;
+  if (pw.length >= 16) s += 1;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s += 1;
+  if (/\d/.test(pw)) s += 1;
+  if (/[^A-Za-z0-9]/.test(pw) || / \S+ /.test(pw)) s += 1;
+  return Math.min(4, s);
+}
+async function openCreate() {
+  Object.assign(cr, { step: 0, useDetected: false, busy: false });
+  $('#cr-registry').value = state.settings.registry || 'registry-1.docker.io';
+  $('#cr-user').value = state.settings.pushUser || '';
+  $('#cr-token').value = '';
+  $('#cr-ns').value = state.settings.pushUser || '';
+  $('#cr-name').value = 'catalog';
+  $('#cr-title').value = '';
+  $('#cr-pw').value = '';
+  $('#cr-pw2').value = '';
+  $('#cr-stages').replaceChildren();
+  $('#cr-signed').textContent = t('quickLooking');
+  renderCreate();
+  $('#create-dlg').showModal();
+  const r = await detectDocker($('#cr-registry').value.trim());
+  if (r.found) {
+    cr.useDetected = true;
+    $('#cr-signed').replaceChildren(el('strong', {}, tf('signedInAs', { user: r.username, source: r.source })), ' ', el('button', { class: 'btn text', type: 'button', onclick: () => { cr.useDetected = false; renderCreate(); $('#cr-user').focus(); } }, t('useOther')));
+    if (!$('#cr-ns').value) $('#cr-ns').value = r.username;
+    if (!$('#cr-user').value) $('#cr-user').value = r.username;
+  } else {
+    $('#cr-signed').textContent = t('quickNone');
+  }
+  renderCreate();
+}
+function renderCreate() {
+  $$('.cr-page').forEach((p) => { p.hidden = Number(p.dataset.page) !== cr.step; });
+  $$('#cr-steps li').forEach((li) => { const n = Number(li.dataset.step); li.classList.toggle('on', n <= cr.step); li.toggleAttribute('aria-current', n === cr.step); });
+  $('#cr-count').textContent = tf('stepOf', { n: cr.step + 1, total: 4 });
+  $('#cr-token-fields').hidden = cr.useDetected;
+  $('#cr-back').disabled = cr.step === 0 || cr.busy;
+  $('#cr-next').disabled = cr.busy;
+  $('#cr-next').textContent = cr.step === 3 ? t('createNow') : t('next');
+  if (cr.step === 2) updateMeter();
+  if (cr.step === 3) {
+    const vis = $('input[name="cr-vis"]:checked').value;
+    $('#cr-summary').replaceChildren(
+      el('li', {}, cr.useDetected ? tf('signedInAs', { user: signin.detected.username, source: signin.detected.source }) : tf('signedInToken', { user: $('#cr-user').value.trim() })),
+      el('li', {}, `${$('#cr-ns').value.trim()}/${$('#cr-name').value.trim()}, ${t(vis === 'private' ? 'privateWord' : 'publicWord')}`),
+      el('li', {}, t('pwSet')),
+    );
+  }
+}
+function updateMeter() {
+  const pw = $('#cr-pw').value;
+  const sc = pwScore(pw);
+  $('#cr-meter').style.width = `${sc * 25}%`;
+  $('#cr-meter').dataset.score = String(sc);
+  const same = pw && pw === $('#cr-pw2').value;
+  $('#cr-pw-hint').textContent = pw.length < 12 ? t('pwTooShort') : !same ? t('pwMismatch') : t(['pwWeak', 'pwWeak', 'pwFair', 'pwGood', 'pwStrong'][sc]);
+}
+$('#cr-pw').addEventListener('input', updateMeter);
+$('#cr-pw2').addEventListener('input', updateMeter);
+function validStep() {
+  if (cr.step === 0 && !cr.useDetected && (!$('#cr-user').value.trim() || !$('#cr-token').value)) return t('needSignIn');
+  if (cr.step === 1) {
+    if (!/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test($('#cr-ns').value.trim())) return t('badNamespace');
+    const n = $('#cr-name').value.trim();
+    if (n.length < 2 || !/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(n)) return t('badRepoName');
+  }
+  if (cr.step === 2) {
+    if ($('#cr-pw').value.length < 12) return t('pwTooShort');
+    if ($('#cr-pw').value !== $('#cr-pw2').value) return t('pwMismatch');
+  }
+  return '';
+}
+async function runCreate() {
+  cr.busy = true;
+  renderCreate();
+  const started = Date.now();
+  stageList($('#cr-stages'), [['repository', t('crRepoStage')], ['access', t('crAccessStage')], ['catalog', t('crCatalogStage')]]);
+  const off = api.onCreateProgress((p) => markStage($('#cr-stages'), p.id, p.detail || (p.state === 'running' ? t('working') : ''), p.state === 'done' ? 1 : 0.4));
+  try {
+    const out = await call(api.createCatalog({
+      useDetected: cr.useDetected, registry: $('#cr-registry').value.trim(), user: $('#cr-user').value.trim(), token: $('#cr-token').value,
+      namespace: $('#cr-ns').value.trim(), name: $('#cr-name').value.trim(), isPrivate: $('input[name="cr-vis"]:checked').value === 'private',
+      catalogName: $('#cr-title').value.trim(), password: $('#cr-pw').value, remember: $('#cr-remember').checked, rememberPassword: $('#cr-remember').checked,
+    }));
+    $$('#cr-stages li').forEach((li) => { li.className = 'done'; });
+    await refreshSettings();
+    $('#create-dlg').close();
+    takeover(true, t('createdH'), [[t('repository'), out.repository], [t('catalogName'), out.catalog.name], [t('packages'), '0'], [t('took'), fmtMs(Date.now() - started)]], out.steps.filter((x) => x.state === 'done').map((x) => `${x.id}: ${x.detail}`), t('createdHelp'));
+    state.catalog = out.catalog;
+    onUnlocked();
+  } catch (err) {
+    const active = $('#cr-stages li.active');
+    if (active) { active.className = 'failed'; $('.meta', active).textContent = err.message; }
+    beep(false);
+    toast(err.message, 'error');
+  } finally {
+    off();
+    cr.busy = false;
+    renderCreate();
+  }
+}
+$('#cr-next').addEventListener('click', () => {
+  if (cr.step === 3) { runCreate(); return; }
+  const bad = validStep();
+  if (bad) { toast(bad, 'error'); return; }
+  cr.step += 1;
+  renderCreate();
+});
+$('#cr-back').addEventListener('click', () => { cr.step = Math.max(0, cr.step - 1); renderCreate(); });
+$('#cr-cancel').addEventListener('click', () => { if (!cr.busy) $('#create-dlg').close(); });
+$('#cr-make-token').addEventListener('click', () => api.openExternal(TOKEN_URL));
+$('#mgr-create').addEventListener('click', openCreate);
+$('#mgr-signin').addEventListener('click', openSignIn);
+$('#s-docker').addEventListener('click', openSignIn);
+$('#s-create').addEventListener('click', openCreate);
+
 // ---------- first-run wizard ----------
 let wizStep = 0;
 let wizRole = 'store';
@@ -819,7 +1191,10 @@ function renderWizard() {
   $('#wiz-back').disabled = wizStep === 0;
   $('#wiz-next').textContent = wizStep === 2 ? t('close') : t('next');
 }
-$$('[data-role]').forEach((b) => b.addEventListener('click', () => { wizRole = b.dataset.role; wizStep = 1; renderWizard(); }));
+$$('[data-role]').forEach((b) => b.addEventListener('click', async () => {
+  if (b.dataset.role === 'create') { $('#wizard').close(); await setSetting({ onboarded: true }); show('builder'); openCreate(); return; }
+  wizRole = b.dataset.role; wizStep = 1; renderWizard();
+}));
 $('#wiz-back').addEventListener('click', () => { wizStep = Math.max(0, wizStep - 1); renderWizard(); });
 $('#wiz-skip').addEventListener('click', async () => { $('#wizard').close(); await setSetting({ onboarded: true }); });
 $('#wiz-next').addEventListener('click', async () => {
@@ -866,7 +1241,7 @@ if (api.isCapture) {
   };
   window.__capture = (what) => {
     closeTakeover();
-    for (const d of ['#edit-dlg', '#remove-dlg']) if ($(d).open) $(d).close();
+    for (const d of ['#edit-dlg', '#remove-dlg', '#signin-dlg', '#create-dlg', '#test-dlg']) if ($(d).open) $(d).close();
     state.queue = null;
     state.picked.clear();
     state.catPicked.clear();
@@ -901,12 +1276,42 @@ if (api.isCapture) {
       state.selected = 'notepad-plus-plus';
       show('store');
       onUnlocked();
-    } else show(what);
-    if (what === 'builder') {
-      $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join('\\');
-      $('#b-scan').textContent = '1 files, 5.8 MB. 1 runnable file(s) found.';
-      $('#b-command').value = 'npp.8.7.4.Installer.x64.exe'; $('#b-args').value = '/S'; $('#b-name').value = 'Notepad++'; $('#b-id').value = 'notepad-plus-plus';
-      $('#b-registry').value = 'registry-1.docker.io'; $('#b-repo').value = 'example/catalog'; $('#b-user').value = 'example'; $('#b-admin').checked = true; updatePreview();
+    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder' }[what] || what);
+    if (what === 'builder' || what === 'builder-test') {
+      $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join(String.fromCharCode(92));
+      $('#b-scan').textContent = '3 files, 6.1 MB. 2 runnable file(s) found.';
+      vb.folder = $('#b-folder').value;
+      vb.files = [{ rel: 'npp.8.7.4.Installer.x64.exe', size: 6100000, best: true }, { rel: 'remove-old-version.cmd', size: 912 }];
+      vb.detected.set('npp.8.7.4.Installer.x64.exe', { file: 'npp.8.7.4.Installer.x64.exe', kind: 'nsis', label: 'NSIS (Nullsoft)', args: '/S', alternatives: ['/S /D=C:' + String.fromCharCode(92) + 'Program Files' + String.fromCharCode(92) + 'Notepad++'], note: '', needsAdmin: true });
+      vb.detected.set('remove-old-version.cmd', { file: 'remove-old-version.cmd', kind: 'script', label: 'Script', args: '', alternatives: [], note: '', needsAdmin: false });
+      $('#b-command').value = 'npp.8.7.4.Installer.x64.exe'; setArgs('/S /noUpdater'); $('#b-name').value = 'Notepad++'; $('#b-id').value = 'notepad-plus-plus';
+      $('#b-registry').value = 'registry-1.docker.io'; $('#b-repo').value = 'example/catalog'; $('#b-user').value = 'example'; $('#b-admin').checked = true;
+      renderFiles(); renderDetect(vb.detected.get('npp.8.7.4.Installer.x64.exe'), true); updatePreview();
+      $('#vb-result').hidden = true; $('#vb-console').hidden = true;
+      if (what === 'builder-test') {
+        $('#vb-result').hidden = false; $('#vb-result').className = 'vb-result ok';
+        $('#vb-result').replaceChildren(el('strong', {}, t('vbPassed')), el('dl', {}, el('dt', {}, t('exitCode')), el('dd', {}, '0'), el('dt', {}, t('took')), el('dd', {}, '14 s'), el('dt', {}, t('countsAs')), el('dd', {}, t('success'))));
+        $('#vb-console').hidden = false;
+        $('#vb-console').textContent = ['14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)', '14:21:06  exit code 0 · 14 s', ''].join(String.fromCharCode(10));
+        $('#vb').scrollIntoView({ block: 'start' });
+      }
+    }
+    if (what === 'signin') {
+      $('#signin-dlg').showModal();
+      $('#si-quick-p').textContent = t('quickFoundP'); $('#si-av').textContent = 'E';
+      $('#si-who').textContent = tf('signedInAs', { user: 'example', source: 'Docker Desktop' }); $('#si-src').textContent = t('quickStays');
+      $('#si-access').textContent = tf('accessRW', { user: 'example', repo: 'example/catalog' });
+      $('#si-found').hidden = false; $('#si-use').hidden = false; $('#si-user').value = 'example'; $('#si-repo').value = 'example/catalog';
+    }
+    if (what === 'create') {
+      Object.assign(cr, { step: 3, useDetected: true, busy: true });
+      signin.detected = { found: true, username: 'example', source: 'Docker Desktop' };
+      $('#cr-ns').value = 'example'; $('#cr-name').value = 'catalog'; $('#cr-title').value = 'Family apps';
+      $('#create-dlg').showModal(); renderCreate();
+      stageList($('#cr-stages'), [['repository', t('crRepoStage')], ['access', t('crAccessStage')], ['catalog', t('crCatalogStage')]]);
+      markStage($('#cr-stages'), 'repository', 'Created example/catalog (private)', 1);
+      markStage($('#cr-stages'), 'access', 'Read and write confirmed', 1);
+      markStage($('#cr-stages'), 'catalog', t('working'), 0.5);
     }
     if (what === 'success') takeover(true, 'Notepad++ installed', [['Package', 'Notepad++ 8.7.4'], ['Command', 'npp.8.7.4.Installer.x64.exe /S'], ['Exit code', '0'], ['Time taken', '14 s'], ['Finished', '14:21:07']]);
     if (what === 'failure') takeover(false, 'Office Tools did not install', [['Package', 'Office Tools 2.4.0'], ['Command', 'msiexec /i "OfficeTools.msi" /qn TRANSFORMS=site.mst'], ['Exit code', '1603'], ['Time taken', '41 s'], ['Finished', '14:22:30']], ['MSI (s) (A4:2C) Product: Office Tools -- Installation failed.', 'Windows Installer installed the product. Error status: 1603.'], 'Exit code 1603 is a general MSI failure. Check that the transform file is in the package and that no older version is running.');

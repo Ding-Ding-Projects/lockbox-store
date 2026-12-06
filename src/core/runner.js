@@ -31,7 +31,7 @@ function parseSuccessCodes(value) {
   return codes.length ? codes : [0];
 }
 
-function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], timeoutMs = 60 * 60 * 1000, onOutput, spawnImpl = spawn }) {
+function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], timeoutMs = 60 * 60 * 1000, onOutput, signal, spawnImpl = spawn }) {
   const plan = resolveCommand(filesDir, command, args);
   const codes = parseSuccessCodes(successCodes);
   const started = Date.now();
@@ -41,6 +41,7 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
     const argList = plan.args ? ` -ArgumentList ${psQuote(plan.args)}` : '';
     const script = [
       '$ErrorActionPreference = "Stop"',
+      '$ProgressPreference = "SilentlyContinue"',
       'try {',
       `  $p = Start-Process -FilePath ${psQuote(plan.file)}${argList} -WorkingDirectory ${psQuote(filesDir)} -Verb RunAs -Wait -PassThru -WindowStyle Hidden`,
       '  exit $p.ExitCode',
@@ -63,20 +64,25 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
   child.stderr?.on('data', (c) => keep(c, 'stderr'));
   return new Promise((resolve) => {
     let timedOut = false;
+    let stopped = false;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+    const onAbort = () => { stopped = true; child.kill(); };
+    if (signal) { if (signal.aborted) onAbort(); else signal.addEventListener('abort', onAbort, { once: true }); }
     const finish = (exitCode, error) => {
       clearTimeout(timer);
-      const ok = !error && !timedOut && codes.includes(exitCode);
+      signal?.removeEventListener('abort', onAbort);
+      const ok = !error && !timedOut && !stopped && codes.includes(exitCode);
       resolve({
         ok,
         exitCode,
         cancelled: requiresAdmin && exitCode === ERROR_CANCELLED,
         timedOut,
+        stopped,
         rebootRequired: exitCode === 3010 || exitCode === 1641,
         elapsedMs: Date.now() - started,
         command: plan.display,
         outputTail: tail.slice(),
-        error: error ? error.message : timedOut ? `The installer did not finish within ${Math.round(timeoutMs / 60000)} minutes and was stopped.` : null,
+        error: error ? error.message : stopped ? 'The test was stopped before the installer finished.' : timedOut ? `The installer did not finish within ${Math.round(timeoutMs / 60000)} minutes and was stopped.` : null,
       });
     };
     child.on('error', (err) => finish(-1, err));

@@ -47,6 +47,7 @@ function startFakeRegistry({ user = 'alice', token = 's3cret', publicRead = true
     if ((m = /^\/v2\/(.+)\/blobs\/uploads\/([\w-]+)$/.exec(url.pathname))) {
       const parts = uploads.get(m[2]);
       if (!parts) { res.writeHead(404); return res.end(); }
+      if (req.method === 'DELETE') { uploads.delete(m[2]); res.writeHead(204); return res.end(); }
       if (req.method === 'PATCH') {
         stats.patches += 1;
         parts.push(body);

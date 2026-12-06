@@ -153,6 +153,22 @@ async function writeCatalog(client, repo, password, catalog) {
   return next;
 }
 
+// Assisted creation: writes a new, empty encrypted catalog and reads it back.
+// Refuses to overwrite a catalog that is already there.
+async function createCatalog({ client, repo, password, name }) {
+  if (!password || String(password).length < 12) throw new Error('Choose a catalog password of at least 12 characters.');
+  const existing = await client.getManifest(repo, CATALOG_TAG);
+  if (existing) {
+    const err = new Error('This repository already holds a catalog. Unlock it in the Store instead of creating a new one.');
+    err.code = 'LBX_EXISTS';
+    throw err;
+  }
+  const written = await writeCatalog(client, repo, password, emptyCatalog(String(name || '').trim().slice(0, 80) || 'Lockbox catalog'));
+  const back = await readCatalog(client, repo, password);
+  if (!back || back.name !== written.name || back.packages.length !== 0) throw new Error('The new catalog could not be read back.');
+  return back;
+}
+
 async function publishPackage({ client, repo, password, sourceDir, meta, catalogName, onProgress = () => {}, tmpDir = os.tmpdir() }) {
   const clean = validateMeta(meta);
   const st = await fsp.stat(sourceDir).catch(() => null);
@@ -319,6 +335,6 @@ async function installPackage({ client, repo, password, entry, workRoot = path.j
 }
 
 module.exports = {
-  publishPackage, removePackage, editPackage, rollbackPackage, savePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
+  publishPackage, createCatalog, removePackage, editPackage, rollbackPackage, savePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
   validateMeta, emptyCatalog, effectiveInstall, WrongPasswordError, CATALOG_TAG,
 };

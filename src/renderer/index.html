@@ -107,7 +107,7 @@
           <div class="card" id="mgr-locked">
             <h2 data-i18n="catLockedH">Unlock the catalog to manage it</h2>
             <p data-i18n="catLockedP">The package list is encrypted. Unlock it in the Store with the catalog password, then come back here.</p>
-            <div class="row"><button class="btn filled" type="button" id="mgr-go-unlock" data-i18n="goUnlock">Go to unlock</button></div>
+            <div class="row"><button class="btn filled" type="button" id="mgr-go-unlock" data-i18n="goUnlock">Go to unlock</button><button class="btn tonal" type="button" id="mgr-create" data-i18n="createH">Create a catalog</button><button class="btn text" type="button" id="mgr-signin" data-i18n="dockerSignIn">Docker sign-in</button></div>
           </div>
           <div id="mgr-body" hidden>
             <div class="toolbar">
@@ -150,23 +150,41 @@
             <p class="hint" id="b-scan" role="status"></p>
             <details id="b-tree-wrap"><summary data-i18n="files">Files</summary><ul class="tree" id="b-tree"></ul></details>
           </fieldset>
-          <fieldset><legend data-i18n="step2">2. Install command</legend>
-            <div class="grid2">
-              <label><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required placeholder="setup.exe"><datalist id="b-runnable"></datalist></label>
-              <label><span data-i18n="args">Arguments</span><input id="b-args" placeholder="/S"></label>
+          <fieldset id="vb"><legend data-i18n="step2v">2. Choose what runs</legend>
+            <p class="hint" data-i18n="vbHelp">Pick the file the Store will start after decrypting. Lockbox Store reads each installer and suggests the silent arguments it documents.</p>
+            <div class="vb-files" id="vb-files" role="radiogroup" aria-label="Runnable files in the folder"><p class="hint" data-i18n="vbNoFolder">Choose an installer folder first.</p></div>
+            <div class="row wrap align-end">
+              <button class="btn tonal" type="button" id="vb-pick" data-i18n="vbPick">Choose another file…</button>
+              <label class="grow"><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required placeholder="setup.exe" spellcheck="false"><datalist id="b-runnable"></datalist></label>
+            </div>
+            <div class="vb-detect card tonal-card" id="vb-detect" hidden aria-live="polite"></div>
+            <div class="vb-argwrap">
+              <div class="row wrap between"><span class="lbl" id="vb-args-lbl" data-i18n="args">Arguments</span>
+                <button class="btn text small" type="button" id="vb-astext" aria-pressed="false" data-i18n="vbAsText">Edit as text</button></div>
+              <div class="argchips" id="vb-args" role="list" aria-labelledby="vb-args-lbl"></div>
+              <div class="row"><input id="vb-add" class="grow" spellcheck="false" data-i18n-placeholder="vbAdd" placeholder="Add an argument and press Enter, for example /norestart" aria-label="Add an argument"><button class="btn tonal" type="button" id="vb-add-btn" data-i18n="add">Add</button></div>
+              <input id="b-args" hidden placeholder="/S" spellcheck="false" aria-labelledby="vb-args-lbl">
             </div>
             <div class="presets" role="group" aria-label="Argument presets">
               <button type="button" class="chip" data-args="/S">NSIS /S</button>
-              <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART">Inno Setup</button>
+              <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-">Inno Setup</button>
               <button type="button" class="chip" data-args="/qn /norestart">MSI /qn</button>
-              <button type="button" class="chip" data-args="/s /v&quot;/qn&quot;">InstallShield</button>
+              <button type="button" class="chip" data-args="/s /v&quot;/qn /norestart&quot;">InstallShield</button>
+              <button type="button" class="chip" data-args="/quiet /norestart">WiX /quiet</button>
               <button type="button" class="chip" data-args="--silent">--silent</button>
             </div>
-            <p class="hint mono" id="b-preview"></p>
+            <p class="cmdline mono" id="b-preview" aria-live="polite"></p>
             <div class="grid2">
               <label class="check"><input type="checkbox" id="b-admin"> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
               <label><span data-i18n="successCodes">Success exit codes</span><input id="b-codes" value="0 3010"></label>
             </div>
+            <section class="vb-test" aria-labelledby="vb-test-h">
+              <div class="row wrap between"><h3 id="vb-test-h" data-i18n="vbTestH">Test before publishing</h3>
+                <div class="row"><button class="btn filled" type="button" id="vb-test" data-i18n="vbTest">Test on this computer</button><button class="btn danger" type="button" id="vb-stop" hidden data-i18n="stop">Stop</button></div></div>
+              <p class="hint" data-i18n="vbTestHelp">Runs the command from the folder, exactly as the Store will after decrypting. This really installs the software on this computer.</p>
+              <div class="vb-result" id="vb-result" hidden role="status"></div>
+              <pre class="console" id="vb-console" hidden tabindex="0" aria-label="Installer output"></pre>
+            </section>
           </fieldset>
           <fieldset><legend data-i18n="step3">3. Details</legend>
             <div class="grid3">
@@ -210,6 +228,8 @@
           <div class="setting" data-keywords="sound audio 聲效"><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch"></div>
           <div class="setting" data-keywords="keep files installer cache 保留"><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
           <div class="setting" data-keywords="work folder temp download 資料夾"><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
+          <div class="setting" data-keywords="docker hub sign in login token account 登入"><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
+          <div class="setting" data-keywords="create new catalog repository 建立"><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
           <div class="setting" data-keywords="password forget saved 密碼"><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets"></p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
           <div class="setting" data-keywords="reset defaults 重設"><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
         </div>
@@ -222,10 +242,85 @@
     <h2 id="wiz-h" data-i18n="welcome">Welcome to Lockbox Store</h2>
     <ol class="wiz-steps"><li data-step="0" data-i18n="wizStep1">Choose a role</li><li data-step="1" data-i18n="wizStep2">Connect</li><li data-step="2" data-i18n="wizStep3">Done</li></ol>
     <div class="wiz-page" data-page="0"><p data-i18n="wizRole">Do you want to install software from a catalog, or publish software to one?</p>
-      <div class="row"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button></div></div>
+      <div class="row"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button><button class="btn tonal" data-role="create" data-i18n="roleCreate">Create a new catalog</button></div></div>
     <div class="wiz-page" data-page="1" hidden><label><span data-i18n="registry">Registry</span><input id="w-registry"></label><label><span data-i18n="repository">Repository</span><input id="w-repo" placeholder="yourname/catalog"></label><p class="hint" data-i18n="wizConnectHelp">Docker Hub is the default registry. Any registry that stores container images works.</p></div>
     <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p></div>
     <div class="row end"><button class="btn text" id="wiz-skip" data-i18n="skip2">Skip</button><button class="btn text" id="wiz-back" data-i18n="back">Back</button><button class="btn filled" id="wiz-next" data-i18n="next">Next</button></div>
+  </dialog>
+
+  <!-- Docker quick sign-in -->
+  <dialog id="signin-dlg" aria-labelledby="si-h">
+    <h2 id="si-h" data-i18n="signInH">Sign in to Docker Hub</h2>
+    <section class="card quick" id="si-quick" aria-labelledby="si-quick-h">
+      <h3 id="si-quick-h" data-i18n="quickSignIn">Quick sign-in</h3>
+      <p class="hint" id="si-quick-p" data-i18n="quickLooking">Looking for a Docker sign-in on this computer…</p>
+      <div class="found" id="si-found" hidden>
+        <span class="avatar" id="si-av" aria-hidden="true"></span>
+        <div><strong id="si-who"></strong><p class="hint" id="si-src"></p><p class="hint" id="si-access" aria-live="polite"></p></div>
+      </div>
+      <div class="row end"><button class="btn filled" type="button" id="si-use" hidden data-i18n="useSignIn">Use this sign-in</button></div>
+    </section>
+    <section class="card" aria-labelledby="si-tok-h">
+      <h3 id="si-tok-h" data-i18n="orToken">Or sign in with an access token</h3>
+      <p class="hint" data-i18n="tokenHelp">Docker Hub uses personal access tokens instead of your password. Read and write for publishing, read-only for installing.</p>
+      <div class="grid2">
+        <label><span data-i18n="dockerId">Docker ID</span><input id="si-user" autocomplete="username" spellcheck="false"></label>
+        <label><span data-i18n="pat">Personal access token</span><input id="si-token" type="password" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label><span data-i18n="repository">Repository</span><input id="si-repo" placeholder="yourname/catalog" spellcheck="false"></label>
+      <div class="row"><button class="btn text" type="button" id="si-make-token" data-i18n="makeToken">Create a token on Docker Hub</button><button class="btn tonal push-end" type="button" id="si-check" data-i18n="checkSave">Check and save</button></div>
+    </section>
+    <p class="hint" data-i18n="signInSafety">Saved tokens use Windows protected storage. Lockbox Store never sees or stores your Docker password.</p>
+    <div class="row end"><button class="btn text" type="button" id="si-close" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <!-- Assisted creation -->
+  <dialog id="create-dlg" aria-labelledby="cr-h">
+    <h2 id="cr-h" data-i18n="createH">Create a catalog</h2>
+    <ol class="wiz-steps" id="cr-steps"><li data-step="0" data-i18n="crStep1">Sign in</li><li data-step="1" data-i18n="crStep2">Repository</li><li data-step="2" data-i18n="crStep3">Password</li><li data-step="3" data-i18n="crStep4">Create</li></ol>
+    <p class="hint" id="cr-count" aria-live="polite"></p>
+    <div class="cr-page" data-page="0">
+      <p id="cr-signed" class="found-line"></p>
+      <div class="grid2" id="cr-token-fields">
+        <label><span data-i18n="dockerId">Docker ID</span><input id="cr-user" autocomplete="username" spellcheck="false"></label>
+        <label><span data-i18n="pat">Personal access token</span><input id="cr-token" type="password" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label><span data-i18n="registry">Registry</span><input id="cr-registry" spellcheck="false"></label>
+      <div class="row"><button class="btn text" type="button" id="cr-make-token" data-i18n="makeToken">Create a token on Docker Hub</button></div>
+    </div>
+    <div class="cr-page" data-page="1" hidden>
+      <div class="grid2">
+        <label><span data-i18n="namespace">Namespace</span><input id="cr-ns" spellcheck="false"></label>
+        <label><span data-i18n="repoName">Repository name</span><input id="cr-name" value="catalog" spellcheck="false"></label>
+      </div>
+      <label><span data-i18n="catalogName">Catalog name</span><input id="cr-title" placeholder="Family apps"></label>
+      <fieldset class="seg"><legend data-i18n="visibility">Visibility</legend>
+        <label><input type="radio" name="cr-vis" value="private" checked> <span data-i18n="visPrivate">Private: only accounts you add can download the encrypted data</span></label>
+        <label><input type="radio" name="cr-vis" value="public"> <span data-i18n="visPublic">Public: anyone can download it, but only the password opens it</span></label>
+      </fieldset>
+      <p class="hint" id="cr-repo-err" role="alert"></p>
+    </div>
+    <div class="cr-page" data-page="2" hidden>
+      <label><span data-i18n="catalogPassword">Catalog password</span><input id="cr-pw" type="password" autocomplete="new-password"></label>
+      <label><span data-i18n="confirmPassword">Type it again</span><input id="cr-pw2" type="password" autocomplete="new-password"></label>
+      <div class="meter" aria-hidden="true"><i id="cr-meter"></i></div>
+      <p class="hint" id="cr-pw-hint" aria-live="polite"></p>
+      <label class="check"><input type="checkbox" id="cr-remember"> <span data-i18n="rememberPw">Remember the password and token on this computer</span></label>
+      <p class="hint" data-i18n="pwWarn">Nobody can recover a lost catalog password. Write it down somewhere safe.</p>
+    </div>
+    <div class="cr-page" data-page="3" hidden>
+      <ul class="summary" id="cr-summary"></ul>
+      <ol class="stages" id="cr-stages"></ol>
+    </div>
+    <div class="row end"><button class="btn text" type="button" id="cr-cancel" data-i18n="cancel">Cancel</button><button class="btn text" type="button" id="cr-back" data-i18n="back">Back</button><button class="btn filled" type="button" id="cr-next" data-i18n="next">Next</button></div>
+  </dialog>
+
+  <!-- Confirm a test install -->
+  <dialog id="test-dlg" role="alertdialog" aria-labelledby="td-h" aria-describedby="td-p">
+    <h2 id="td-h" data-i18n="tdH">Install on this computer?</h2>
+    <p id="td-p"></p>
+    <p class="cmdline mono" id="td-cmd"></p>
+    <div class="row end"><button class="btn text" type="button" id="td-cancel" data-i18n="cancel">Cancel</button><button class="btn filled" type="button" id="td-go" data-i18n="tdGo">Run the test</button></div>
   </dialog>
 
   <!-- Edit a package -->

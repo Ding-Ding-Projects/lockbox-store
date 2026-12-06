@@ -90,6 +90,54 @@ module.exports = async function runE2E(win, app) {
     await until(`!document.querySelector('#takeover').hidden`, 'single install', 60000);
     const ran2 = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8') : '';
     check('reinstall runs the edited arguments', /\/quiet alpha/.test(ran2) && (await js(`/norestart/.test(document.querySelector('#to-facts').textContent)`)), ran2.trim());
+
+    await js(`document.querySelector('#takeover').hidden || document.querySelector('#to-close').click(); true`);
+
+    // Visual builder: file cards, detection, argument chips and the Test button.
+    const vsrc = path.join(work, 'visual');
+    await fsp.mkdir(vsrc);
+    await fsp.writeFile(path.join(vsrc, 'setup.exe'), Buffer.concat([Buffer.from('MZ'), Buffer.alloc(64), Buffer.from('Nullsoft Install System'), Buffer.alloc(64)]));
+    await fsp.writeFile(path.join(vsrc, 'tool.cmd'), `@echo off\r\necho visual test %*\r\nif "%~2"=="/fail" exit /b 7\r\nexit /b 0\r\n`);
+    await js(`document.querySelector('#bt-publish').click(); (() => { const f = document.querySelector('#b-folder'); f.value = ${JSON.stringify(vsrc)}; f.dispatchEvent(new Event('change')); return true; })()`);
+    await until(`document.querySelectorAll('#vb-files .vb-file').length === 2 && /NSIS/.test(document.querySelector('#vb-files').textContent)`, 'file cards with detection');
+    check('visual builder shows file cards and detects NSIS', true, await js(`document.querySelector('#vb-files').textContent.replace(/\\s+/g, ' ').slice(0, 160)`));
+    check('the setup.exe card is chosen and gets /S', await js(`document.querySelector('#b-command').value === 'setup.exe' && document.querySelector('#b-args').value === '/S' && /Nullsoft|NSIS/.test(document.querySelector('#vb-detect').textContent)`));
+    await js(`[...document.querySelectorAll('#vb-files .vb-file')].find((b) => /tool\\.cmd/.test(b.textContent)).click(); true`);
+    await until(`document.querySelector('#b-command').value === 'tool.cmd'`, 'tool.cmd chosen');
+    await js(`(() => { document.querySelector('#vb-args .x')?.click(); const a = document.querySelector('#vb-add'); a.value = '/quiet /log'; document.querySelector('#vb-add-btn').click(); return true; })()`);
+    check('switching to a script unticks administrator', await js(`!document.querySelector('#b-admin').checked`));
+    check('argument chips build the command line', await js(`document.querySelectorAll('#vb-args .argchip').length === 2 && document.querySelector('#b-args').value === '/quiet /log' && /tool\\.cmd \\/quiet \\/log/.test(document.querySelector('#b-preview').textContent)`), await js(`document.querySelector('#b-preview').textContent`));
+    await js(`document.querySelector('#vb-test').click(); true`);
+    await until(`document.querySelector('#test-dlg').open`, 'test confirmation');
+    await js(`document.querySelector('#td-go').click(); true`);
+    await until(`document.querySelector('#vb-result').classList.contains('ok') || document.querySelector('#vb-result').classList.contains('bad')`, 'test result', 60000);
+    check('Test runs the command and passes', await js(`document.querySelector('#vb-result').classList.contains('ok') && /visual test \\/quiet \\/log/.test(document.querySelector('#vb-console').textContent)`), await js(`document.querySelector('#vb-console').textContent.replace(/\\s+/g, ' ')`));
+    await js(`(() => { const l = document.querySelectorAll('#vb-args .x'); l[l.length - 1].click(); const a = document.querySelector('#vb-add'); a.value = '/fail'; document.querySelector('#vb-add-btn').click(); document.querySelector('#vb-test').click(); document.querySelector('#td-go').click(); return true; })()`);
+    await until(`document.querySelector('#vb-result').classList.contains('bad')`, 'failing test', 60000);
+    check('a failing exit code is reported', await js(`/7/.test(document.querySelector('#vb-result').textContent)`), await js(`document.querySelector('#vb-result').textContent.replace(/\\s+/g, ' ')`));
+
+    // Quick sign-in from a saved docker login, then assisted creation of a new catalog.
+    const dcfg = path.join(work, 'docker');
+    await fsp.mkdir(dcfg);
+    await fsp.writeFile(path.join(dcfg, 'config.json'), JSON.stringify({ auths: { [new URL(reg.host).host]: { auth: Buffer.from(`${reg.user}:${reg.token}`).toString('base64') } } }));
+    process.env.DOCKER_CONFIG = dcfg;
+    await js(`document.querySelector('#mgr-create') ? true : true`);
+    await js(`(async () => { await window.lockbox.setSettings({ registry: ${JSON.stringify(reg.host)} }); return true; })()`);
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); document.querySelector('#s-create').click(); true`);
+    await until(`document.querySelector('#create-dlg').open && /alice/.test(document.querySelector('#cr-signed').textContent)`, 'quick sign-in found');
+    check('quick sign-in finds the saved docker login', true, await js(`document.querySelector('#cr-signed').textContent`));
+    await js(`(() => { const set = (s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input')); };
+      document.querySelector('#cr-next').click();
+      set('#cr-ns', 'alice'); set('#cr-name', 'created'); set('#cr-title', 'Made by the wizard');
+      document.querySelector('#cr-next').click();
+      set('#cr-pw', 'a long wizard password 1'); set('#cr-pw2', 'a long wizard password 1');
+      document.querySelector('#cr-next').click(); return true; })()`);
+    check('assisted creation reaches the summary', await js(`!document.querySelector('.cr-page[data-page="3"]').hidden && /alice\\/created/.test(document.querySelector('#cr-summary').textContent)`));
+    await js(`document.querySelector('#cr-next').click(); true`);
+    await until(`!document.querySelector('#takeover').hidden && /Catalog created/.test(document.querySelector('#to-title').textContent)`, 'catalog creation', 60000);
+    const made = await lockbox.readCatalog(reader, 'alice/created', 'a long wizard password 1');
+    check('assisted creation wrote an encrypted catalog that reads back', made && made.name === 'Made by the wizard' && made.packages.length === 0 && (await js(`document.querySelector('#takeover').classList.contains('success')`)), JSON.stringify(made) + ' ' + (await js(`document.querySelector('#to-title').textContent + ' ' + document.querySelector('#cr-stages').textContent`)));
+    await js(`document.querySelector('#to-close').click(); true`);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {
