@@ -138,6 +138,30 @@
       "h": 1400,
       "title": "Phone, Builder catalog as cards with overflow menu",
       "page": "phone"
+    },
+    "DockerSignIn.dc.html": {
+      "x": 0,
+      "y": 1200,
+      "w": 1440,
+      "h": 1000,
+      "title": "Docker quick sign-in: use the sign-in already on this computer",
+      "page": "onboarding"
+    },
+    "CreateCatalog.dc.html": {
+      "x": 2000,
+      "y": 1200,
+      "w": 1440,
+      "h": 1000,
+      "title": "Assisted creation: a new catalog in four steps",
+      "page": "onboarding"
+    },
+    "Appearance.dc.html": {
+      "x": 0,
+      "y": 1600,
+      "w": 1440,
+      "h": 1000,
+      "title": "Appearance: infinite colour picker, animated rainbow and its settings",
+      "page": "settings"
     }
   },
   "createdOnFiles": {
@@ -333,6 +357,30 @@
       "fill": "yellow",
       "page": "phone",
       "text": "At 360 px the catalog table becomes cards; every row action moves into the overflow menu, none is removed."
+    },
+    "sticky-dockersignin": {
+      "x": 1520,
+      "y": 1200,
+      "w": 320,
+      "fill": "yellow",
+      "page": "onboarding",
+      "text": "Quick sign-in finds a Docker Desktop or docker login sign-in, checks read and write access for real, and saves the token only in protected storage. A token form and a link to create a token cover everyone else.\nTry: the dark Tweak; the aurora background turns."
+    },
+    "sticky-createcatalog": {
+      "x": 3520,
+      "y": 1200,
+      "w": 320,
+      "fill": "yellow",
+      "page": "onboarding",
+      "text": "Sign in, choose the repository and visibility, set the password twice, then Lockbox creates the Docker Hub repository, writes the empty encrypted catalog and unlocks it to check.\nTry: motion Tweak stills the stage shimmer."
+    },
+    "sticky-appearance": {
+      "x": 1520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Infinite picker with a 2D field, hue slider and translator. Rainbow is one of the choices; its settings set speed (default 8 s lap), direction, colours, saturation, brightness and smooth or stepped, with a live strip and Reset rainbow.\nTry: motion Tweak; reduced motion settles on one hue."
     }
   },
   "order": [
