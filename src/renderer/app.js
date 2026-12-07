@@ -273,13 +273,12 @@ function renderList() {
   if (!state.catalog.packages.length) { ul.append(el('li', { class: 'empty' }, t('emptyCatalog'))); renderDetail(); return; }
   if (!list.length) { ul.append(el('li', { class: 'empty' }, t('noMatch'))); return; }
   list.forEach((p, i) => {
-    const li = el('li', { style: `--i:${Math.min(i, 20)}` },
+    const li = el('li', { style: `--i:${Math.min(i, 20)}`, 'data-pkg': p.id },
       el('input', { type: 'checkbox', class: 'pick', 'aria-label': `Select ${p.name}`, checked: state.picked.has(p.id), onchange: (e) => { if (e.target.checked) state.picked.add(p.id); else state.picked.delete(p.id); renderBulk(); } }),
       el('button', {
         class: `pkg${state.selected === p.id ? ' sel' : ''}`,
         'aria-pressed': String(state.selected === p.id),
         onclick: () => { state.selected = p.id; renderList(); renderDetail(); },
-        oncontextmenu: (e) => { e.preventDefault(); state.selected = p.id; renderList(); renderDetail(); doInstall(p); },
       },
       avatar(p.name),
       el('span', { class: 'pkg-text' }, el('strong', {}, p.name), el('small', {}, `${p.version} · ${p.publisher || p.id} · ${fmtBytes(p.size)}`),
@@ -396,7 +395,7 @@ function renderNotes() {
   $('#nc-count').textContent = tf('ncCount', { shown: shown.length, total: notes.list.length, picked: notes.picked.size });
   const any = notes.picked.size > 0;
   for (const id of ['#nc-read', '#nc-delete']) $(id).disabled = !any;
-  $('#nc-list').replaceChildren(...(shown.length ? shown.map((n) => el('li', { class: `nc-item ${n.kind}${n.read ? '' : ' unread'}` },
+  $('#nc-list').replaceChildren(...(shown.length ? shown.map((n) => el('li', { class: `nc-item ${n.kind}${n.read ? '' : ' unread'}`, 'data-note': n.id },
     el('input', { type: 'checkbox', 'aria-label': tf('ncPick', { what: n.title || n.body.slice(0, 60) }), checked: notes.picked.has(n.id), onchange: (e) => { if (e.target.checked) notes.picked.add(n.id); else notes.picked.delete(n.id); renderNotes(); } }),
     el('span', { class: 'nc-ico', 'aria-hidden': 'true' }, NOTE_ICON[n.kind] || 'ℹ'),
     el('div', { class: 'nc-text' }, n.title ? el('strong', {}, n.title) : null, n.body ? el('span', {}, n.body) : null, el('time', { datetime: new Date(n.time).toISOString() }, fmtNoteTime(n.time))),
@@ -427,19 +426,19 @@ $('#nc-all').addEventListener('click', () => { for (const n of noteMatches()) no
 $('#nc-invert').addEventListener('click', () => { for (const n of noteMatches()) { if (notes.picked.has(n.id)) notes.picked.delete(n.id); else notes.picked.add(n.id); } renderNotes(); });
 $('#nc-read').addEventListener('click', () => { markRead([...notes.picked]); notes.picked.clear(); renderNotes(); });
 $('#nc-readall').addEventListener('click', () => markRead(notes.list.map((n) => n.id)));
-$('#nc-delete').addEventListener('click', async (e) => {
-  const ids = [...notes.picked];
+async function deleteNotes(ids, anchor) {
   const picked = notes.list.filter((n) => ids.includes(n.id));
   if (!picked.length) return;
-  const ok = await window.superConfirm({ anchor: e.currentTarget, action: tf('ncDeleteAction', { n: picked.length }), items: picked.map((n) => n.title || n.body.slice(0, 80)), verb: t('ncDeleteVerb') });
+  const ok = await window.superConfirm({ anchor, action: tf('ncDeleteAction', { n: picked.length }), items: picked.map((n) => n.title || n.body.slice(0, 80)), verb: t('ncDeleteVerb') });
   if (!ok) return;
   notes.list = notes.list.filter((n) => !ids.includes(n.id));
-  notes.picked.clear();
+  for (const id of ids) notes.picked.delete(id);
   saveNotes();
   renderNoteBadge();
   renderNotes();
   notify({ body: tf('ncDeleted', { n: picked.length }), kind: 'success' });
-});
+}
+$('#nc-delete').addEventListener('click', (e) => deleteNotes([...notes.picked], e.currentTarget));
 async function exportNotes(format) {
   // Exports what the current search and filter show, or only the selected ones when some are selected.
   const shown = noteMatches();
@@ -1263,7 +1262,7 @@ function renderCatalog() {
   const rows = list.map((p, i) => {
     const r = inst(p);
     const picked = state.catPicked.has(p.id);
-    return el('tr', { style: `--i:${Math.min(i, 20)}`, class: picked ? 'selrow' : '' },
+    return el('tr', { style: `--i:${Math.min(i, 20)}`, class: picked ? 'selrow' : '', 'data-pkg': p.id },
       el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Select ${p.name}`, checked: picked, onchange: (e) => { if (e.target.checked) state.catPicked.add(p.id); else state.catPicked.delete(p.id); renderCatalog(); } })),
       el('td', {}, el('strong', {}, p.name), p.install ? [' ', el('span', { class: 'tag upd' }, t('edited'))] : null, el('br'), el('small', { class: 'mono' }, p.id)),
       el('td', { class: 'mono' }, p.version),
@@ -1474,7 +1473,6 @@ $('#palette-input').addEventListener('input', renderPalette);
 $('#palette-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#palette-list li')?.click(); if (e.key === 'ArrowDown') $('#palette-list li')?.focus(); });
 $('#palette-open').addEventListener('click', openPalette);
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openPalette(); }
   if (e.key === 'Escape' && !$('#takeover').hidden) closeTakeover();
 });
 
@@ -1907,6 +1905,15 @@ if (api.isCapture) {
     $('#toasts').replaceChildren();
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    window.ContextMenu?.close(false);
+    if (what === 'context-menu' || what === 'context-menu-settings') {
+      demoStore();
+      if (what === 'context-menu-settings') show('settings');
+      const target = what === 'context-menu' ? document.querySelector('#pkg-list li[data-pkg] .pkg') : document.querySelector('#s-motion').closest('.setting');
+      const r = target.getBoundingClientRect();
+      window.ContextMenu.open(target, r.left + r.width * 0.55, r.top + r.height * 0.6, target);
+      return;
+    }
     if (what === 'coming-soon' || what === 'coming-soon-failed') { show('settings'); window.__comingSoonDemo(what === 'coming-soon' ? 'running' : 'failed'); if (what === 'coming-soon-failed') $('#cs-jobs-sec').open = false; const q = $('#settings-search'); q.value = 'coming soon'; q.dispatchEvent(new Event('input')); return; }
     document.querySelectorAll('.supercf').forEach((n) => n.remove());
     if (!$('#nc-panel').hidden) closeNotes();

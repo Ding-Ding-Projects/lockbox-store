@@ -7,6 +7,7 @@
 | [Security](security/README.md) | [Encryption and passwords](security/encryption.md) |
 | [Appearance](appearance/README.md) | [Accent colour, colour picker and rainbow](appearance/accent-colour.md) |
 | [Notifications](notifications/README.md) | [Toasts and the notification centre](notifications/notifications.md), [Super confirmation](notifications/super-confirmation.md) |
+| [Menus and shortcuts](menus/README.md) | [Right-click menus and keyboard shortcuts](menus/context-menus.md) |
 | [Registry](registry/README.md) | [How packages are stored](registry/storage.md), [Second destination](registry/second-destination.md) |
 
 There is no HTTP API of its own, so no Postman collection applies. The app talks to the standard OCI distribution API of the registry, described in [How packages are stored](registry/storage.md).

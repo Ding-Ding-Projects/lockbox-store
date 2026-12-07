@@ -80,4 +80,5 @@ It fits a phone-width window. The text is in English, Cantonese or both. Every c
   - a still frame with Motion off;
   - the switch hiding the block and saving the choice.
 - Against the live GitHub record on 2026-12-07, the watcher worked in both directions. As version 0.2.18 it reported build 0.2.19 as published: one job, ten finished steps, a 2 min 8 s estimate from five builds, one commit in the contents and the step timeline with the sign-in note. As version 0.2.19 it reported nothing on the way.
-- Not yet verified: watching a real build in the installed app from waiting through every stage to published.
+- A real build watched while it ran: during release build 0.2.20 the watcher, acting as version 0.2.19, reported running with each step change and then published (docs/evidence/coming-soon-live-2026-12-07.json).
+- Not yet verified: the same in an installed copy of the app, and the queued state.

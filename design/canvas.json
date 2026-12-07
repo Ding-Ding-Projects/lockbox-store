@@ -465,6 +465,30 @@
       "w": 390,
       "x": 5550,
       "y": 0
+    },
+    "VividContextMenu.dc.html": {
+      "h": 880,
+      "page": "menus",
+      "title": "Right-click menu on a package: its own actions, a filter and shortcuts",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividContextMenuSettings.dc.html": {
+      "h": 880,
+      "page": "menus",
+      "title": "Right-click menu on a setting: the live switch, choices and app settings",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividPhoneContextMenu.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Right-click menu on a narrow phone window",
+      "w": 390,
+      "x": 6540,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -541,7 +565,10 @@
     "sticky-vividphonenotifications",
     "sticky-vividcomingsoon",
     "sticky-vividcomingsoonfailed",
-    "sticky-vividphonecomingsoon"
+    "sticky-vividphonecomingsoon",
+    "sticky-vividcontextmenu",
+    "sticky-vividcontextmenusettings",
+    "sticky-vividphonecontextmenu"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1067,6 +1094,30 @@
       "w": 320,
       "x": 5980,
       "y": 0
+    },
+    "sticky-vividcontextmenu": {
+      "fill": "yellow",
+      "page": "menus",
+      "text": "Right click, Shift+F10, the menu key or a long press opens a menu for what is under the pointer. It starts with a filter field and its own regex builder, lists every action that fits that element, shows each real shortcut beside its action, and says why a tool is not available yet. Edit appearance and Lock this element are listed with their reason because they are not built yet.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividcontextmenusettings": {
+      "fill": "yellow",
+      "page": "menus",
+      "text": "On a setting the menu carries the real control: a switch that toggles in place, a choice row that moves with Left and Right, and the app-wide Theme, Language and Motion rows. Changes apply at once and the menu stays open.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividphonecontextmenu": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px a long press opens the same menu, sized to the window with every row at least 48 px tall, so nothing is cut off.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 6970,
+      "y": 0
     }
   },
   "order": [
@@ -1127,7 +1178,10 @@
     "VividPhoneNotifications.dc.html",
     "VividComingSoon.dc.html",
     "VividComingSoonFailed.dc.html",
-    "VividPhoneComingSoon.dc.html"
+    "VividPhoneComingSoon.dc.html",
+    "VividContextMenu.dc.html",
+    "VividContextMenuSettings.dc.html",
+    "VividPhoneContextMenu.dc.html"
   ],
   "pages": [
     {
@@ -1157,6 +1211,10 @@
     {
       "id": "updates",
       "name": "Updates"
+    },
+    {
+      "id": "menus",
+      "name": "Menus"
     },
     {
       "id": "phone",

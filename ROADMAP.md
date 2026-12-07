@@ -60,6 +60,9 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [ ] App icon: check it on the desktop shortcut and Start menu of an installed copy
 - [x] Update coming soon: Settings shows the release build on its way, job by job and step by step, with problems and a console; it never installs anything
 - [ ] Update coming soon: watch a real build in the installed app from waiting to published
+- [x] Right-click menus: every element has its own menu (right click, Shift+F10, menu key, long press) with a filter field, its own regex builder, live setting controls and the registered shortcuts beside each action
+- [ ] Right-click menus: per-element Edit appearance and Lock this element (listed with their reason, not built yet)
+- [ ] Filter fields inside drop-down lists
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

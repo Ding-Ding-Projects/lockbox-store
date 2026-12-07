@@ -77,6 +77,8 @@ contextBridge.exposeInMainWorld('lockbox', {
   createCatalog: (input) => invoke('catalog:create', input),
   onCreateProgress: (fn) => on('create:progress', fn),
   openExternal: (url) => invoke('shell:open-external', { url }),
+  editCommand: (cmd) => invoke('edit:command', { cmd }),
+  copyText: (text) => invoke('clipboard:write', { text }),
   lfsStatus: () => invoke('lfs:status'),
   lfsSignIn: () => invoke('lfs:signin'),
   lfsCheck: (repository) => invoke('lfs:check', { repository }),

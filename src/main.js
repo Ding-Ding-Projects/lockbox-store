@@ -2,7 +2,7 @@
 // Electron main process: owns the window, settings, protected secrets and all
 // registry, encryption and install work. The renderer only talks through IPC.
 
-const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, nativeImage, autoUpdater } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, nativeImage, autoUpdater, clipboard } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -735,6 +735,10 @@ function registerIpc() {
     return { repository: repo, catalog, steps };
   });
 
+  // Edit commands for text fields, run by the window's right-click menu.
+  const EDIT = new Set(['cut', 'copy', 'paste', 'selectAll', 'undo', 'redo', 'delete']);
+  handle('edit:command', async ({ cmd }) => { if (!EDIT.has(cmd) || !win || win.isDestroyed()) throw new Error('Unknown edit command.'); win.webContents[cmd](); return true; });
+  handle('clipboard:write', async ({ text }) => { clipboard.writeText(String(text || '').slice(0, 100000)); return true; });
   handle('shell:open-external', async ({ url }) => {
     if (!/^https:\/\//.test(url)) throw new Error('Only https links can be opened.');
     await shell.openExternal(url);
@@ -773,6 +777,9 @@ async function captureAll(dir) {
     ['notifications', `window.__capture('notifications')`],
     ['super-confirm', `window.__capture('super-confirm')`],
     ['toasts', `window.__capture('toasts')`],
+    ['context-menu', `window.__capture('context-menu')`],
+    ['context-menu-settings', `window.__capture('context-menu-settings')`],
+    ['phone-context-menu', `window.__capture('context-menu')`, [390, 844]],
     ['coming-soon', `window.__capture('coming-soon')`],
     ['coming-soon-failed', `window.__capture('coming-soon-failed')`],
     ['phone-coming-soon', `window.__capture('coming-soon')`, [390, 844]],
@@ -793,7 +800,7 @@ async function captureAll(dir) {
     await fsp.writeFile(path.join(dir, `${name}-${theme}.png`), img.toPNG());
     // LOCKBOX_CAPTURE_DOM=1 also saves the rendered screen markup, which the design boards are built from.
     if (process.env.LOCKBOX_CAPTURE_DOM === '1') {
-      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll(${JSON.stringify((name.includes('reminder') || name === 'toasts') ? '.skip' : '.skip, .toasts')}).forEach((n) => n.remove()); return c.innerHTML; })()`);
+      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll(${JSON.stringify((name.includes('reminder') || name === 'toasts' || name.includes('context-menu')) ? '.skip' : '.skip, .toasts')}).forEach((n) => n.remove()); return c.innerHTML; })()`);
       await fsp.writeFile(path.join(dir, `${name}.dom.html`), dom);
     }
   }

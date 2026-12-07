@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 6. Partial: 31. Not applicable: 1. Not started: 95.
+Summary: 133 features. Finished: 6. Partial: 33. Not applicable: 1. Not started: 93.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -37,8 +37,8 @@ Summary: 133 features. Finished: 6. Partial: 31. Not applicable: 1. Not started:
 | `tabs` | Partial | Builder has Publish and Catalog tabs; Store has All, Installed and Updates tabs with arrow-key navigation. No per-repository workspace tabs, New tab catalog or tab management yet |
 | `regex-search` | Partial | Plain text and regex modes with flags, tokens and validation on the Store and Settings searches; far short of a full regex workbench |
 | `command-palette` | Partial | Ctrl+Shift+F palette with navigation, lock, refresh, theme, motion and language commands |
-| `context-menus` | Not started | |
-| `menu-shortcuts` | Not started | |
+| `context-menus` | Partial | Every element has its own right-click, Shift+F10, menu key and long-press menu with a filter field, its own regex builder, live setting controls and app-wide rows ([docs](features/menus/context-menus.md)). Missing: per-element Edit appearance and Lock this element (listed with their reason, not built). |
+| `menu-shortcuts` | Partial | One registered shortcut table; menus show only active bindings, announced through aria-keyshortcuts, checked by test/shortcuts.test.js. Missing: filter fields inside drop-down lists. |
 | `rich-controls` | Not started | |
 | `guided-forms` | Partial | Builder is a four-step guided form with presets and validation |
 | `info-icon-guidance` | Not started | |

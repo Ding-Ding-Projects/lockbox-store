@@ -65,6 +65,12 @@ const BOARDS = [
     note: 'A failed build leads with its first problem. Problems list every error, warning and note, newest first, each opening to its text and a link to the job log. The console has timestamps, the log colours, search with the regex builder, Copy log and Jump to first problem, and says which kind of log it is showing.\nTry: accent and dark Tweaks.' },
   { file: 'VividPhoneComingSoon.dc.html', screen: 'phone-coming-soon', page: 'phone', w: 390, h: 844, title: 'Update coming soon on a narrow phone window',
     note: 'At 390 px the counts wrap, job and step rows stack their times and bars under the name, and every control stays reachable.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividContextMenu.dc.html', screen: 'context-menu', page: 'menus', title: 'Right-click menu on a package: its own actions, a filter and shortcuts',
+    note: 'Right click, Shift+F10, the menu key or a long press opens a menu for what is under the pointer. It starts with a filter field and its own regex builder, lists every action that fits that element, shows each real shortcut beside its action, and says why a tool is not available yet. Edit appearance and Lock this element are listed with their reason because they are not built yet.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividContextMenuSettings.dc.html', screen: 'context-menu-settings', page: 'menus', title: 'Right-click menu on a setting: the live switch, choices and app settings',
+    note: 'On a setting the menu carries the real control: a switch that toggles in place, a choice row that moves with Left and Right, and the app-wide Theme, Language and Motion rows. Changes apply at once and the menu stays open.\nTry: accent and dark Tweaks.' },
+  { file: 'VividPhoneContextMenu.dc.html', screen: 'phone-context-menu', page: 'phone', w: 390, h: 844, title: 'Right-click menu on a narrow phone window',
+    note: 'At 390 px a long press opens the same menu, sized to the window with every row at least 48 px tall, so nothing is cut off.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

@@ -1,0 +1,14 @@
+{
+  "what": "Update coming soon watcher (src/core/build-watch.js) run with Node against the live GitHub build record while release build 0.2.20 (commit 93691ce) ran, acting as installed version 0.2.19, polling every 20 seconds and printing each change.",
+  "date": "2026-12-07",
+  "observed": [
+    { "time": "08:57:24Z", "state": "running", "coming": "0.2.20", "step": "Run actions/setup-node@v4", "steps": { "done": 2, "running": 1, "waiting": 6, "failed": 0, "skipped": 0 }, "estimateLeftSeconds": 110, "logNote": "signin", "contents": 1 },
+    { "time": "08:58:05Z", "state": "running", "coming": "0.2.20", "step": "Run npx electron-forge make --platform=win32 --arch=x64", "steps": { "done": 5, "running": 1, "waiting": 3, "failed": 0, "skipped": 0 }, "estimateLeftSeconds": 70, "logNote": "signin", "contents": 1 },
+    { "time": "08:59:07Z", "state": "published", "coming": "0.2.20", "steps": { "done": 10, "running": 0, "waiting": 0, "failed": 0, "skipped": 0 }, "logNote": "signin", "contents": 1 }
+  ],
+  "notCovered": [
+    "The queued state: the watch started after the run had already begun.",
+    "The block drawn inside an installed copy of the app; this run used the same module from Node.",
+    "The full job log, which needs a GitHub CLI sign-in."
+  ]
+}
