@@ -37,7 +37,7 @@ Screenshots are captured from the real app with demonstration data and are label
 4. **Catalog.** The list of packages is itself an encrypted image under the tag `catalog`.
 5. **Install.** The Store downloads the layer, checks its digest, decrypts and extracts it, checks that the contents match the catalog entry, then runs the command. Packages that need administrator rights trigger the normal Windows consent prompt.
 
-Details: [encryption](docs/features/security/encryption.md), [registry storage](docs/features/registry/storage.md), [installing](docs/features/store/installing.md), [queues, downloads and updates](docs/features/store/downloads.md), [building packages](docs/features/builder/packaging.md), [managing the catalog](docs/features/builder/catalog.md).
+Details: [encryption](docs/features/security/encryption.md), [registry storage](docs/features/registry/storage.md), [installing](docs/features/store/installing.md), [queues, downloads and updates](docs/features/store/downloads.md), [building packages](docs/features/builder/packaging.md), [managing the catalog](docs/features/builder/catalog.md), [data folders, history and backup](docs/features/data/data-folders.md).
 
 ## Getting started
 

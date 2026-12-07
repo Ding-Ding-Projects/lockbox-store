@@ -201,3 +201,16 @@ test('restoring a file appends a commit and never rewrites history', async () =>
   assert.deepStrictEqual(l[0].changed, ['settings.json']);
   assert.strictEqual((await lg.log(path.join(dir, '.git'))).length, 3);
 });
+
+// Guard for the Settings rows: a folder row must never be a typed-path-only field.
+test('every data folder row has a Browse button, a default and a reset beside its box', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'index.html'), 'utf8');
+  const rows = [...html.matchAll(/<div class="folder-row" id="fr-(\w+)">([\s\S]*?)<p class="fr-state"/g)];
+  assert.deepStrictEqual(rows.map((r) => r[1]).sort(), ['profile', 'save']);
+  for (const [, w, body] of rows) {
+    assert.match(body, new RegExp(`<input id="s-${w}"`), `${w} row has no path box`);
+    assert.match(body, new RegExp(`id="s-${w}-browse"`), `${w} row is typed-path-only: no Browse button`);
+    assert.match(body, new RegExp(`id="s-${w}-default"`), `${w} row does not show its default`);
+    assert.match(body, new RegExp(`id="s-${w}-reset"`), `${w} row has no reset to default`);
+  }
+});

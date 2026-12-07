@@ -163,7 +163,7 @@ function createClient({ repository, prefix, token, fetchImpl = globalThis.fetch,
 }
 
 /** Creates a private repository with one commit (needed for releases) and verifies it by reading it back. */
-async function createPrivateRepository({ repository, token, fetchImpl = globalThis.fetch }) {
+async function createPrivateRepository({ repository, token, fetchImpl = globalThis.fetch, description = 'Encrypted second destination for a Lockbox Store catalog' }) {
   if (!REPOSITORY_RE.test(repository || '')) throw new CheapLfsError('Enter the GitHub repository as owner/name.', { code: 'LFS_REPO' });
   const t = await token();
   if (!t) throw new CheapLfsError('Sign in to GitHub first.', { code: 'LFS_SIGNIN' });
@@ -173,7 +173,7 @@ async function createPrivateRepository({ repository, token, fetchImpl = globalTh
   const login = String((await me.json()).login || '');
   const [owner, name] = repository.split('/');
   const endpoint = login.toLowerCase() === owner.toLowerCase() ? `${API}/user/repos` : `${API}/orgs/${encodeURIComponent(owner)}/repos`;
-  const res = await fetchImpl(endpoint, { method: 'POST', headers, body: JSON.stringify({ name, private: true, auto_init: true, description: 'Encrypted second destination for a Lockbox Store catalog' }) });
+  const res = await fetchImpl(endpoint, { method: 'POST', headers, body: JSON.stringify({ name, private: true, auto_init: true, description }) });
   if (res.status !== 201 && res.status !== 422) {
     let detail = ''; try { detail = (await res.json()).message || ''; } catch { /* none */ }
     throw new CheapLfsError(`GitHub could not create ${repository}${detail ? `: ${detail}` : ''}.`, { status: res.status });

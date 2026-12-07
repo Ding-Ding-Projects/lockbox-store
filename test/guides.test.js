@@ -14,7 +14,7 @@ function loadGuides() {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/vocabulary.js'), 'utf8'), { window, module: undefined, globalThis: window });
   window.Vocabulary = window.Vocabulary || globalThis.Vocabulary;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/changelog.js'), 'utf8'), { window, module: undefined, globalThis: window });
-  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js', 'guides-webstore.js', 'guides-lists.js', 'guides-voice.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
+  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js', 'guides-webstore.js', 'guides-lists.js', 'guides-voice.js', 'guides-folders.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
   loadGuides.exempt = window.GUIDE_EXEMPT;
   return window.GUIDES;
 }
@@ -23,7 +23,8 @@ function loadGuides() {
 // read from the page itself.
 const AREAS = [['view-settings', '</section>'], ['view-store', '</section>'], ['view-builder', '</section>'], ['nc-panel', '</aside>'], ['cl-dlg', '</dialog>'],
   ['wizard', '</dialog>'], ['signin-dlg', '</dialog>'], ['lfs-dlg', '</dialog>'], ['create-dlg', '</dialog>'], ['repo-dlg', '</dialog>'],
-  ['test-dlg', '</dialog>'], ['shot-dlg', '</dialog>'], ['edit-dlg', '</dialog>'], ['palette', '</dialog>'], ['takeover', '</div>']];
+  ['test-dlg', '</dialog>'], ['shot-dlg', '</dialog>'], ['edit-dlg', '</dialog>'], ['palette', '</dialog>'], ['takeover', '</div>'],
+  ['folder-dlg', '</dialog>'], ['hist-dlg', '</dialog>'], ['backup-dlg', '</dialog>'], ['lost-dlg', '</dialog>']];
 function areaControls([area, end]) {
   const start = html.indexOf(`id="${area}"`);
   assert.ok(start > 0, `area ${area} not found`);
@@ -139,7 +140,7 @@ test('every script-built web store control kind has a shared guide', () => {
 test('every run-time list has one guide on the list', () => {
   const guides = loadGuides();
   const lists = { 'mgr-list': '.tblwrap:has(> table > #mgr-rows)', 'installed-list': '.tblwrap:has(> table > #installed-rows)', 'nc-list-rows': '#nc-list', 'rp-list-rows': '#rp-list',
-    'vb-files': '#vb-files', 'vb-detect': '#vb-detect', 'vb-opts-body': '#vb-opts-body', 'vb-args': '#vb-args', 'b-shots': '#b-shots', 'e-shots': '#e-shots' };
+    'hd-list-rows': '#hd-list', 'vb-files': '#vb-files', 'vb-detect': '#vb-detect', 'vb-opts-body': '#vb-opts-body', 'vb-args': '#vb-args', 'b-shots': '#b-shots', 'e-shots': '#e-shots' };
   for (const [id, target] of Object.entries(lists)) {
     assert.ok(guides[id], `no guide for ${id}`);
     assert.strictEqual(guides[id].target, target, `${id} guide is not on its list`);

@@ -10,6 +10,8 @@
     { sel: '#b-folder', kind: 'folder', where: 'Builder, installer folder' },
     { sel: '#b-command', kind: 'file', where: 'Builder, command to run (a file inside the installer folder)' },
     { sel: '#s-work', kind: 'folder', where: 'Settings, work folder' },
+    { sel: '#s-profile', kind: 'folder', where: 'Settings, data folders, profile folder' },
+    { sel: '#s-save', kind: 'folder', where: 'Settings, data folders, save folder' },
     { sel: '[data-gk="wsb-folder"]', kind: 'folder', where: 'Web store builder, Host tab, folder' },
     { sel: '.opt-folder input', kind: 'folder', where: 'Install options, folder values (install location)', each: true },
     { sel: '.opt-file input', kind: 'file', where: 'Install options, file values (transforms)', each: true },

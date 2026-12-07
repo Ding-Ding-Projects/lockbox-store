@@ -12,6 +12,7 @@ const root = path.join(__dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 const html = read('src/renderer/index.html');
 const app = read('src/renderer/app.js');
+const folders = read('src/renderer/folders.js');
 const site = read('src/renderer/site-builder.js');
 
 function boxes() {
@@ -50,7 +51,7 @@ test('every path box built at run time is on the list', () => {
 test('every listed box is given its helper in the code', () => {
   for (const b of boxes()) {
     if (b.sel.startsWith('#')) {
-      assert.ok(app.includes(`window.PathDrop.attach($('${b.sel}')`), `${b.sel} has no helper`);
+      assert.ok(app.includes(`window.PathDrop.attach($('${b.sel}')`) || folders.includes(`window.PathDrop.attach($('${b.sel}')`), `${b.sel} has no helper`);
     } else if (b.sel.startsWith('[data-gk')) {
       assert.match(site, /window\.PathDrop\.attach\(folder,/);
       assert.match(site, /folderDrop\)\)/, 'the web store folder helper is not placed beside the box');

@@ -673,6 +673,46 @@
       "w": 390,
       "x": 14020,
       "y": 0
+    },
+    "VividDataFolders.dc.html": {
+      "h": 880,
+      "page": "data",
+      "title": "Data folders: profile and save folder rows, history and backup",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividFolderMove.dc.html": {
+      "h": 880,
+      "page": "data",
+      "title": "Move a folder: every check first, then move, copy or start fresh",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividFolderHistory.dc.html": {
+      "h": 880,
+      "page": "data",
+      "title": "Folder history: every change, searchable, restore as a new change",
+      "w": 1360,
+      "x": 4520,
+      "y": 0
+    },
+    "VividFolderBackup.dc.html": {
+      "h": 880,
+      "page": "data",
+      "title": "Back up: private by default, sign-in file left out",
+      "w": 1360,
+      "x": 6480,
+      "y": 0
+    },
+    "VividPhoneDataFolders.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Data folders on a narrow phone window",
+      "w": 390,
+      "x": 15010,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -775,7 +815,12 @@
     "sticky-vividphonewizarddone",
     "sticky-vividpathdrop",
     "sticky-vividpathdropok",
-    "sticky-vividphonepathdrop"
+    "sticky-vividphonepathdrop",
+    "sticky-vividdatafolders",
+    "sticky-vividfoldermove",
+    "sticky-vividfolderhistory",
+    "sticky-vividfolderbackup",
+    "sticky-vividphonedatafolders"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1509,6 +1554,46 @@
       "w": 320,
       "x": 14450,
       "y": 0
+    },
+    "sticky-vividdatafolders": {
+      "fill": "yellow",
+      "page": "data",
+      "text": "Settings, Data folders: each row shows the folder in use, its default with the variable it comes from, a box with Browse and a drop helper, Use this folder, Reset to default and, after a checked move, Remove the old folder. Below: Folder history, Record now and Back up with its truthful sync state.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividfoldermove": {
+      "fill": "yellow",
+      "page": "data",
+      "text": "The move dialog names both folders and runs every check before anything moves: install folder, system folders, the other data folder, writable, empty and enough space. Then Move, Copy or Start fresh, with a progress bar and a byte-for-byte check. A profile move waits for a restart and offers Restart now or Later.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividfolderhistory": {
+      "fill": "yellow",
+      "page": "data",
+      "text": "Every recorded change to the profile or save folder, newest first, with a search box and its regex builder. Restore brings a file back as a new change; nothing is erased. The encrypted sign-in file is never restored here.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5920,
+      "y": 0
+    },
+    "sticky-vividfolderbackup": {
+      "fill": "yellow",
+      "page": "data",
+      "text": "Optional backup. GitHub sign-in runs the device flow in the window with the code and link; Create a private repository is recommended. When the encrypted sign-in file is present, a GitLab on your own network is recommended and only there can it be included. Public needs its own switch and a confirmation.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7880,
+      "y": 0
+    },
+    "sticky-vividphonedatafolders": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px each folder row stacks: box, Browse and drop helper, then the actions, all reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 15440,
+      "y": 0
     }
   },
   "order": [
@@ -1595,7 +1680,12 @@
     "VividPhoneWizardDone.dc.html",
     "VividPathDrop.dc.html",
     "VividPathDropOk.dc.html",
-    "VividPhonePathDrop.dc.html"
+    "VividPhonePathDrop.dc.html",
+    "VividDataFolders.dc.html",
+    "VividFolderMove.dc.html",
+    "VividFolderHistory.dc.html",
+    "VividFolderBackup.dc.html",
+    "VividPhoneDataFolders.dc.html"
   ],
   "pages": [
     {
@@ -1629,6 +1719,10 @@
     {
       "id": "menus",
       "name": "Menus"
+    },
+    {
+      "id": "data",
+      "name": "Data folders"
     },
     {
       "id": "about",

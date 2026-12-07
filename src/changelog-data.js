@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "7c11f4ad973ba3d813437dbf569050ffeb4f1ec8",
+  "generatedFrom": "7653c2e1371687865711f89fdcbee67198d25c02",
   "versions": [
+    {
+      "version": "0.2.36",
+      "tag": "v0.2.36",
+      "released": "2026-12-07T22:20:32Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "7653c2e1371687865711f89fdcbee67198d25c02",
+          "date": "2026-12-07T17:18:19-05:00",
+          "category": "added",
+          "en": "Add private remote backups and in-app GitHub CLI sign-in for the profile",
+          "yue": "個人資料夾而家可以備份去私人 GitHub repo，或者屋企網絡入面嘅 GitLab。 每次都係規規矩矩加一個 commit，讀返轉頭對過先算數，絕對唔會 force。 公開嘅位一律請返出去，除非你自己揀；密碼檔就一定唔會上 GitHub。 GitHub CLI 嗰個一次性登入碼而家直接喺 app 度顯示，唔使再去 terminal 撈。"
+        }
+      ]
+    },
     {
       "version": "0.2.35",
       "tag": "v0.2.35",

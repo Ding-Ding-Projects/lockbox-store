@@ -39,7 +39,9 @@ module.exports = async function runE2E(win, app) {
   async function until(code, label, ms = 60000) {
     const end = Date.now() + ms;
     while (Date.now() < end) { if (await js(code)) return true; await sleep(250); }
-    throw new Error(`Timed out waiting for ${label}`);
+    // Say what the window was showing, so a timeout explains itself.
+    const shown = await js(`[...document.querySelectorAll('#toasts .toast, [role=alert], dialog[open] [id$="-err"], dialog[open] [id$="-result"]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-4).join(' | ')`).catch(() => '');
+    throw new Error(`Timed out waiting for ${label}${shown ? `; the window shows: ${shown.slice(0, 400)}` : ''}`);
   }
   const reg = await startFakeRegistry();
   const ghs = await startGitHubServer();
@@ -935,6 +937,181 @@ module.exports = async function runE2E(win, app) {
     await js(`window.Guide.close('si-user', false); true`);
     await js(`window.Guide.close('b-admin', false); document.querySelector('.rail-item[data-view=settings]').click(); true`);
     await sleep(300);
+    // ---------- data folders: profile folder and save folder ----------
+    {
+      const { execFile, execFileSync } = require('node:child_process');
+      const dataFolders = require('../src/core/data-folders');
+      const profileRepo = require('../src/core/profile-repo');
+      const F = (name, input) => js(`window.lockbox.folders.${name}(${input === undefined ? '' : JSON.stringify(input)})`);
+      const hasGit = (() => { try { execFileSync('git', ['--version']); return true; } catch { return false; } })();
+      await js(`document.querySelector('.rail-item[data-view=settings]').click(); document.querySelector('#folders-tile').scrollIntoView({ block: 'start', behavior: 'instant' }); true`);
+      await sleep(600);
+      const info = (await F('get')).value;
+      check('Settings shows both data folders with their live and default places', await js(`document.querySelector('#s-profile-now').textContent.length > 3 && /APPDATA/.test(document.querySelector('#s-profile-default').textContent) && /Documents/.test(document.querySelector('#s-save-default').textContent)`) && !!info.profile.folder, JSON.stringify({ p: info.profile.folder, d: info.profile.defaultLabel }));
+      check('each folder box has Browse and its drop helper beside it', await js(`['s-profile', 's-save'].every((id) => document.querySelector('#' + id + '-browse') && document.querySelector('.path-drop[data-for="' + id + '"]'))`));
+
+      // The live profile folder is a Git repository, with a managed ignore file and a first commit.
+      const pf = info.profile.folder;
+      const gi = await fsp.readFile(path.join(pf, '.gitignore'), 'utf8').catch(() => '');
+      const hist0 = (await F('history', { which: 'profile', limit: 20 })).value || [];
+      check('the profile folder is a Git repository whose ignore file keeps caches, locks and logs out', gi.startsWith(profileRepo.MARKER) && /\/\*\//.test(gi) && /\*\.log/.test(gi) && /lockfile/.test(gi) && hist0.some((h) => /Start the app/.test(h.message)), `${hist0.length} changes`);
+      if (hasGit) {
+        const tracked = execFileSync('git', ['-C', pf, 'ls-files'], { encoding: 'utf8' }).trim().split('\n');
+        check('ordinary git reads the profile history and sees no cache or folder tracked', tracked.includes('settings.json') && tracked.every((f) => !f.includes('/') && !/\.log$/.test(f)), tracked.join(','));
+      }
+
+      // A settled change is recorded at a safe point without making the person wait.
+      const t0 = Date.now();
+      await js(`setSetting({ sounds: !state.settings.sounds }); true`);
+      const took = Date.now() - t0;
+      await until(`window.lockbox.folders.history({ which: 'profile', limit: 5 }).then((r) => r.ok && r.value.some((h) => h.changed.includes('settings.json') && /Update/.test(h.message)))`, 'the settings change to be recorded', 30000);
+      check('a settings change is recorded as a commit in the background without blocking', took < 1500, `${took} ms to save`);
+      await js(`setSetting({ sounds: !state.settings.sounds }); true`);
+
+      // Refused folders change nothing.
+      const installTarget = path.join(path.dirname(process.execPath), 'lockbox-data');
+      const inInstall = (await F('check', { which: 'profile', target: installTarget, mode: 'move' })).value;
+      const sys = (await F('check', { which: 'save', target: path.join(process.env.SystemRoot || 'C:\\Windows', 'lockbox'), mode: 'move' })).value;
+      const nested = (await F('check', { which: 'save', target: path.join(pf, 'saves'), mode: 'move' })).value;
+      check('a folder inside the install folder, a system folder and a nested folder are each refused with the reason', inInstall.code === 'INSTALL' && sys.code === 'SYSTEM' && nested.code === 'NESTED' && !fs.existsSync(installTarget), `${inInstall.code} ${sys.code} ${nested.code}`);
+      const refusedApply = await F('apply', { which: 'profile', target: installTarget, mode: 'move' });
+      check('applying a refused folder fails and leaves the pointer untouched', !refusedApply.ok && !dataFolders.readPointer(info.profile.default).pending, refusedApply.error?.message);
+
+      // The save folder moves at once in the window: progress, every byte checked, old folder kept.
+      const saveA = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-saveA-'));
+      const saveB = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-saveB-')), 'saves');
+      await fsp.writeFile(path.join(saveA, 'Tool-1.0.exe'), Buffer.alloc(4096, 7));
+      await fsp.mkdir(path.join(saveA, 'Tool 1.0'));
+      await fsp.writeFile(path.join(saveA, 'Tool 1.0', 'setup.msi'), 'payload');
+      await js(`window.lockbox.setSettings({ saveFolder: ${JSON.stringify(saveA)} }).then(() => window.LockboxFolders.refresh())`);
+      await sleep(300);
+      await js(`(() => { const i = document.querySelector('#s-save'); i.value = ${JSON.stringify(saveB)}; document.querySelector('#s-save-move').click(); return true; })()`);
+      await until(`document.querySelector('#folder-dlg').open && document.querySelector('#fd-check').classList.contains('good') && !document.querySelector('#fd-apply').disabled`, 'the save folder to pass its checks', 15000);
+      check('the move dialog names both folders and the check passes', await js(`document.querySelector('#fd-from').textContent === ${JSON.stringify(saveA)} && document.querySelector('#fd-to').textContent === ${JSON.stringify(saveB)}`));
+      await js(`document.querySelector('#fd-apply').click(); true`);
+      await until(`/copied and checked/.test(document.querySelector('#fd-result').textContent)`, 'the save folder copy', 30000);
+      const sv = (await js(`window.lockbox.getSettings()`)).value.settings;
+      const moved = fs.existsSync(path.join(saveB, 'Tool-1.0.exe')) && fs.readFileSync(path.join(saveB, 'Tool 1.0', 'setup.msi'), 'utf8') === 'payload';
+      check('the save folder moved with every file checked, and the old folder is kept until removed', moved && sv.saveFolder === saveB && fs.existsSync(path.join(saveA, 'Tool-1.0.exe')), JSON.stringify({ saveFolder: sv.saveFolder }));
+      check('the new save folder is a Git repository with its first commit', fs.existsSync(path.join(saveB, '.git', 'HEAD')) && ((await F('history', { which: 'save', limit: 5 })).value || []).some((h) => /Start using this save folder/.test(h.message)));
+      await js(`document.querySelector('#fd-cancel').click(); window.LockboxFolders.refresh()`);
+      await sleep(300);
+      check('removing the old save folder is offered as its own step', await js(`!document.querySelector('#s-save-remove-old').hidden`));
+      const rm = await F('removeOld', 'save');
+      check('the old save folder is removed only when asked', rm.ok && !fs.existsSync(saveA), rm.error?.message);
+
+      // A save folder copy that cannot finish keeps the old folder live.
+      const saveC = path.join(saveB, '..', 'blocked');
+      await fsp.writeFile(saveC, 'a file, not a folder');
+      const blocked = await F('apply', { which: 'save', target: path.join(saveC, 'inside'), mode: 'move' });
+      check('a save folder target that cannot be made is refused and the save folder stays', !blocked.ok && (await js(`window.lockbox.getSettings()`)).value.settings.saveFolder === saveB, blocked.error?.message);
+
+      // Reset to default, then back to the default place for the rest of the run.
+      await js(`window.lockbox.setSettings({ saveFolder: '', saveOldFolder: '' }).then(() => window.LockboxFolders.refresh())`);
+      await sleep(300);
+      check('reset to default shows the save folder back at its default', await js(`document.querySelector('#s-save-reset').disabled === true && /documents.Lockbox Store$/i.test(document.querySelector('#s-save-now').textContent)`));
+
+      // The profile folder: choosing a new place waits for a restart, and Reset cancels the wait.
+      const profileNew = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-prof-')), 'profile');
+      await js(`(() => { const i = document.querySelector('#s-profile'); i.value = ${JSON.stringify(profileNew)}; document.querySelector('#s-profile-move').click(); return true; })()`);
+      await until(`document.querySelector('#folder-dlg').open && document.querySelector('#fd-check').classList.contains('good') && !document.querySelector('#fd-apply').disabled`, 'the profile folder to pass its checks', 15000);
+      await js(`document.querySelector('#fd-apply').click(); true`);
+      await until(`!document.querySelector('#fd-restart').hidden`, 'the restart offer', 15000);
+      check('a profile folder move says it applies after a restart and offers to restart', await js(`/when the app restarts/.test(document.querySelector('#fd-result').textContent) && !document.querySelector('#fd-later').hidden`) && dataFolders.readPointer(info.profile.default).pending?.to === profileNew);
+      await js(`document.querySelector('#fd-later').click(); true`);
+      await sleep(500);
+      check('Settings shows the waiting move', await js(`/next restart/.test(document.querySelector('#s-profile-state').textContent)`));
+      await js(`document.querySelector('#s-profile-reset').click(); true`);
+      await sleep(500);
+      check('reset cancels a waiting profile move', !dataFolders.readPointer(info.profile.default).pending && !fs.existsSync(profileNew));
+
+      // A real restart: a separate start of the app runs the waiting move before anything is open.
+      const probe = (home) => new Promise((resolve) => {
+        execFile(process.execPath, [app.getAppPath()], { env: { ...process.env, LOCKBOX_E2E: '1', LOCKBOX_PROFILE_HOME: home, LOCKBOX_PROFILE_PROBE: '1' }, timeout: 60000, windowsHide: true }, (err, stdout) => {
+          const line = String(stdout).split('\n').find((l) => l.startsWith('PROFILE:'));
+          resolve(line ? JSON.parse(line.slice(8)) : { error: err ? err.message : 'no output' });
+        });
+      });
+      const homeA = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-homeA-'));
+      await fsp.writeFile(path.join(homeA, 'settings.json'), JSON.stringify({ language: 'yue' }));
+      await profileRepo.ensureRepo(homeA);
+      await profileRepo.snapshot(homeA, { message: 'Before the move', author: { name: 'Lockbox Store', email: 'profile@lockbox-store.local' } });
+      const toA = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-toA-')), 'profile');
+      dataFolders.writePointer(homeA, { pending: { from: homeA, to: toA, mode: 'move' } });
+      const r1 = await probe(homeA);
+      const hist = await dataFolders.verifyHistory(homeA, toA);
+      check('after a restart the app runs from the new profile folder with its data and Git history intact', r1.userData && path.resolve(r1.userData).toLowerCase() === path.resolve(toA).toLowerCase() && r1.lastResult?.ok && hist.ok && hist.commits === 1 && fs.readFileSync(path.join(toA, 'settings.json'), 'utf8').includes('yue'), JSON.stringify({ r1, hist }));
+      const r2 = await probe(homeA);
+      check('the chosen profile folder is honoured on every later start', r2.userData && path.resolve(r2.userData).toLowerCase() === path.resolve(toA).toLowerCase() && fs.existsSync(path.join(homeA, 'settings.json')), JSON.stringify(r2));
+      // A move that cannot finish leaves the old folder live and says what happened.
+      const blocker = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-block-')), 'file');
+      await fsp.writeFile(blocker, 'x');
+      const homeB = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-homeB-'));
+      await fsp.writeFile(path.join(homeB, 'settings.json'), '{}');
+      dataFolders.writePointer(homeB, { pending: { from: homeB, to: path.join(blocker, 'profile'), mode: 'move' } });
+      const r3 = await probe(homeB);
+      check('a profile move that fails part-way keeps the old folder live and reports why', r3.userData && path.resolve(r3.userData).toLowerCase() === path.resolve(homeB).toLowerCase() && r3.lastResult && r3.lastResult.ok === false && r3.lastResult.reason, JSON.stringify(r3));
+      // A chosen folder that has gone missing is reported at start, never silently replaced.
+      await fsp.rm(toA, { recursive: true, force: true });
+      const r4 = await probe(homeA);
+      check('a chosen profile folder that cannot be reached is reported at start and the default is used', path.resolve(r4.userData).toLowerCase() === path.resolve(homeA).toLowerCase() && path.resolve(r4.unreachable || '.').toLowerCase() === path.resolve(toA).toLowerCase() && dataFolders.readPointer(homeA).profileFolder === toA, JSON.stringify(r4));
+      await js(`window.LockboxFolders.openLost(${JSON.stringify(toA)}); true`);
+      check('the lost-folder prompt names the folder and offers to point to it again or keep the default', await js(`document.querySelector('#lost-dlg').open && document.querySelector('#lost-p').textContent.includes(${JSON.stringify(toA)}) && !!document.querySelector('#lost-browse') && !!document.querySelector('#lost-default')`));
+      await js(`document.querySelector('#lost-close').click(); true`);
+
+      // History: restoring a file appends a commit.
+      await js(`document.querySelector('#s-history').click(); true`);
+      await until(`document.querySelector('#hist-dlg').open && document.querySelectorAll('#hd-list .hd-item').length > 0`, 'the history list', 15000);
+      const before = await js(`document.querySelectorAll('#hd-list .hd-item').length`);
+      await js(`(() => { const s = document.querySelector('#hd-search'); s.value = 'settings'; s.dispatchEvent(new Event('input')); return true; })()`);
+      await sleep(300);
+      check('the history search filters changes by file name', await js(`[...document.querySelectorAll('#hd-list .hd-item')].every((li) => /settings/i.test(li.textContent))`));
+      const restoreBtn = await js(`!!document.querySelector('#hd-list .hd-restore[data-file="settings.json"]')`);
+      if (restoreBtn) {
+        await js(`[...document.querySelectorAll('#hd-list .hd-restore[data-file="settings.json"]')].pop().click(); true`);
+        await until(`[...document.querySelectorAll('#hd-list .hd-item strong')].some((s) => /^Restore settings\\.json/.test(s.textContent))`, 'the restore to be recorded', 15000);
+      }
+      await js(`(() => { const s = document.querySelector('#hd-search'); s.value = ''; s.dispatchEvent(new Event('input')); return true; })()`);
+      await sleep(300);
+      check('restoring a file records a new change and never rewrites history', restoreBtn && (await js(`document.querySelectorAll('#hd-list .hd-item').length`)) === before + 1);
+      await js(`document.querySelector('#hd-close').click(); true`);
+
+      // Remote backup: GitHub CLI sign-in in the window, a private repository, secrets left out.
+      const fakeCli = path.join(work, 'fake-gh.js');
+      await fsp.writeFile(fakeCli, `process.stderr.write('! One-time code (QW12-ER34) copied to clipboard\\nOpen this URL to continue in your web browser: https://github.com/login/device\\n'); setTimeout(() => process.exit(0), 600);`);
+      process.env.LOCKBOX_GH_FAKE_CLI = fakeCli;
+      await js(`window.lockbox.setSecret('pushToken', 'e2e-secret').then(() => window.LockboxFolders.refresh())`);
+      await sleep(300);
+      await js(`document.querySelector('#s-backup').click(); true`);
+      await sleep(400);
+      check('the backup recommends a GitLab on your own network when the sign-in file is present', await js(`document.querySelector('#backup-dlg').open && !document.querySelector('#bk-rec').hidden`));
+      await js(`document.querySelector('#bk-signin').click(); true`);
+      await until(`document.querySelector('#bk-code').textContent === 'QW12-ER34' && !document.querySelector('#bk-code-box').hidden`, 'the sign-in code', 15000);
+      check('the GitHub CLI sign-in shows its one-time code and a sign-in link in the window', await js(`/login\\/device/.test(document.querySelector('#bk-open-link').textContent)`));
+      await until(`/Signed in to GitHub/.test(document.querySelector('#bk-signin-state').textContent)`, 'the sign-in to finish', 15000);
+      await js(`(() => { const r = document.querySelector('#bk-repo'); r.value = 'alice/lockbox-profile'; document.querySelector('#bk-create').click(); return true; })()`);
+      await until(`/Created the private repository/.test(document.querySelector('#bk-state').textContent)`, 'the repository to be created', 15000);
+      const ghRepo = ghs.gh.state.repos.get('alice/lockbox-profile');
+      check('a new backup repository is private', ghRepo && ghRepo.private === true);
+      await js(`document.querySelector('#bk-send').click(); true`);
+      await until(`/Sent and read back/.test(document.querySelector('#bk-state').textContent)`, 'the backup to be sent', 20000);
+      const head = ghRepo.git.refs.main;
+      const tree = ghRepo.git.objects.get(ghRepo.git.objects.get(head).tree).tree.map((e) => e.path);
+      check('the backup is one verified commit on GitHub with no secret file in it', tree.includes('settings.json') && !tree.includes('secrets.bin') && !tree.some((p) => /\.log$|Cache/.test(p)), tree.join(','));
+      const shown = (await F('get')).value.remote;
+      check('the sync state is read back with the time of the last send', !!shown.sync.lastSentAt && shown.sync.secretsSent === false && /Last sent to alice\/lockbox-profile/.test(await js(`document.querySelector('#s-backup-state').textContent`)), JSON.stringify(shown.sync));
+      ghs.gh.addRepo('alice/open-profile', { isPrivate: false });
+      await js(`(() => { document.querySelector('#bk-repo').value = 'alice/open-profile'; document.querySelector('#bk-send').click(); return true; })()`);
+      await until(`/is public/.test(document.querySelector('#bk-err').textContent)`, 'a public repository to be refused', 15000);
+      check('a public repository is refused while public is not allowed', true);
+      await js(`(() => { document.querySelector('#bk-repo').value = 'alice/lockbox-profile'; document.querySelector('#bk-save').click(); return true; })()`);
+      await sleep(400);
+      await js(`document.querySelector('#bk-close').click(); true`);
+      delete process.env.LOCKBOX_GH_FAKE_CLI;
+      await js(`window.lockbox.setSecret('pushToken', '')`);
+      for (const d of [saveB, homeA, homeB, path.dirname(toA), path.dirname(blocker), path.dirname(profileNew)]) await fsp.rm(path.dirname(d) === os.tmpdir() ? d : d, { recursive: true, force: true }).catch(() => {});
+      await fsp.rm(path.dirname(saveB), { recursive: true, force: true }).catch(() => {});
+    }
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

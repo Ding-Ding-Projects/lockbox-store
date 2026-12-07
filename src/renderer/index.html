@@ -312,6 +312,7 @@
           <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼"><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><button class="btn tonal" id="pw-pick" type="button">Choose a wording file</button><button class="btn text" id="pw-clear" type="button" disabled>Clear</button></div><p class="pw-status" id="pw-status" role="status" aria-live="polite"></p></div></div>
           <div class="setting setting-wide cs-tile" id="cs-tile" data-keywords="update coming soon build progress github console log job step 即將更新 建置 進度"><div><h3 data-i18n="csSetting">Builds on the way</h3><p data-i18n="csSettingHelp">Show the next version while it is being built, read from the public build record. It never installs anything.</p></div><input type="checkbox" id="s-buildwatch" class="switch" aria-labelledby="cs-setting-label"><span class="sr-only" id="cs-setting-label" data-i18n="csSetting">Builds on the way</span><p class="sr-only" id="cs-live" role="status" aria-live="polite"></p><div class="cs" id="cs-block" hidden></div></div>
           <div class="setting setting-wide work-tile" data-keywords="work folder temp download 資料夾"><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><div class="pd-stack"><div class="pd-row"><input id="s-work" placeholder="%TEMP%\lockbox-install" aria-label="Work folder"><button class="btn tonal" type="button" id="s-work-browse" data-i18n="browse">Browse</button></div></div></div>
+          <div class="setting setting-wide folders-tile" id="folders-tile" data-keywords="profile folder save folder data location move appdata documents history git backup github gitlab 資料夾 搬 備份 記錄"><div class="folders-body"><h3 data-i18n="foldersH">Data folders</h3><p data-i18n="foldersHelp">Where this app keeps its own data and where it saves packages. Each folder keeps a local Git history of its changes.</p><div class="folder-row" id="fr-profile"><div class="fr-head"><b data-i18n="profileFolder">Profile folder</b><small data-i18n="profileFolderHelp">Your preferences, the installed list, store designs and the encrypted sign-in file. A move takes effect after a restart.</small></div><div class="pd-stack"><div class="pd-row"><input id="s-profile" aria-label="Profile folder" aria-describedby="s-profile-state" spellcheck="false" autocomplete="off"><button class="btn tonal" type="button" id="s-profile-browse" data-i18n="browse">Browse</button></div></div><p class="fr-default"><span data-i18n="folderNow">Now:</span> <code id="s-profile-now"></code> <span class="fr-sep" aria-hidden="true">·</span> <span data-i18n="folderDefault">Default:</span> <code id="s-profile-default"></code></p><div class="row fr-actions"><button class="btn tonal" type="button" id="s-profile-move" data-i18n="folderMoveHere">Use this folder…</button><button class="btn text" type="button" id="s-profile-reset" data-i18n="resetDefault">Reset to default</button><button class="btn text danger" type="button" id="s-profile-remove-old" hidden data-i18n="folderRemoveOld">Remove the old folder</button></div><p class="fr-state" id="s-profile-state" role="status" aria-live="polite"></p></div><div class="folder-row" id="fr-save"><div class="fr-head"><b data-i18n="saveFolder">Save folder</b><small data-i18n="saveFolderHelp">Where Save puts packages, with a list of everything saved there. A move happens right away.</small></div><div class="pd-stack"><div class="pd-row"><input id="s-save" aria-label="Save folder" aria-describedby="s-save-state" spellcheck="false" autocomplete="off"><button class="btn tonal" type="button" id="s-save-browse" data-i18n="browse">Browse</button></div></div><p class="fr-default"><span data-i18n="folderNow">Now:</span> <code id="s-save-now"></code> <span class="fr-sep" aria-hidden="true">·</span> <span data-i18n="folderDefault">Default:</span> <code id="s-save-default"></code></p><div class="row fr-actions"><button class="btn tonal" type="button" id="s-save-move" data-i18n="folderMoveHere">Use this folder…</button><button class="btn text" type="button" id="s-save-reset" data-i18n="resetDefault">Reset to default</button><button class="btn text danger" type="button" id="s-save-remove-old" hidden data-i18n="folderRemoveOld">Remove the old folder</button></div><p class="fr-state" id="s-save-state" role="status" aria-live="polite"></p></div><div class="row fr-tools"><button class="btn tonal" type="button" id="s-history" data-i18n="folderHistory">History…</button><button class="btn text" type="button" id="s-commit-now" data-i18n="folderCommitNow">Record changes now</button><button class="btn tonal" type="button" id="s-backup" data-i18n="backupOpen">Remote backup…</button></div><p class="fr-state" id="s-backup-state" role="status" aria-live="polite"></p></div></div>
           <div class="setting" data-keywords="docker hub sign in login token account 登入"><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
           <div class="setting" data-keywords="create new catalog repository 建立"><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
           <div class="setting" data-keywords="second destination backup mirror cheap lfs github release encrypted 備份 第二"><div><h3 data-i18n="lfsH">Second destination</h3><p id="s-lfs-p" data-i18n="lfsHelp">Also keep every package, encrypted, in a private GitHub repository. Installs use it when the registry copy is missing.</p></div><button class="btn tonal" id="s-lfs" data-i18n="setUp">Set up</button></div>
@@ -389,6 +390,74 @@
     </section>
     <p class="err" id="lfs-err" role="alert"></p>
     <div class="row end"><button class="btn text" type="button" id="lfs-close" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <!-- Moving a data folder -->
+  <dialog id="folder-dlg" aria-labelledby="fd-h">
+    <h2 id="fd-h">Move the profile folder</h2>
+    <dl class="fd-route"><dt data-i18n="fdFrom">From</dt><dd><code id="fd-from"></code></dd><dt data-i18n="fdTo">To</dt><dd><code id="fd-to"></code></dd></dl>
+    <p class="fd-check" id="fd-check" role="status" aria-live="polite"></p>
+    <fieldset class="fd-modes" id="fd-modes"><legend data-i18n="fdModes">What happens to the data already there</legend>
+      <label class="fd-mode"><input type="radio" name="fd-mode" id="fd-move" value="move" checked><span><b data-i18n="fdMove">Move it</b><small data-i18n="fdMoveHelp">Copy everything, check every byte, then use the new folder. The old folder stays until you remove it.</small></span></label>
+      <label class="fd-mode"><input type="radio" name="fd-mode" id="fd-copy" value="copy"><span><b data-i18n="fdCopy">Copy it</b><small data-i18n="fdCopyHelp">The same, and the old folder is kept as a spare copy.</small></span></label>
+      <label class="fd-mode"><input type="radio" name="fd-mode" id="fd-fresh" value="fresh"><span><b data-i18n="fdFresh">Start fresh</b><small data-i18n="fdFreshHelp">Use the new folder as it is. Nothing is copied and nothing is deleted.</small></span></label>
+    </fieldset>
+    <div class="lfs-progress" id="fd-progress" hidden><div class="bar"><i id="fd-bar"></i></div><p class="hint" id="fd-ptext" aria-live="polite"></p></div>
+    <p class="fd-result" id="fd-result" role="status" aria-live="polite"></p>
+    <p class="err" id="fd-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="fd-cancel" data-i18n="cancel">Cancel</button><button class="btn text" type="button" id="fd-later" hidden data-i18n="fdLater">Restart later</button><button class="btn filled" type="button" id="fd-apply" data-i18n="fdApply">Move</button><button class="btn filled" type="button" id="fd-restart" hidden data-i18n="fdRestart">Restart now</button></div>
+  </dialog>
+
+  <!-- Folder history -->
+  <dialog id="hist-dlg" aria-labelledby="hd-h">
+    <h2 id="hd-h" data-i18n="hdH">Folder history</h2>
+    <p class="hint" data-i18n="hdIntro">Every settled change is recorded. Restoring a file puts it back as it was and records that as a new change, so nothing is ever rewritten.</p>
+    <div class="row"><label class="grow"><span data-i18n="hdWhich">Folder</span><select id="hd-which"><option value="profile" data-i18n="profileFolder">Profile folder</option><option value="save" data-i18n="saveFolder">Save folder</option></select></label></div>
+    <div class="search-wrap"><input id="hd-search" type="search" data-i18n-placeholder="hdSearch" placeholder="Search changes and file names" aria-label="Search changes and file names"><button class="icon-btn" id="hd-regex-btn" aria-expanded="false" aria-controls="hd-regex" title="Regular expression builder">.*</button></div>
+    <div class="regex-panel" id="hd-regex" hidden></div>
+    <p class="hint" id="hd-count" role="status" aria-live="polite"></p>
+    <ol class="hd-list" id="hd-list"></ol>
+    <p class="err" id="hd-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="hd-close" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <!-- Remote backup of the profile folder -->
+  <dialog id="backup-dlg" aria-labelledby="bk-h">
+    <h2 id="bk-h" data-i18n="bkH">Remote backup</h2>
+    <p class="hint" data-i18n="bkIntro">Optionally send the profile folder's history to a remote you own. It is private by default and never forced. The encrypted sign-in file stays out unless you include it on a GitLab on your own network.</p>
+    <fieldset class="fd-modes" id="bk-kind"><legend data-i18n="bkWhere">Where</legend>
+      <label class="fd-mode"><input type="radio" name="bk-kind" id="bk-github" value="github" checked><span><b>GitHub</b><small data-i18n="bkGithubHelp">A private repository, signed in with the GitHub CLI. The sign-in file never goes here.</small></span></label>
+      <label class="fd-mode"><input type="radio" name="bk-kind" id="bk-gitlab" value="gitlab"><span><b data-i18n="bkGitlab">GitLab on your network</b><small data-i18n="bkGitlabHelp">A GitLab you host yourself, for example a Docker-hosted GitLab on your home network.</small></span></label>
+    </fieldset>
+    <p class="bk-rec" id="bk-rec" hidden data-i18n="bkRec">Your profile holds the encrypted sign-in file. For a backup that can include it, use a GitLab on your own network. On GitHub it always stays out.</p>
+    <section class="card" id="bk-gh-card" aria-labelledby="bk-gh-h">
+      <h3 id="bk-gh-h" data-i18n="bkGhH">GitHub</h3>
+      <div class="row"><button class="btn tonal" type="button" id="bk-signin" data-i18n="bkSignIn">Sign in with GitHub</button><button class="btn text" type="button" id="bk-signin-cancel" hidden data-i18n="cancel">Cancel</button></div>
+      <div class="bk-code" id="bk-code-box" hidden><p data-i18n="bkCodeHelp">Enter this code on the GitHub page:</p><output id="bk-code" class="bk-code-text"></output><div class="row"><button class="btn text" type="button" id="bk-copy-code" data-i18n="copy">Copy</button><button class="btn tonal" type="button" id="bk-open-link" data-i18n="bkOpenLink">Open github.com/login/device</button></div></div>
+      <p class="hint" id="bk-signin-state" role="status" aria-live="polite"></p>
+      <div class="row align-end"><label class="grow"><span data-i18n="bkRepo">Repository (owner/name)</span><input id="bk-repo" placeholder="yourname/lockbox-profile" spellcheck="false" autocomplete="off"></label><button class="btn text" type="button" id="bk-create" data-i18n="bkCreate">Create private repository</button></div>
+    </section>
+    <section class="card" id="bk-gl-card" aria-labelledby="bk-gl-h" hidden>
+      <h3 id="bk-gl-h" data-i18n="bkGitlab">GitLab on your network</h3>
+      <label><span data-i18n="bkGlUrl">GitLab address</span><input id="bk-gl-url" placeholder="http://gitlab.local:8929" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="bkGlProject">Project (group/name)</span><input id="bk-gl-project" placeholder="home/lockbox-profile" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="bkGlToken">Access token with the api scope</span><input id="bk-gl-token" type="password" autocomplete="off" data-i18n-placeholder="bkGlTokenKeep" placeholder="Leave empty to keep the saved token"></label>
+      <label class="setting-inline"><input type="checkbox" class="switch" id="bk-secrets"><span><b data-i18n="bkSecrets">Include the encrypted sign-in file</b><small data-i18n="bkSecretsHelp">Only for a GitLab on your own network. The file stays encrypted by Windows and is useless on another computer.</small></span></label>
+    </section>
+    <label class="setting-inline"><input type="checkbox" class="switch" id="bk-public"><span><b data-i18n="bkPublic">Allow a public repository</b><small data-i18n="bkPublicHelp">Off means a public repository is refused. On means anyone could read this profile's settings and installed list.</small></span></label>
+    <label class="setting-inline"><input type="checkbox" class="switch" id="bk-enabled"><span><b data-i18n="bkEnabled">Send automatically after changes</b><small data-i18n="bkEnabledHelp">About half a minute after each recorded change. You can also send now.</small></span></label>
+    <p class="hint" id="bk-state" role="status" aria-live="polite"></p>
+    <p class="err" id="bk-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="bk-close" data-i18n="close">Close</button><button class="btn tonal" type="button" id="bk-send" data-i18n="bkSend">Send now</button><button class="btn filled" type="button" id="bk-save" data-i18n="save">Save</button></div>
+  </dialog>
+
+  <!-- A chosen profile folder that could not be found at start -->
+  <dialog id="lost-dlg" role="alertdialog" aria-labelledby="lost-h" aria-describedby="lost-p">
+    <h2 id="lost-h" data-i18n="lostH">The profile folder could not be found</h2>
+    <p id="lost-p"></p>
+    <p class="hint" data-i18n="lostHelp">This start used the default folder instead. Nothing was moved or replaced.</p>
+    <p class="err" id="lost-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="lost-close" data-i18n="lostLater">Decide later</button><button class="btn tonal" type="button" id="lost-default" data-i18n="lostDefault">Keep using the default</button><button class="btn filled" type="button" id="lost-browse" data-i18n="lostBrowse">Point to it again…</button></div>
   </dialog>
 
   <!-- Assisted creation -->
@@ -584,6 +653,7 @@
   <script src="comingsoon.js"></script>
   <script src="changelog.js"></script>
   <script src="displayname.js"></script>
+  <script src="folders.js"></script>
   <script src="personalwording.js"></script>
   <script src="menus.js"></script>
   <script src="collapse.js"></script>
@@ -596,6 +666,7 @@
   <script src="guides-webstore.js"></script>
   <script src="guides-lists.js"></script>
   <script src="guides-voice.js"></script>
+  <script src="guides-folders.js"></script>
   <script src="quick-add.js"></script>
   <script src="guide.js"></script>
 </body>

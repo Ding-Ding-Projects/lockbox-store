@@ -151,6 +151,8 @@ async function refreshSettings() {
   applySettings();
 }
 window.lockboxSetSetting = (patch) => setSetting(patch);
+// A settings file restored from the folder history is read back and applied at once.
+window.addEventListener('lockbox:settings-restored', () => { refreshSettings().catch(() => {}); });
 async function setSetting(patch) {
   state.settings = await call(api.setSettings(patch));
   applySettings();

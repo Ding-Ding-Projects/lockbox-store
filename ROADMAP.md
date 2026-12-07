@@ -28,6 +28,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Store: Installed and Updates tabs with Update all and local install history
 - [ ] Full Cantonese coverage of dynamic messages (static labels are translated)
 - [x] Drop helper beside every folder and file path box, with Browse kept (hand-written list, red-then-green test, real drag and drop in e2e, captured)
+- [x] Data folders: choose the profile and save folders with checked moves, restart handling, local Git history with search and restore, and an optional private backup (unit tests, real restarts in e2e, captured)
 - [x] Quick add: every Settings pointer carries its entry in place, sharing the Settings row's stored key (hand-written list, unit and e2e tests, captured)
 - [x] Funny levels: English and Cantonese sliders 1 to 5 with independent resets style every message in voice only, plus a dialog emoji switch (unit and e2e tests, captured)
 - [x] Visual builder: file cards with installer detection, argument chips, a Test run with live output and verdict

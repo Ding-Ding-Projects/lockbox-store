@@ -43,8 +43,9 @@ Every control written into the page is covered: Settings (including its search b
 Install, Download only, Edit app and New version), the Builder (tabs, catalog search, add, export,
 write access, bulk bar, the whole Publish form and the web store builder toolbar), the notification
 centre, the changelog, and every dialog: first-run wizard, Docker sign-in, second destination,
-create catalog, repository picker, test install, screenshot viewer, package editor, command palette
-and the install result. That is 226 guides, including the drop helpers beside every path box and the work folder Browse button, the funny-level sliders (in Settings and as quick entries in the first-run guide), their resets and the dialog emoji switch, and the web store Host tab buttons (Generate or Update, Test it here, Start with Docker, Check status, Restart, Stop, Watch logs, Remove container, Refresh). Dialog guides live in `src/renderer/guides-dialogs.js`.
+create catalog, repository picker, test install, screenshot viewer, package editor, command palette,
+the install result, and the data folder dialogs (move a folder, folder history, back up, folder not
+found). That is 255 guides, including the drop helpers beside every path box and the work folder Browse button, the funny-level sliders (in Settings and as quick entries in the first-run guide), their resets and the dialog emoji switch, and the web store Host tab buttons (Generate or Update, Test it here, Start with Docker, Check status, Restart, Stop, Watch logs, Remove container, Refresh). Dialog guides live in `src/renderer/guides-dialogs.js`.
 A search box and its regular expression button share one guide, and so do a row of related buttons
 (argument presets, templates, preview widths, wizard roles). Outside Settings a guide opens as a
 full-width section under its row, never inside a label, so clicking the panel cannot change the real

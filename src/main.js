@@ -24,6 +24,10 @@ const { createBuildWatch } = require('./core/build-watch');
 const reminder = require('./core/reminder');
 const localGit = require('./core/local-git');
 const Vocabulary = require('./core/vocabulary');
+const dataFolders = require('./core/data-folders');
+const { createFolders } = require('./folders');
+let folders = null; // the profile and save folder service, made once the live folder is known
+let profileBoot = null;
 
 // The shipped name is the app's identity: its data folder, installer, package ids and update feed
 // derive from constants, never from the name the person chose to see. Diagnostics use it too.
@@ -89,6 +93,9 @@ const DEFAULTS = {
   rememberPassword: false,
   keepFiles: false,
   workFolder: '',
+  saveFolder: '',
+  saveOldFolder: '',
+  profileRemote: { kind: '', repository: '', gitlabUrl: '', gitlabProject: '', includeSecrets: false, allowPublic: false, enabled: false },
   onboarded: false,
   recentRepos: [],
   lfsEnabled: false,
@@ -131,7 +138,31 @@ async function rememberRepo(registry, repository) {
 // Accepts only known appearance fields within range, so a bad file or message cannot inject CSS.
 const cleanAppearance = (a) => accent.clean(a);
 
-async function saveSettings(patch) {
+// Writes a file whole: a reader never sees it half-written, because the new bytes go to a
+// temporary file that then replaces the old one.
+async function writeAtomic(file, text) {
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  await fsp.writeFile(tmp, text);
+  for (let i = 0; ; i++) {
+    try { await fsp.rename(tmp, file); return; } catch (err) {
+      // Another program (a virus scanner, git) may hold the file for a moment.
+      if (i >= 8 || !['EPERM', 'EACCES', 'EBUSY'].includes(err.code)) { await fsp.rm(tmp, { force: true }); throw err; }
+      await new Promise((r) => setTimeout(r, 40 * (i + 1)));
+    }
+  }
+}
+
+// Settings changes are applied one at a time, each reading the result of the one before.
+let settingsQueue = Promise.resolve();
+function queueSettingsWrite(job) {
+  const run = settingsQueue.then(job);
+  settingsQueue = run.catch(() => {});
+  return run;
+}
+function saveSettings(patch) { return queueSettingsWrite(() => saveSettingsNow(patch)); }
+
+async function saveSettingsNow(patch) {
   const allowed = Object.keys(DEFAULTS);
   const next = loadSettings();
   for (const [k, v] of Object.entries(patch || {})) {
@@ -147,10 +178,15 @@ async function saveSettings(patch) {
     } else if (k === 'autoUpdate' || k === 'cleanReminder' || k === 'buildWatch' || k === 'dialogEmoji') next[k] = v !== false;
     else if (k === 'funnyEn' || k === 'funnyYue') next[k] = voice.clampLevel(v);
     else if (k === 'cleanReminderHours') next[k] = reminder.cleanHours(v);
+    else if (k === 'saveFolder' || k === 'saveOldFolder') next[k] = typeof v === 'string' ? v.slice(0, 500) : '';
+    else if (k === 'profileRemote') {
+      const r = v && typeof v === 'object' ? v : {};
+      const kind = r.kind === 'github' || r.kind === 'gitlab' ? r.kind : '';
+      next[k] = { kind, repository: String(r.repository || '').slice(0, 140), gitlabUrl: String(r.gitlabUrl || '').slice(0, 300), gitlabProject: String(r.gitlabProject || '').slice(0, 200), includeSecrets: kind === 'gitlab' && r.includeSecrets === true, allowPublic: r.allowPublic === true, enabled: r.enabled === true && Boolean(kind) };
+    }
     else next[k] = v;
   }
-  await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
-  await fsp.writeFile(settingsPath(), JSON.stringify(next, null, 2));
+  await writeAtomic(settingsPath(), JSON.stringify(next, null, 2));
   return next;
 }
 
@@ -293,6 +329,8 @@ function handle(channel, fn) {
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
 
 function registerIpc() {
+  folders = createFolders({ app, handle, send, loadSettings, saveSettings, loadSecrets, saveSecret, githubToken, fetchImpl: (url, opts) => lfsFetch()(url, opts), isolated: Boolean(isolated), boot: profileBoot });
+  folders.register();
   handle('settings:get', async () => ({ settings: loadSettings(), hasSaved: Object.keys(loadSecrets()), protectedStorage: safeStorage.isEncryptionAvailable() }));
   // Renaming the app: every rename, change and reset is first recorded as its own commit in the
   // app's local history repository; only then is the new name saved and reported. If the history
@@ -308,9 +346,10 @@ function registerIpc() {
     } catch (err) {
       throw new Error(`The name was not changed, because its history could not be recorded (${err.message}).`);
     }
-    const st = { ...readJson(settingsPath(), {}), displayName: next };
-    await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
-    await fsp.writeFile(settingsPath(), JSON.stringify(st, null, 2));
+    await queueSettingsWrite(async () => {
+      const st = { ...readJson(settingsPath(), {}), displayName: next };
+      await writeAtomic(settingsPath(), JSON.stringify(st, null, 2));
+    });
     if (win && !win.isDestroyed()) win.setTitle(worded(shownName()));
     return { name: next, shown: next || SHIPPED_NAME, shipped: SHIPPED_NAME, commit, message };
   });
@@ -368,7 +407,7 @@ function registerIpc() {
   // Update coming soon: read-only view of the release build that is on its way.
   handle('build:get', async () => (buildWatch ? buildWatch.get() : { state: 'off' }));
   handle('build:refresh', async () => (buildWatch ? buildWatch.refresh() : { state: 'off' }));
-  handle('settings:reset', async () => { await fsp.rm(settingsPath(), { force: true }); return loadSettings(); });
+  handle('settings:reset', async () => { await queueSettingsWrite(() => fsp.rm(settingsPath(), { force: true })); return loadSettings(); });
   handle('secret:set', async ({ name, value }) => {
     if (!['catalogPassword', 'pullToken', 'pushToken'].includes(name)) throw new Error('Unknown secret.');
     await saveSecret(name, value);
@@ -416,14 +455,18 @@ function registerIpc() {
   handle('package:save', async ({ entry, destDir }) => {
     let dest = destDir;
     if (!dest) {
-      const r = await dialog.showOpenDialog(win, { title: `Save ${entry.name} ${entry.version} to a folder`, properties: ['openDirectory', 'createDirectory'] });
+      const suggest = path.join(folders ? folders.saveFolder() : app.getPath('documents'), `${entry.name} ${entry.version}`.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').trim());
+      await fsp.mkdir(path.dirname(suggest), { recursive: true }).catch(() => {});
+      const r = await dialog.showOpenDialog(win, { title: `Save ${entry.name} ${entry.version} to a folder`, defaultPath: suggest, properties: ['openDirectory', 'createDirectory', 'promptToCreate'] });
       if (r.canceled) return { cancelled: true };
       dest = r.filePaths[0];
     }
-    return lockbox.savePackage({
+    const saved = await lockbox.savePackage({
       client: client('pull'), repo: loadSettings().repository, password: catalogPassword({}), entry, destDir: dest, mirror: mirrorOption(),
       onProgress: (p) => send('install:progress', { id: entry.id, ...p }),
     });
+    if (folders) await folders.recordSave(dest, entry, saved).catch(() => {});
+    return saved;
   });
 
   handle('installed:get', async () => loadInstalled());
@@ -1009,6 +1052,11 @@ async function captureAll(dir) {
     ['path-drop-ok', `window.__capture('path-drop-ok')`],
     ['phone-path-drop', `window.__capture('path-drop')`, [390, 844]],
     ['phone-wizard-done', `window.__capture('wizard-done')`, [390, 844]],
+    ['data-folders', `window.__capture('settings'); setTimeout(() => document.querySelector('#folders-tile').scrollIntoView({ block: 'start' }), 600)`, null, 1800],
+    ['data-folders-phone', `window.__capture('settings'); setTimeout(() => document.querySelector('#folders-tile').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
+    ['folder-move', `window.__capture('settings'); setTimeout(() => window.lockbox.folders.get().then((r) => window.LockboxFolders.openMove('save', (r.value || r).profile.folder.replace(/[^\\\\/]+$/, 'Lockbox packages'))), 600)`, null, 2600],
+    ['folder-history', `window.__capture('settings'); setTimeout(() => document.querySelector('#s-history').click(), 1500)`, null, 3000],
+    ['folder-backup', `window.__capture('settings'); setTimeout(() => window.LockboxFolders.openBackup(), 600)`, null, 2200],
     ['phone-settings', `window.__capture('settings'); setTimeout(() => document.querySelector('.funny-setting').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
@@ -1036,9 +1084,37 @@ async function captureAll(dir) {
     win.setContentSize(...(size || [1360, 880]));
     await win.webContents.executeJavaScript(`window.__captureTheme(${JSON.stringify(theme)}); ${js}`);
     await new Promise((r) => setTimeout(r, wait || 1200));
+    // Captures are published, so this computer's own folder names are replaced with neutral ones in
+    // every text, box and tooltip, including text the window writes later, and a capture that still
+    // names the account is refused.
+    const scrub = [[os.tmpdir(), 'D:\\Lockbox demo'], [os.homedir(), 'C:\\Users\\you']];
+    const scrubJs = `((pairs, who) => {
+      const fix = (v) => pairs.reduce((t, [a, b]) => t.split(a).join(b), String(v));
+      const has = (v) => pairs.some(([a]) => String(v).includes(a));
+      if (!window.__scrubOn) {
+        window.__scrubOn = true;
+        const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(HTMLInputElement.prototype, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, has(v) ? fix(v) : v); } });
+        new MutationObserver((list) => { for (const m of list) {
+          if (m.type === 'characterData' && has(m.target.nodeValue)) m.target.nodeValue = fix(m.target.nodeValue);
+          if (m.type === 'attributes' && has(m.target.getAttribute('title'))) m.target.title = fix(m.target.title);
+          for (const n of m.addedNodes || []) { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); if (n.nodeType === 3 && has(n.nodeValue)) n.nodeValue = fix(n.nodeValue); for (let t = w.nextNode(); t; t = w.nextNode()) if (has(t.nodeValue)) t.nodeValue = fix(t.nodeValue); }
+        } }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title'] });
+      }
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) if (has(n.nodeValue)) n.nodeValue = fix(n.nodeValue);
+      for (const el of document.querySelectorAll('input, textarea')) if (has(el.value)) el.value = fix(el.value);
+      for (const el of document.querySelectorAll('[title]')) if (has(el.title)) el.title = fix(el.title);
+      const values = [...document.querySelectorAll('input, textarea')].map((e) => e.value).join(' ');
+      const all = document.body.innerText + ' ' + values; const at = who ? all.toLowerCase().indexOf(who.toLowerCase()) : -1;
+      return at < 0 ? '' : all.slice(Math.max(0, at - 60), at + 40).replace(/\\s+/g, ' ');
+    })(${JSON.stringify(scrub)}, ${JSON.stringify(os.userInfo().username)})`;
+    { const left = await win.webContents.executeJavaScript(scrubJs); if (left) throw new Error(`Capture ${name} still shows the account name (near: ${left.replace(new RegExp(os.userInfo().username, 'gi'), '***')}); not saved.`); }
+    await win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
     win.webContents.invalidate();
     await new Promise((r) => setTimeout(r, 300));
     const img = await win.webContents.capturePage();
+    if (await win.webContents.executeJavaScript(scrubJs)) throw new Error(`Capture ${name} showed the account name while it was taken; not saved.`);
     await fsp.writeFile(path.join(dir, `${name}-${theme}.png`), img.toPNG());
     // LOCKBOX_CAPTURE_DOM=1 also saves the rendered screen markup, which the design boards are built from.
     if (process.env.LOCKBOX_CAPTURE_DOM === '1') {
@@ -1134,11 +1210,21 @@ if (squirrelEvent && squirrelEvent !== 'firstrun') {
   });
   squirrel.handle(process.argv, { execPath: process.execPath, run }).finally(() => app.quit());
 } else {
-  if (isolated) app.setPath('userData', path.join(os.tmpdir(), `lockbox-capture-${process.pid}`));
+  // The profile folder: the default data folder, or the one chosen in Settings. A move chosen
+  // before the last restart runs here, before Chromium opens any file in either folder.
+  const home = isolated ? (process.env.LOCKBOX_PROFILE_HOME || path.join(os.tmpdir(), `lockbox-capture-${process.pid}`)) : app.getPath('userData');
+  if (isolated) app.setPath('userData', home);
+  profileBoot = { home, ...dataFolders.applyPending(home) };
+  if (path.resolve(profileBoot.folder).toLowerCase() !== path.resolve(home).toLowerCase()) app.setPath('userData', profileBoot.folder);
+  if (isolated && process.env.LOCKBOX_PROFILE_PROBE) {
+    process.stdout.write(`PROFILE:${JSON.stringify({ userData: app.getPath('userData'), lastResult: profileBoot.lastResult, unreachable: profileBoot.unreachable || '' })}
+`);
+    process.exit(0);
+  }
   if (!isolated && !app.requestSingleInstanceLock()) app.quit();
   else {
     app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-    app.whenReady().then(() => { registerIpc(); createWindow(); if (!isolated) { startUpdates(); startReminder(); } });
+    app.whenReady().then(() => { registerIpc(); createWindow(); folders.start().catch((err) => console.error('Profile folder start failed:', err.message)); if (!isolated) { startUpdates(); startReminder(); } });
     app.on('window-all-closed', () => app.quit());
   }
 }

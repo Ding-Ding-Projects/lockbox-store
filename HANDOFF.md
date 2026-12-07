@@ -88,3 +88,10 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 - The list of generated stores lives in `webstores.json` in the app's user data folder (`readStores`, `recordStore` in `src/main.js`). Docker actions are `webstore:docker-stop`, `docker-restart`, `docker-down`, `status`, `logs`, `logs-stop`, `stores` and `forget`.
 - The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
 - Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.
+
+## Data folders
+
+- Main-process logic lives in `src/folders.js` (snapshot worker, folder checks and moves, history, backup) on top of `src/core/data-folders.js` (checks, verified copies, the pointer file and pending moves), `src/core/profile-repo.js` (the ignore file, commits, history, restore), `src/core/profile-remote.js` (GitHub and GitLab sends) and `src/core/gh-device.js` (the device flow). The window side is `src/renderer/folders.js`; guides are in `src/renderer/guides-folders.js`.
+- `profile-location.json` in the default user data folder points at the live profile folder. A waiting move is applied synchronously at start, before `app.setPath('userData')` and before the window opens.
+- `LOCKBOX_PROFILE_PROBE=1` prints `PROFILE:{json}` and exits; with `LOCKBOX_E2E=1`, `LOCKBOX_PROFILE_HOME` replaces the home folder so tests never touch a real profile. `LOCKBOX_GH_FAKE_CLI` stands in for the GitHub CLI in the end-to-end test.
+- Settings writes are queued and written atomically (`queueSettingsWrite`, `writeAtomic` in `src/main.js`). Before this, two settings saves that overlapped could read a half-written file and drop a value.
