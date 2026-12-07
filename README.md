@@ -20,6 +20,8 @@ One password protects the whole catalog. The registry only ever stores encrypted
 | ![Install queue](docs/screenshots/store-queue-dark.png) | ![Installed tab](docs/screenshots/store-installed-light.png) |
 | **Builder** | **Install failure, kept until dismissed** |
 | ![Builder](docs/screenshots/builder-dark.png) | ![Install failure](docs/screenshots/install-failure-light.png) |
+| **Any accent colour** | **Rainbow, dark theme** |
+| ![Accent colour picker](docs/screenshots/accent-custom-light.png) | ![Rainbow settings](docs/screenshots/accent-rainbow-dark.png) |
 | **Web store builder** | **Host the web store on your network** |
 | ![Web store builder](docs/screenshots/web-builder-light.png) | ![Web store host panel](docs/screenshots/web-builder-host-light.png) |
 

@@ -291,6 +291,7 @@
             <select id="s-language"><option value="en">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option></select></div>
           <div class="setting" data-keywords="theme dark light 主題"><div><h3 data-i18n="theme">Theme</h3><p data-i18n="themeHelp">Follow Windows, or choose light or dark.</p></div>
             <select id="s-theme"><option value="system" data-i18n="system">System</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></div>
+          <div class="setting setting-wide" data-keywords="accent colour color rainbow picker hue appearance 顏色 彩虹"><div><h3 data-i18n="apAccent">Accent colour</h3><p data-i18n="apAccentHelp">Pick a colour, choose any colour with the picker, or let a rainbow cycle through every colour.</p></div><div id="s-accent" class="ap"></div></div>
           <div class="setting" data-keywords="motion animation reduced 動畫"><div><h3 data-i18n="motion">Motion</h3><p data-i18n="motionHelp">Animations and transitions. Windows reduced motion always wins.</p></div><input type="checkbox" id="s-motion" class="switch"></div>
           <div class="setting" data-keywords="sound audio 聲效"><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch"></div>
           <div class="setting" data-keywords="keep files installer cache 保留"><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
@@ -507,6 +508,7 @@
   <script src="../core/install-options.js"></script>
   <script src="regex.js"></script>
   <script src="i18n.js"></script>
+  <script src="appearance.js"></script>
   <script src="app.js"></script>
   <script src="site-builder.js"></script>
 </body>

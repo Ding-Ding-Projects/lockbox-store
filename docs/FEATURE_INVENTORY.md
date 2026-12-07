@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 132 features. Finished: 0. Partial: 17. Not applicable: 1. Not started: 114.
+Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started: 113.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -21,12 +21,12 @@ Summary: 132 features. Finished: 0. Partial: 17. Not applicable: 1. Not started:
 | `dim-sum-photo-source` | Not started | |
 | `material-design` | Partial | Material 3 inspired tokens, shapes and states; not audited against the full specification |
 | `workflow-navigation` | Partial | Navigation rail with Store, Builder and Settings workspaces |
-| `motion` | Partial | Entry, stagger, progress and result animations; motion switch and system reduced motion stop them; no per-element motion editor |
+| `motion` | Partial | Page transitions, ripples, entry and stagger, progress and result animations, spring switches; motion switch and system reduced motion stop them; no per-element motion editor |
 | `live-charts` | Not started | |
 | `clean-mess-reminder` | Not started | |
 | `update-coming-soon` | Not started | |
 | `appearance-editor` | Not started | |
-| `color-picker` | Not started | |
+| `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction, colourfulness, brightness and smooth or stepped settings. No eyedropper, saved colours or other colour formats yet |
 | `logo-customization` | Not started | |
 | `overlay-panels` | Not started | |
 | `collapse-filters` | Not started | |

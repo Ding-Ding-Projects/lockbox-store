@@ -197,6 +197,29 @@ module.exports = async function runE2E(win, app) {
     const edited = (await lockbox.readCatalog(writer, 'alice/catalog', 'e2e password')).packages.find((x) => x.id === 'gamma');
     check('edit removes a screenshot and renames another', edited?.screenshots?.length === 1 && edited.screenshots[0].caption === 'Renamed caption', JSON.stringify(edited?.screenshots));
 
+    // Accent colour: presets, the picker and the rainbow all retint the app and are saved.
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
+    await until(`document.querySelectorAll('#s-accent .ap-sw').length === 9`, 'accent swatches');
+    await js(`document.querySelector('#s-accent .ap-sw[aria-label="#b3261e"]').click(); true`);
+    await until(`getComputedStyle(document.documentElement).getPropertyValue('--hue').trim() === '3'`, 'preset hue', 5000).catch(() => {});
+    check('a preset accent sets the hue every colour is derived from', await js(`getComputedStyle(document.documentElement).getPropertyValue('--hue').trim() === '3'`), await js(`getComputedStyle(document.documentElement).getPropertyValue('--hue')`));
+    await js(`[...document.querySelectorAll('#s-accent .seg button')].find((b) => b.textContent === 'Any colour').click(); true`);
+    await until(`!!document.querySelector('#s-accent .ap-field')`, 'colour picker');
+    await js(`(() => { const h = document.querySelector('#s-accent .ap-hex'); h.value = '#00aa88'; h.dispatchEvent(new Event('change')); return true; })()`);
+    await js(`document.querySelector('#s-accent .ap-sw-rainbow').click(); true`);
+    await until(`document.documentElement.dataset.accent === 'rainbow' && !!document.querySelector('#s-accent .ap-rainbow')`, 'rainbow');
+    await new Promise((r) => setTimeout(r, 600));
+    const ap = JSON.parse(await js(`window.lockbox.getSettings().then((r) => JSON.stringify(r.value.settings.appearance))`));
+    check('the picker colour and the rainbow are saved', ap.mode === 'rainbow' && ap.color === '#00aa88' && ap.lap === 8, JSON.stringify(ap));
+    await js(`document.querySelector('#s-accent .ap-sw[aria-label="#2f5fb3"]').click(); true`);
+    const strayNull = `/(^|\\n)\\s*(null|undefined)\\s*(\\n|$)/.test(document.querySelector('#main').innerText)`;
+    const settingsNull = await js(strayNull);
+    await js(`document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('#pkg-list .pkg, .pkg')?.click(); true`);
+    await new Promise((r) => setTimeout(r, 300));
+    const nullWhere = `[...document.querySelectorAll('#main *')].filter((n) => n.offsetParent && [...n.childNodes].some((c) => c.nodeType === 3 && /^\s*(null|undefined)\s*$/.test(c.textContent))).map((n) => n.id || n.className || n.tagName).join(', ')`;
+    const storeNull = await js(strayNull);
+    check('no stray null or undefined text in Settings or the Store', !settingsNull && !storeNull, `${settingsNull ? 'settings ' : ''}${storeNull ? `store: ${await js(nullWhere)}` : ''}`);
+
     // Web store builder: blocks, inspector, live preview, generate and test.
     await js(`document.querySelector('.rail-item[data-view=builder]').click(); document.querySelector('#bt-web').click(); true`);
     await until(`document.querySelectorAll('#wsb-palette .wsb-pal').length === 10 && document.querySelectorAll('#wsb-layers li[data-id]').length > 0`, 'web store builder');

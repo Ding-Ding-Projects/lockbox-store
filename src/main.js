@@ -36,6 +36,7 @@ const DEFAULTS = {
   lfsRepository: '',
   lfsPrefix: '',
   lfsPrefer: false,
+  appearance: { mode: 'preset', color: '#2f5fb3', lap: 8, dir: 'normal', sat: 70, light: 0, stepped: false },
 };
 
 let win;
@@ -57,10 +58,22 @@ async function rememberRepo(registry, repository) {
   await saveSettings({ recentRepos: list.slice(0, 8) });
 }
 
+// Accepts only known appearance fields within range, so a bad file or message cannot inject CSS.
+function cleanAppearance(a) {
+  const d = DEFAULTS.appearance; const v = a && typeof a === 'object' ? a : {};
+  const num = (x, lo, hi, def) => (Number.isFinite(+x) ? Math.min(hi, Math.max(lo, +x)) : def);
+  return {
+    mode: ['preset', 'custom', 'rainbow'].includes(v.mode) ? v.mode : d.mode,
+    color: /^#[0-9a-f]{6}$/i.test(v.color) ? String(v.color).toLowerCase() : d.color,
+    lap: num(v.lap, 2, 60, d.lap), dir: v.dir === 'reverse' ? 'reverse' : 'normal',
+    sat: num(v.sat, 20, 100, d.sat), light: num(v.light, -15, 15, d.light), stepped: Boolean(v.stepped),
+  };
+}
+
 async function saveSettings(patch) {
   const allowed = Object.keys(DEFAULTS);
   const next = loadSettings();
-  for (const [k, v] of Object.entries(patch || {})) if (allowed.includes(k)) next[k] = v;
+  for (const [k, v] of Object.entries(patch || {})) if (allowed.includes(k)) next[k] = k === 'appearance' ? cleanAppearance(v) : v;
   await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
   await fsp.writeFile(settingsPath(), JSON.stringify(next, null, 2));
   return next;
@@ -689,6 +702,8 @@ async function captureAll(dir) {
     ['store', `window.__capture('store')`],
     ['builder', `window.__capture('builder')`],
     ['settings', `window.__capture('settings')`],
+    ['accent-custom', `window.__capture('accent-custom')`],
+    ['accent-rainbow', `window.__capture('accent-rainbow')`],
     ['store-demo', `window.__capture('demo')`],
     ['install-success', `window.__capture('success')`],
     ['install-failure', `window.__capture('failure')`],

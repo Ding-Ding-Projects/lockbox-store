@@ -61,12 +61,26 @@ async function call(promise) {
 
 // ---------- views ----------
 function show(view) {
-  $$('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
+  $$('.view').forEach((v) => {
+    const on = v.id === `view-${view}`;
+    if (on && v.hidden) { v.classList.toggle('view-enter', false); void v.offsetWidth; v.classList.add('view-enter'); }
+    v.hidden = !on;
+  });
   $$('.rail-item[data-view]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === view));
   if (view === 'builder') prefillBuilder();
   $('#main').focus({ preventScroll: true });
 }
 $$('.rail-item[data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+// Material ripple: a circle grows from the press point. Skipped when motion is off or reduced.
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest?.('.btn, .icon-btn, .rail-item .ico');
+  if (!b || b.disabled || document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = b.getBoundingClientRect(); const size = Math.max(r.width, r.height) * 2.2;
+  const dot = el('span', { class: 'ripple', 'aria-hidden': 'true' });
+  dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  b.append(dot);
+  dot.addEventListener('animationend', () => dot.replaceWith());
+});
 
 // ---------- settings ----------
 function applySettings() {
@@ -74,6 +88,7 @@ function applySettings() {
   i18n.applyLanguage(s.language);
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.dataset.motion = s.motion ? 'on' : 'off';
+  window.appearance?.sync(s.appearance);
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -93,6 +108,7 @@ async function refreshSettings() {
   state.hasSaved = v.hasSaved;
   applySettings();
 }
+window.lockboxSetSetting = (patch) => setSetting(patch);
 async function setSetting(patch) {
   state.settings = await call(api.setSettings(patch));
   applySettings();
@@ -227,7 +243,7 @@ function renderDetail() {
   box.append(
     el('div', { class: 'detail-head' }, avatar(p.name), el('div', {}, el('h2', {}, p.name), el('p', { class: 'muted' }, `${p.publisher || 'Unknown publisher'} · ${p.id}`))),
     el('p', {}, p.description || 'No description.'),
-    galleryFor(p),
+    galleryFor(p) || "",
     el('dl', { class: 'facts' },
       el('dt', {}, 'Version'), el('dd', {}, p.version),
       el('dt', {}, 'Download'), el('dd', {}, fmtBytes(p.size)),
@@ -237,7 +253,7 @@ function renderDetail() {
       state.installed.packages[p.id] ? [el('dt', {}, 'On this computer'), el('dd', {}, `${state.installed.packages[p.id].version} · ${new Date(state.installed.packages[p.id].at).toLocaleString('en-GB', { hour12: false })}`)] : null,
       el('dt', {}, 'Published'), el('dd', {}, new Date(p.createdAt).toLocaleString('en-GB', { hour12: false })),
       p.history?.length ? [el('dt', {}, 'Earlier versions'), el('dd', {}, p.history.map((h) => h.version).join(', '))] : null),
-    inst(p).requiresAdmin ? el('p', { class: 'chip warnchip' }, 'Requires administrator: Windows will ask for your consent.') : null,
+    inst(p).requiresAdmin ? el('p', { class: 'chip warnchip' }, 'Requires administrator: Windows will ask for your consent.') : '',
     el('div', { class: 'row' },
       el('button', { class: 'btn filled', id: 'install-btn', onclick: () => doInstall(p), disabled: state.installing ? true : false }, hasUpdate(p) ? t('update') : state.installed.packages[p.id] ? t('reinstall') : t('install')),
       el('button', { class: 'btn tonal', id: 'save-btn', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: state.installing ? true : false }, t('downloadOnly')),
@@ -1749,7 +1765,11 @@ if (api.isCapture) {
       state.selected = 'notepad-plus-plus';
       show('store');
       onUnlocked();
-    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store' }[what] || what);
+    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store', 'accent-custom': 'settings', 'accent-rainbow': 'settings' }[what] || what);
+    state.settings.appearance = what === 'accent-custom' ? { ...window.appearance.DEFAULT, mode: 'custom', color: '#c2187a' }
+      : what === 'accent-rainbow' ? { ...window.appearance.DEFAULT, mode: 'rainbow', color: '#1b6b52', lap: 12, sat: 80 } : { ...window.appearance.DEFAULT };
+    window.appearance.sync(state.settings.appearance);
+    if (what.startsWith('accent-')) $('#s-accent').closest('.setting').scrollIntoView({ block: 'center' });
     if (what === 'builder' || what === 'builder-test') {
       $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join(String.fromCharCode(92));
       $('#b-scan').textContent = '3 files, 6.1 MB. 2 runnable file(s) found.';
@@ -1766,7 +1786,7 @@ if (api.isCapture) {
         $('#vb-result').replaceChildren(el('span', { class: 'verdict-ico', 'aria-hidden': 'true' }, '✓'), el('strong', {}, t('vbPassed')), el('dl', {}, el('dt', {}, t('exitCode')), el('dd', {}, '0'), el('dt', {}, t('took')), el('dd', {}, '14 s'), el('dt', {}, t('countsAs')), el('dd', {}, t('success'))));
         $('#vb-console').hidden = false;
         $('#vb-console').textContent = ['14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)', '14:21:06  exit code 0 · 14 s', ''].join(String.fromCharCode(10));
-        $('#vb').scrollIntoView({ block: 'start' });
+        $('#vb').scrollIntoView({ block: 'center' });
       }
     }
     if (what === 'signin') {
