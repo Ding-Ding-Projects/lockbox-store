@@ -16,7 +16,10 @@ function startFakeRegistry({ user = 'alice', token = 's3cret', publicRead = true
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const body = await new Promise((r) => { const p = []; req.on('data', (c) => p.push(c)); req.on('end', () => r(Buffer.concat(p))); });
-    const base = `http://127.0.0.1:${server.address().port}`;
+    // Links it hands out use the host name the request came in on, so a container reaching it
+    // through host.docker.internal gets links it can follow.
+    const hostName = /^[a-z0-9.-]+$/i.test((req.headers.host || '').split(':')[0]) ? req.headers.host.split(':')[0] : '127.0.0.1';
+    const base = `http://${hostName}:${server.address().port}`;
 
     if (url.pathname === '/token') {
       stats.tokenRequests += 1;
@@ -81,7 +84,7 @@ function startFakeRegistry({ user = 'alice', token = 's3cret', publicRead = true
       if (!data) { res.writeHead(404); return res.end(); }
       if (req.method === 'HEAD') { res.writeHead(200, { 'Content-Length': data.length }); return res.end(); }
       stats.redirects += 1;
-      res.writeHead(307, { Location: `http://127.0.0.1:${cdn.address().port}/blob/${m[2]}` });
+      res.writeHead(307, { Location: `http://${hostName}:${cdn.address().port}/blob/${m[2]}` });
       return res.end();
     }
     if ((m = /^\/v2\/(.+)\/manifests\/(.+)$/.exec(url.pathname))) {

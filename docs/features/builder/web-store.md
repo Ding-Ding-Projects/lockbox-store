@@ -49,3 +49,4 @@ Open the **Host** tab in the inspector.
 
 - `test/webstore.test.js` checks design validation and the templates, then generates a store and runs it end to end against a fake registry: sign-in, catalog, screenshots and a verified download.
 - `test/e2e.js` drives the real builder: the palette, live preview, editing, reordering, undo, site settings, phone width, Generate, Test it here with sign-in, the network links and Stop.
+- With `LOCKBOX_E2E_DOCKER=1` and Docker running, `test/e2e.js` also presses **Start with Docker**: it builds the image, starts the container, waits for the health check, signs in and reads the catalog through the container, then removes the container, image and cache volume with `docker compose down -v --rmi local`. The test registry runs on the same computer, so the step points the store at it through `host.docker.internal`. Last passed on Docker Engine 29.9.3 (Docker Desktop on Windows 11).

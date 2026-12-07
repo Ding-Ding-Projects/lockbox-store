@@ -285,6 +285,24 @@ module.exports = async function runE2E(win, app) {
     check('the running store lists its LAN links', await js(`document.querySelectorAll('.wsb-live .wsb-url').length >= 1`), await js(`document.querySelector('.wsb-live').textContent.slice(0, 160)`));
     await js(`document.querySelector('#wsb-stop').click(); true`);
     await until(`!document.querySelector('.wsb-live')`, 'test store stopped', 15000);
+    // Opt-in: Start with Docker against a real Docker engine (LOCKBOX_E2E_DOCKER=1).
+    // The test registry listens on this computer's loopback, so the container reaches it through host.docker.internal.
+    if (process.env.LOCKBOX_E2E_DOCKER === '1') {
+      const envFile = path.join(wsDir, '.env');
+      fs.writeFileSync(envFile, fs.readFileSync(envFile, 'utf8').replace(/127[.]0[.]0[.]1/g, 'host.docker.internal'));
+      try {
+        await js(`document.querySelector('#wsb-docker').click(); true`);
+        await until(`!!document.querySelector('.wsb-live')`, 'store running in Docker', 600000);
+        const health = await (await fetch(`${base}/healthz`)).json();
+        const dl = await fetch(`${base}/login`, { method: 'POST', body: 'passcode=e2e-passcode-42', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, redirect: 'manual' });
+        const dc = (dl.headers.get('set-cookie') || '').split(';')[0];
+        const dcat = dc ? await (await fetch(`${base}/api/catalog`, { headers: { cookie: dc } })).json() : {};
+        const inspect = require('node:child_process').spawnSync('docker', ['compose', 'ps', '--format', 'json'], { cwd: wsDir, encoding: 'utf8' }).stdout;
+        check('Start with Docker builds and runs the store container, and it serves the catalog after sign-in', health.ok === true && Array.isArray(dcat.packages) && dcat.packages.some((x) => x.name === 'Gamma Tool') && /running/i.test(inspect), JSON.stringify({ health, dcat: JSON.stringify(dcat).slice(0, 160), inspect: inspect.slice(0, 200) }));
+      } finally {
+        require('node:child_process').spawnSync('docker', ['compose', 'down', '-v', '--rmi', 'local'], { cwd: wsDir, encoding: 'utf8' });
+      }
+    }
     await js(`document.querySelector('#wsb-widths [data-w="100%"]').click(); true`);
 
     // Quick sign-in from a saved docker login, then assisted creation of a new catalog.

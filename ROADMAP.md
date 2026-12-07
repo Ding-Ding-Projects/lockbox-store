@@ -43,7 +43,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] History of accent colour changes in Settings, with Restore and Clear history
 - [x] Motion: page transitions, ripples, list entrances and real switches, all stopped by Motion off or reduced motion
 - [x] Screenshots refreshed in light and dark themes
-- [ ] Web store started with Docker on a real Docker Desktop install (the e2e run uses Test it here)
+- [x] Web store started with Docker on a real Docker Desktop install (opt-in e2e step `LOCKBOX_E2E_DOCKER=1`, passed on Docker Engine 29.9.3)
 - [x] Screenshots copied to the second destination
 
 ## Phase 3: delivery
