@@ -38,6 +38,7 @@ const DEFAULTS = {
   lfsPrefix: '',
   lfsPrefer: false,
   appearance: { ...accent.DEFAULT },
+  appearanceHistory: [],
 };
 
 let win;
@@ -51,6 +52,7 @@ function readJson(p, fallback) {
 function loadSettings() {
   const s = { ...DEFAULTS, ...readJson(settingsPath(), {}) };
   s.appearance = accent.clean(s.appearance);
+  s.appearanceHistory = accent.cleanHistory(s.appearanceHistory);
   return s;
 }
 
@@ -69,7 +71,18 @@ const cleanAppearance = (a) => accent.clean(a);
 async function saveSettings(patch) {
   const allowed = Object.keys(DEFAULTS);
   const next = loadSettings();
-  for (const [k, v] of Object.entries(patch || {})) if (allowed.includes(k)) next[k] = k === 'appearance' ? cleanAppearance(v) : v;
+  for (const [k, v] of Object.entries(patch || {})) {
+    if (!allowed.includes(k)) continue;
+    if (k === 'appearance') {
+      const after = cleanAppearance(v);
+      // Every look change goes into History, so any earlier look can be restored.
+      if (!('appearanceHistory' in patch)) next.appearanceHistory = accent.recordHistory(next.appearanceHistory, next.appearance, after, Date.now(), { merge: patch.appearanceRestore !== true });
+      next.appearance = after;
+    } else if (k === 'appearanceHistory') {
+      // The window may only clear History; entries are written here, never taken from a message.
+      next.appearanceHistory = [];
+    } else next[k] = v;
+  }
   await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
   await fsp.writeFile(settingsPath(), JSON.stringify(next, null, 2));
   return next;
@@ -700,6 +713,7 @@ async function captureAll(dir) {
     ['settings', `window.__capture('settings')`],
     ['accent-custom', `window.__capture('accent-custom')`],
     ['accent-rainbow', `window.__capture('accent-rainbow')`],
+    ['accent-history', `window.__capture('accent-history')`],
     ['store-demo', `window.__capture('demo')`],
     ['install-success', `window.__capture('success')`],
     ['install-failure', `window.__capture('failure')`],
@@ -718,7 +732,9 @@ async function captureAll(dir) {
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
   ];
-  for (const [name, js, size, wait] of shots) {
+  // LOCKBOX_CAPTURE_ONLY=name1,name2 refreshes just those captures.
+  const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);
+  for (const [name, js, size, wait] of shots.filter(([n]) => !only.length || only.includes(n))) {
     win.setContentSize(...(size || [1360, 880]));
     await win.webContents.executeJavaScript(`window.__captureTheme(${JSON.stringify(theme)}); ${js}`);
     await new Promise((r) => setTimeout(r, wait || 1200));

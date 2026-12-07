@@ -29,10 +29,20 @@
 
   // ---------- the settings control ----------
   let cur = norm();
+  let hist = [];
+  let histOpen = false;
+  let histBox;
   let saveTimer;
   // Local edits win over settings replies that were sent before them.
   let inFlight = 0;
-  const send = () => { inFlight += 1; return Promise.resolve(window.lockboxSetSetting?.({ appearance: cur })).finally(() => { inFlight -= 1; }); };
+  // Sends a change; when the last one in flight returns, History is refreshed from what was saved.
+  const sendPatch = (patch) => {
+    inFlight += 1;
+    return Promise.resolve(window.lockboxSetSetting?.(patch)).then((saved) => {
+      if (inFlight === 1 && saved) { hist = A.cleanHistory(saved.appearanceHistory); renderHistory(); }
+    }).finally(() => { inFlight -= 1; });
+  };
+  const send = () => sendPatch({ appearance: cur });
   let timerPending = false;
   const cancelTimer = () => { clearTimeout(saveTimer); if (timerPending) { timerPending = false; inFlight -= 1; } };
   const save = (patch) => { cancelTimer(); cur = norm({ ...cur, ...patch }); apply(cur); render(); return send(); };
@@ -107,6 +117,38 @@
       el('button', { type: 'button', class: 'btn text', onclick: () => { const { mode, color } = cur; save({ ...DEFAULT, mode, color }); } }, t('apResetRainbow')));
   }
 
+  // History: every earlier look, newest first, each one restorable.
+  const when = (iso) => new Date(iso).toLocaleString('en-GB', { hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  function describe(a) {
+    if (a.mode === 'rainbow') {
+      const colours = { full: t('apFull'), warm: t('apWarm'), cool: t('apCool'), custom: `${a.from}°–${a.to}°` }[a.range];
+      return `${t('apRainbow')} · ${colours} · ${a.lap} s`;
+    }
+    return `${a.mode === 'custom' ? t('apCustom') : t('apPresets')} · ${a.color}`;
+  }
+  function restore(a) {
+    cancelTimer(); cur = norm(a); apply(cur); render();
+    return sendPatch({ appearance: cur, appearanceRestore: true });
+  }
+  function historyPanel() {
+    const list = el('ol', { class: 'ap-hist' }, hist.map((e) => {
+      const sw = el('span', { class: 'ap-hist-sw', 'aria-hidden': 'true' });
+      sw.style.background = e.before.mode === 'rainbow' ? `linear-gradient(to right, ${A.stripStops(e.before, 5).join(', ')})` : e.before.color;
+      const label = describe(e.before);
+      return el('li', {}, sw, el('span', { class: 'ap-hist-text' }, el('span', {}, label), el('time', { datetime: e.at }, when(e.at))),
+        el('button', { type: 'button', class: 'btn text', 'aria-label': `${t('apRestore')}: ${label}`, onclick: () => restore(e.before) }, t('apRestore')));
+    }));
+    const clear = el('button', { type: 'button', class: 'btn text', onclick: () => { hist = []; render(); sendPatch({ appearanceHistory: [] }); } }, t('apClearHistory'));
+    histBox = el('details', { class: 'ap-history', open: histOpen, ontoggle: (ev) => { histOpen = ev.currentTarget.open; } },
+      el('summary', {}, `${t('apHistory')} (${hist.length})`),
+      hist.length ? list : el('p', { class: 'hint' }, t('apNoHistory')),
+      el('p', { class: 'hint' }, t('apHistoryHelp')),
+      hist.length ? clear : null);
+    return histBox;
+  }
+  // Refreshes only History, so a focused control elsewhere in the panel is left alone.
+  function renderHistory() { if (histBox?.isConnected && !histBox.contains(document.activeElement)) histBox.replaceWith(historyPanel()); }
+
   function syncLive() { paintStrip(); if (liveSwatch) liveSwatch.title = cur.mode === 'rainbow' ? t('apRainbow') : cur.color; }
 
   function render() {
@@ -125,13 +167,14 @@
       el('div', { class: 'ap-head' }, swatches, liveSwatch),
       seg([['preset', t('apPresets')], ['custom', t('apCustom')], ['rainbow', t('apRainbow')]], cur.mode, (v) => save({ mode: v }), t('apAccent')),
       cur.mode === 'custom' ? picker() : null,
-      cur.mode === 'rainbow' ? rainbowPanel() : null].filter(Boolean));
+      cur.mode === 'rainbow' ? rainbowPanel() : null,
+      historyPanel()].filter(Boolean));
     syncLive();
   }
 
   window.appearance = {
     apply, norm, PRESETS, DEFAULT,
-    sync(a) { if (inFlight > 0) return; cur = norm(a); apply(cur); if (!document.getElementById('s-accent')?.contains(document.activeElement)) render(); },
+    sync(a, h) { if (inFlight > 0) return; cur = norm(a); hist = A.cleanHistory(h); apply(cur); if (!document.getElementById('s-accent')?.contains(document.activeElement)) render(); else renderHistory(); },
   };
   apply(DEFAULT);
 })();

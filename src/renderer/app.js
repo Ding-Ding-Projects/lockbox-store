@@ -88,7 +88,7 @@ function applySettings() {
   i18n.applyLanguage(s.language);
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.dataset.motion = s.motion ? 'on' : 'off';
-  window.appearance?.sync(s.appearance);
+  window.appearance?.sync(s.appearance, s.appearanceHistory);
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -112,6 +112,7 @@ window.lockboxSetSetting = (patch) => setSetting(patch);
 async function setSetting(patch) {
   state.settings = await call(api.setSettings(patch));
   applySettings();
+  return state.settings;
 }
 $('#s-language').addEventListener('change', (e) => setSetting({ language: e.target.value }));
 $('#s-theme').addEventListener('change', (e) => setSetting({ theme: e.target.value }));
@@ -1765,11 +1766,20 @@ if (api.isCapture) {
       state.selected = 'notepad-plus-plus';
       show('store');
       onUnlocked();
-    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store', 'accent-custom': 'settings', 'accent-rainbow': 'settings' }[what] || what);
+    } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store', 'accent-custom': 'settings', 'accent-rainbow': 'settings', 'accent-history': 'settings' }[what] || what);
     state.settings.appearance = what === 'accent-custom' ? { ...window.appearance.DEFAULT, mode: 'custom', color: '#c2187a' }
       : what === 'accent-rainbow' ? { ...window.appearance.DEFAULT, mode: 'rainbow', color: '#1b6b52', lap: 12, sat: 80, dir: 'alternate', range: 'custom', from: 300, to: 60 } : { ...window.appearance.DEFAULT };
-    window.appearance.sync(state.settings.appearance);
-    if (what.startsWith('accent-')) $('#s-accent').closest('.setting').scrollIntoView({ block: 'center' });
+    const D = window.appearance.DEFAULT;
+    const ago = (m) => new Date(Date.UTC(2026, 11, 6, 14, 30) - m * 60000).toISOString();
+    if (what === 'accent-history') state.settings.appearance = { ...D, mode: 'preset', color: '#006874' };
+    const demoHistory = what !== 'accent-history' ? [] : [
+      { at: ago(2), before: { ...D, mode: 'rainbow', range: 'warm', lap: 10 } },
+      { at: ago(15), before: { ...D, mode: 'custom', color: '#c2187a' } },
+      { at: ago(62), before: { ...D, mode: 'rainbow', range: 'cool', lap: 6 } },
+      { at: ago(1440), before: { ...D, mode: 'preset', color: '#2f5fb3' } }];
+    window.appearance.sync(state.settings.appearance, demoHistory);
+    if (what === 'accent-history') { const d = $('#s-accent .ap-history'); d.open = true; d.scrollIntoView({ block: 'center' }); }
+    else if (what.startsWith('accent-')) $('#s-accent').closest('.setting').scrollIntoView({ block: 'center' });
     if (what === 'builder' || what === 'builder-test') {
       $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join(String.fromCharCode(92));
       $('#b-scan').textContent = '3 files, 6.1 MB. 2 runnable file(s) found.';

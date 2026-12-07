@@ -29,10 +29,20 @@ Settings has an **Accent colour** row. The accent is not only the button colour:
 
 With Motion off, or with Windows reduced motion, the rainbow rests on one colour. It is a CSS animation of a single hue value, so it costs no script time.
 
+## History
+
+Every change to the accent goes into **History** under the accent settings, newest first, up to 20 entries. Each entry shows a swatch of the earlier look, what it was (for example "Rainbow · Cool · 6 s" or "Any colour · #c2187a") and when it was replaced, in 24-hour time. **Restore** puts that look back. The look it replaces becomes a new entry, so a restore can itself be undone. Changes made within ten seconds of each other, such as dragging a slider, are kept as one entry holding the look from before the first of them; if those changes end where they started, no entry is kept. **Clear history** removes every entry.
+
+| History in the light theme (demonstration data) | History in the dark theme (demonstration data) |
+| --- | --- |
+| ![History, light theme](../../screenshots/accent-history-light.png) | ![History, dark theme](../../screenshots/accent-history-dark.png) |
+
+History entries are written only by the main process when the accent changes. The window can ask to clear History but cannot write entries itself, and saved entries are cleaned like the accent itself when the settings file is read.
+
 ## Storage and safety
 
-The choice is saved in `settings.json`. Older settings files are filled in with the defaults. The main process accepts only the known fields, a six-digit hex colour and numbers within the ranges above, so an edited settings file cannot inject styles. The colour maths (cleaning, conversions, the rainbow span and the hue at any point of a lap) lives in `src/core/accent.js`, shared by the main process and the window and covered by `test/accent.test.js`.
+The choice is saved in `settings.json`. Older settings files are filled in with the defaults. The main process accepts only the known fields, a six-digit hex colour and numbers within the ranges above, so an edited settings file cannot inject styles. The colour maths (cleaning, conversions, the rainbow span and the hue at any point of a lap) lives in `src/core/accent.js`, shared by the main process and the window and covered by `test/accent.test.js`, which also covers how History records, merges and caps entries.
 
 ## Verification
 
-`test/e2e.js` picks a preset and checks the derived hue, types a colour into the picker, switches to the rainbow, chooses Bounce and Cool, and reads the saved settings back. It also checks that Settings and the Store show no stray `null` or `undefined` text.
+`test/e2e.js` picks a preset and checks the derived hue, types a colour into the picker, switches to the rainbow, chooses Bounce and Cool, reads the saved settings back, checks that History holds the look from before those changes, chooses Restore and checks that the look returns and the rainbow it replaced is kept. It also checks that Settings and the Store show no stray `null` or `undefined` text.

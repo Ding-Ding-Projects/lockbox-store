@@ -26,7 +26,7 @@ Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started:
 | `clean-mess-reminder` | Not started | |
 | `update-coming-soon` | Not started | |
 | `appearance-editor` | Not started | |
-| `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (including bounce), colour range (full, warm, cool or chosen), colourfulness, brightness, smooth or stepped, and reset. Not yet: settings History, eyedropper, saved colours, other colour formats |
+| `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (including bounce), colour range (full, warm, cool or chosen), colourfulness, brightness, smooth or stepped, and reset; History of every accent change with Restore and Clear. Not yet: eyedropper, saved colours, other colour formats |
 | `logo-customization` | Not started | |
 | `overlay-panels` | Not started | |
 | `collapse-filters` | Not started | |

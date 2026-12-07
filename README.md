@@ -22,6 +22,8 @@ One password protects the whole catalog. The registry only ever stores encrypted
 | ![Builder](docs/screenshots/builder-dark.png) | ![Install failure](docs/screenshots/install-failure-light.png) |
 | **Any accent colour** | **Rainbow, dark theme** |
 | ![Accent colour picker](docs/screenshots/accent-custom-light.png) | ![Rainbow settings](docs/screenshots/accent-rainbow-dark.png) |
+| **Accent History with Restore** | |
+| ![Accent history](docs/screenshots/accent-history-light.png) | |
 | **Web store builder** | **Host the web store on your network** |
 | ![Web store builder](docs/screenshots/web-builder-light.png) | ![Web store host panel](docs/screenshots/web-builder-host-light.png) |
 

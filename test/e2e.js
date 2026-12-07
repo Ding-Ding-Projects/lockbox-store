@@ -213,6 +213,15 @@ module.exports = async function runE2E(win, app) {
     await new Promise((r) => setTimeout(r, 600));
     const ap = JSON.parse(await js(`window.lockbox.getSettings().then((r) => JSON.stringify(r.value.settings.appearance))`));
     check('the picker colour and the rainbow are saved', ap.mode === 'rainbow' && ap.color === '#00aa88' && ap.lap === 8 && ap.dir === 'alternate' && ap.range === 'cool' && (await js(`getComputedStyle(document.documentElement).animationDirection`)) === 'alternate', JSON.stringify(ap));
+    // History: the quick run of changes above is one entry holding the look from before it; Restore brings that back and keeps the rainbow.
+    const h1 = JSON.parse(await js(`window.lockbox.getSettings().then((r) => JSON.stringify(r.value.settings.appearanceHistory))`));
+    await js(`(() => { const d = document.querySelector('#s-accent .ap-history'); d.open = true; return true; })()`);
+    await until(`document.querySelectorAll('#s-accent .ap-hist li').length === 1`, 'history entry');
+    await js(`document.querySelector('#s-accent .ap-hist li button').click(); true`);
+    await until(`document.documentElement.dataset.accent === 'on'`, 'restored accent');
+    await new Promise((r) => setTimeout(r, 400));
+    const s2 = JSON.parse(await js(`window.lockbox.getSettings().then((r) => JSON.stringify(r.value.settings))`));
+    check('History records the look before a change, and Restore brings it back while keeping the replaced look', h1.length === 1 && h1[0].before.color === '#2f5fb3' && h1[0].before.mode === 'preset' && s2.appearance.mode === 'preset' && s2.appearance.color === '#2f5fb3' && s2.appearanceHistory[0]?.before.mode === 'rainbow' && (await js(`document.querySelectorAll('#s-accent .ap-hist li').length`)) === 2, JSON.stringify({ h1, now: s2.appearance, h2: s2.appearanceHistory }));
     await js(`document.querySelector('#s-accent .ap-sw[aria-label="#2f5fb3"]').click(); true`);
     const strayNull = `/(^|\\n)\\s*(null|undefined)\\s*(\\n|$)/.test(document.querySelector('#main').innerText)`;
     const settingsNull = await js(strayNull);

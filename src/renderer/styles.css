@@ -546,6 +546,19 @@ dialog.lightbox img { max-width: 100%; max-height: 78vh; border-radius: var(--r-
 .ap-hex { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--outline); background: var(--surface); text-transform: lowercase; }
 .ap-rainbow { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); animation: pop calc(var(--dur) * 1.6) var(--spring) both; }
 .ap-strip { height: 14px; border-radius: 7px; background: linear-gradient(to right, hsl(var(--hue) calc(var(--sat) * 1%) 55%), hsl(calc(var(--hue) + 90) calc(var(--sat) * 1%) 55%), hsl(calc(var(--hue) + 180) calc(var(--sat) * 1%) 55%), hsl(calc(var(--hue) + 270) calc(var(--sat) * 1%) 55%), hsl(calc(var(--hue) + 360) calc(var(--sat) * 1%) 55%)); }
+.ap-history { margin-top: 12px; border-top: 1px solid var(--outline-variant, rgba(0,0,0,.12)); padding-top: 8px; }
+.ap-history > summary { cursor: pointer; font-weight: 600; padding: 6px 0; border-radius: 8px; }
+.ap-history > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ap-hist { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.ap-hist li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 10px; animation: hist-in .25s ease both; }
+.ap-hist li:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.ap-hist-sw { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.ap-hist-text { display: flex; flex-direction: column; min-width: 0; }
+.ap-hist-text > span { overflow-wrap: anywhere; }
+.ap-hist-text time { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+@keyframes hist-in { from { opacity: 0; transform: translateY(-4px); } }
+:root[data-motion="off"] .ap-hist li { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ap-hist li { animation: none; } }
 .ap-range { display: grid; grid-template-columns: 150px minmax(0, 1fr) 56px; align-items: center; gap: 10px; }
 .ap-range input { accent-color: var(--primary); } .ap-range output { font-weight: 600; text-align: right; }
 .ap-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .ap-row > span { width: 150px; }

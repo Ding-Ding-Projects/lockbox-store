@@ -81,6 +81,33 @@ function stripStops(a, n = 7) {
   return Array.from({ length: n }, (_, i) => `hsl(${Math.round(from + ((to - from) * i) / (n - 1))} ${Math.round(v.sat)}% ${l}%)`);
 }
 
-const api = { DEFAULT, MODES, DIRS, RANGES, clean, hexToHsl, hsvToHex, hexToHsv, rainbowSpan, rainbowHue, stripStops };
+const same = (a, b) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
+const HISTORY_MAX = 20;
+const HISTORY_MERGE_MS = 10000;
+
+// Cleans a saved history list: newest first, each entry the look as it was before a change.
+function cleanHistory(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter((e) => e && typeof e === 'object' && !Number.isNaN(Date.parse(e.at)))
+    .slice(0, HISTORY_MAX)
+    .map((e) => ({ at: new Date(e.at).toISOString(), last: new Date(Date.parse(e.last) || Date.parse(e.at)).toISOString(), before: clean(e.before) }));
+}
+
+// Records a change from `before` to `after`. Changes made within a few seconds of each other
+// (dragging a slider) become one entry that keeps the look from before the first of them.
+// A restore never merges, so the look it replaced can always be brought back.
+function recordHistory(list, before, after, now = Date.now(), { merge = true } = {}) {
+  const h = cleanHistory(list);
+  if (same(before, after)) return h;
+  const top = h[0];
+  if (merge && top && now - Date.parse(top.last) < HISTORY_MERGE_MS) {
+    if (same(top.before, after)) return h.slice(1);
+    return [{ ...top, last: new Date(now).toISOString() }, ...h.slice(1)];
+  }
+  const iso = new Date(now).toISOString();
+  return [{ at: iso, last: iso, before: clean(before) }, ...h].slice(0, HISTORY_MAX);
+}
+
+const api = { DEFAULT, MODES, DIRS, RANGES, HISTORY_MAX, clean, same, cleanHistory, recordHistory, hexToHsl, hsvToHex, hexToHsv, rainbowSpan, rainbowHue, stripStops };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Accent = api;
 })(typeof window !== 'undefined' ? window : globalThis);
