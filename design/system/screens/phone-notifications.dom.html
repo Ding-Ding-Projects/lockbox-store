@@ -1,0 +1,129 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(10px, 9px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store" aria-current="page"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="true" aria-controls="nc-panel" aria-label="Notifications, 3 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">3</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      <section class="view" id="view-store" aria-labelledby="store-h">
+        <header class="topbar">
+          <div>
+            <h1 id="store-h">Demonstration catalog</h1>
+            <p class="sub" id="catalog-status" role="status" data-i18n="locked">Demonstration catalog · example/catalog · updated 06/12/2026, 09:05:00</p>
+          </div>
+          <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
+          <div class="search-wrap">
+            <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
+            <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
+          </div>
+          <button class="btn tonal" id="lock-btn" data-i18n="lock">Lock</button>
+        </header>
+        
+
+        
+
+        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><div class="vv-stats"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>0</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>0</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
+          <div class="tabs" role="tablist" aria-label="Store" id="store-tabs">
+            <button role="tab" aria-selected="true" data-stab="all" data-i18n="tabAll">All</button>
+            <button role="tab" aria-selected="false" data-stab="installed" data-i18n="tabInstalled">Installed</button>
+            <button role="tab" aria-selected="false" data-stab="updates"><span data-i18n="tabUpdates">Updates</span> </button>
+          </div>
+          <div class="toolbar">
+            <span class="chip-count" id="pkg-count">5 / 5</span>
+            <label class="sort"><span data-i18n="sort">Sort</span>
+              <select id="store-sort"><option value="name" data-i18n="byName" selected="">Name</option><option value="new" data-i18n="byNewest">Newest</option><option value="size" data-i18n="bySize">Size</option></select>
+            </label>
+            <button class="btn text" id="refresh-btn" data-i18n="refresh">Refresh</button>
+          </div>
+          
+          <div class="store-grid" id="store-grid">
+            <ul class="pkg-list" id="pkg-list" aria-label="Packages"><li style="--i: 0;"><input type="checkbox" class="pick" aria-label="Select 7-Zip"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 324;">7</span><span class="pkg-text"><strong>7-Zip</strong><small>24.09 · Igor Pavlov · 1.6 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 1;"><input type="checkbox" class="pick" aria-label="Select Notepad++"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 58;">N</span><span class="pkg-text"><strong>Notepad++</strong><small>8.7.4 · Don Ho · 5.8 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 2;"><input type="checkbox" class="pick" aria-label="Select Office Tools"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 166;">O</span><span class="pkg-text"><strong>Office Tools</strong><small>2.4.0 · Example Ltd · 114.4 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 3;"><input type="checkbox" class="pick" aria-label="Select PuTTY"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 221;">P</span><span class="pkg-text"><strong>PuTTY</strong><small>0.82 · Simon Tatham · 3.5 MB</small></span></button></li><li style="--i: 4;"><input type="checkbox" class="pick" aria-label="Select VLC media player"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 295;">V</span><span class="pkg-text"><strong>VLC media player</strong><small>3.0.21 · VideoLAN · 42.0 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li></ul>
+            <div class="side">
+              <aside class="detail card" id="detail" aria-live="polite"><p class="muted">Select a package to see its details.</p></aside>
+              
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- BUILDER -->
+      
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+  
+
+  <!-- Command palette -->
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  <aside class="nc-panel" id="nc-panel" aria-labelledby="nc-h">
+    <div class="row between"><h2 id="nc-h" data-i18n="notifications">Notifications</h2><button class="icon-btn" id="nc-close" type="button" data-i18n-aria="close" aria-label="Close">×</button></div>
+    <div class="search-wrap"><input id="nc-search" type="search" data-i18n-placeholder="ncSearch" placeholder="Search notifications" aria-label="Search notifications"><button class="icon-btn" id="nc-regex-btn" aria-expanded="false" aria-controls="nc-regex" title="Regular expression builder">.*</button></div>
+    
+    <div class="row wrap nc-tools">
+      <label class="inline-field"><span data-i18n="ncShow">Show</span> <select id="nc-kind" aria-label="Which notifications"><option value="all" data-i18n="ncAll" selected="">All</option><option value="unread" data-i18n="ncUnread">Unread</option><option value="error" data-i18n="ncErrors">Errors</option><option value="warning" data-i18n="ncWarnings">Warnings</option><option value="success" data-i18n="ncSuccess">Successes</option><option value="info" data-i18n="ncInfo">Information</option></select></label>
+      <button class="btn text small" type="button" id="nc-readall" data-i18n="ncReadAll">Mark all read</button>
+    </div>
+    <div class="row wrap nc-tools">
+      <button class="btn text small" type="button" id="nc-all" data-i18n="ncSelectAll">Select every match</button>
+      <button class="btn text small" type="button" id="nc-invert" data-i18n="ncInvert">Invert selection</button>
+      <button class="btn tonal small" type="button" id="nc-read" data-i18n="ncMarkRead">Mark read</button>
+      <button class="btn tonal small danger" type="button" id="nc-delete" data-i18n="ncDelete">Delete…</button>
+      <button class="btn text small" type="button" id="nc-csv" data-i18n="ncCsv">Export CSV</button>
+      <button class="btn text small" type="button" id="nc-json" data-i18n="ncJson">Export JSON</button>
+    </div>
+    <p class="hint" id="nc-count" role="status" aria-live="polite">6 shown of 6, 2 selected</p>
+    <ul class="nc-list" id="nc-list" aria-label="Notifications"><li class="nc-item success unread"><input type="checkbox" aria-label="Select: Notepad++ installed"><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><strong>Notepad++ installed</strong><span>Exit code 0 after 6 s.</span><time datetime="2026-12-07T08:23:34.542Z">12/7/2026 03:23:34</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item error unread"><input type="checkbox" aria-label="Select: VLC failed"><span class="nc-ico" aria-hidden="true">✕</span><div class="nc-text"><strong>VLC failed</strong><span>The installer returned exit code 1603: a fatal error during installation.</span><time datetime="2026-12-07T08:15:34.542Z">12/7/2026 03:15:34</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item warning unread"><input type="checkbox" aria-label="Select: Second destination is not set up"><span class="nc-ico" aria-hidden="true">!</span><div class="nc-text"><strong>Second destination is not set up</strong><span>Packages are kept in the registry only.</span><time datetime="2026-12-07T07:47:34.542Z">12/7/2026 02:47:34</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item info"><input type="checkbox" aria-label="Select: Catalog refreshed." checked=""><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><span>Catalog refreshed.</span><time datetime="2026-12-07T07:22:34.542Z">12/7/2026 02:22:34</time></div></li><li class="nc-item success"><input type="checkbox" aria-label="Select: Exported 12 packages to lockbox-catalog.csv in Documents." checked=""><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><span>Exported 12 packages to lockbox-catalog.csv in Documents.</span><time datetime="2026-12-07T05:27:34.542Z">12/7/2026 00:27:34</time></div></li><li class="nc-item info"><input type="checkbox" aria-label="Select: Did you clean the mess yet?"><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><strong>Did you clean the mess yet?</strong><span>Your brother's expectations are sky high. Even an atom growing wrong will start a war!</span><time datetime="2026-12-07T05:07:34.542Z">12/7/2026 00:07:34</time></div></li></ul>
+  </aside>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

@@ -981,7 +981,8 @@ details > summary:hover::before { border-color: hsl(var(--hue) 90% 60% / .6); }
 /* ---------- Toasts and the clean-up reminder: glass notes that never take focus ---------- */
 .toast { background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--on-surface); border: 1px solid var(--glass-line); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 12px 32px rgb(0 0 0 / .28); border-radius: 16px; }
 .toast.success { border-left: 4px solid hsl(145 60% 45%); }
-.toast.error { background: color-mix(in oklab, var(--error) 88%, black); color: #fff; }
+.toast.error { background: hsl(0 68% 36% / .94); color: #fff; border-color: hsl(0 70% 55% / .6); }
+.toast.error .btn { color: #fff; }
 .toast.remind { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 14px 16px 10px; max-width: min(520px, 92vw); border-image: none; position: relative; overflow: hidden; }
 .toast.remind::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
 .toast.remind.leaving { opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
@@ -998,7 +999,71 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 #s-remind-tile .row { align-items: center; gap: 12px; margin-top: 8px; }
 .lbs[data-motion="off"] .remind-rice::after { animation: none; transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .remind-rice::after { animation: none; transform: rotate(180deg); } .toast.remind.leaving { transition: none; } }
-@media (max-width: 720px) { .toasts { bottom: 96px; width: calc(100vw - 24px); } .lbs:has(.demo-banner:not([hidden])) .toasts { bottom: 150px; } }
+
+/* ---------- Notifications: corner toasts and the notification centre ---------- */
+.toasts { left: auto; right: 20px; bottom: 20px; transform: none; justify-items: end; width: min(440px, calc(100vw - 40px)); }
+.toast { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 4px 10px; padding: 12px 8px 12px 16px; width: 100%; box-sizing: border-box; }
+.toast.remind { grid-template-columns: auto 1fr auto; }
+.toast.remind .remind-actions { grid-column: 1 / -1; grid-row: 2; }
+.toast.remind .remind-rice { grid-column: 1; grid-row: 1; }
+.toast.remind .remind-text { grid-column: 2; grid-row: 1; }
+.toast.remind .toast-x { grid-column: 3; }
+.toast.warning { border-left: 4px solid hsl(36 95% 50%); }
+.toast-text { grid-column: 1; grid-row: 1; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.toast-text strong { font-size: 14px; }
+.toast-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+.toast-x { grid-column: 2; grid-row: 1; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; opacity: .75; }
+.toast-x:hover, .toast-x:focus-visible { opacity: 1; background: color-mix(in oklab, currentColor 12%, transparent); }
+.toast.leaving { opacity: 0; transform: translateX(16px); transition: opacity .25s, transform .25s; }
+.rail-item .ico { position: relative; }
+.nc-badge { position: absolute; top: 0; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--grad); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.nc-panel { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(460px, calc(100vw - 24px)); z-index: 55; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 24px; background: color-mix(in oklab, var(--surface) 82%, transparent); border: 1px solid var(--glass-line); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 24px 60px rgb(0 0 0 / .35); animation: nc-in .35s var(--spring); box-sizing: border-box; }
+.nc-panel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: 24px 24px 0 0; background: var(--grad); }
+.nc-panel h2 { margin: 0; font-size: 20px; }
+.nc-panel .search-wrap { flex: none; max-width: none; min-width: 0; }
+@keyframes nc-in { from { opacity: 0; transform: translateX(24px); } }
+.nc-tools { gap: 6px; align-items: center; }
+.btn.danger { color: var(--error); }
+.nc-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 8px; align-content: start; flex: 1; }
+.nc-item { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 60%, transparent); }
+.nc-item.unread { border-color: color-mix(in oklab, hsl(var(--hue) 80% 60%) 55%, transparent); }
+.nc-ico { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; background: color-mix(in oklab, hsl(var(--hue) 80% 60%) 25%, transparent); }
+.nc-item.success .nc-ico { background: hsl(145 55% 40% / .35); }
+.nc-item.warning .nc-ico { background: hsl(36 95% 50% / .35); }
+.nc-item.error .nc-ico { background: color-mix(in oklab, var(--error) 40%, transparent); }
+.nc-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.nc-text time { font-size: 11px; opacity: .65; }
+.nc-empty { padding: 24px 8px; text-align: center; opacity: .75; }
+
+/* ---------- Super confirmation: two keys and a slider, beside the control ---------- */
+.supercf { position: fixed; z-index: 80; width: min(380px, calc(100vw - 24px)); padding: 18px; border-radius: 22px; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--on-surface); border: 1px solid color-mix(in oklab, var(--error) 55%, transparent); backdrop-filter: blur(22px); box-shadow: 0 20px 50px rgb(0 0 0 / .4), 0 0 0 4px color-mix(in oklab, var(--error) 14%, transparent); display: grid; gap: 12px; animation: sc-in .3s var(--spring); box-sizing: border-box; }
+.supercf.narrow { left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; }
+@keyframes sc-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.supercf h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+.sc-warn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--error); color: #fff; flex: none; }
+.sc-items { margin: 0; padding-left: 18px; font-size: 13px; max-height: 120px; overflow: auto; overflow-wrap: anywhere; }
+.sc-note { margin: 0; font-size: 13px; font-weight: 600; color: var(--error); }
+.sc-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc-key { min-height: 48px; border-radius: 14px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 50%, transparent); color: inherit; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.sc-key-ico { width: 18px; height: 18px; border-radius: 50%; border: 3px solid currentColor; position: relative; transition: transform .3s var(--spring); }
+.sc-key-ico::after { content: ""; position: absolute; left: 100%; top: 4px; width: 10px; height: 3px; background: currentColor; }
+.sc-key.on { background: var(--grad); color: #fff; border-color: transparent; }
+.sc-key.on .sc-key-ico { transform: rotate(90deg); }
+.sc-track { position: relative; height: 48px; border-radius: 24px; background: color-mix(in oklab, var(--on-surface) 10%, transparent); overflow: hidden; }
+.sc-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--error) 60%, transparent), var(--error)); }
+.sc-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; appearance: none; cursor: grab; }
+.sc-slider:disabled { cursor: not-allowed; opacity: .5; }
+.sc-slider::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .35); border: 3px solid var(--error); }
+.sc-slider:focus-visible { outline: 3px solid hsl(var(--hue) 85% 60%); outline-offset: 2px; border-radius: 24px; }
+.supercf.moving { animation: sc-shake .12s linear infinite; }
+@keyframes sc-shake { 25% { transform: translateX(calc(var(--sc-shake) * -1)); } 75% { transform: translateX(var(--sc-shake)); } }
+.supercf.complete { border-color: var(--error); animation: sc-done .6s var(--spring) forwards; }
+@keyframes sc-done { 40% { transform: scale(1.04); box-shadow: 0 0 0 14px color-mix(in oklab, var(--error) 25%, transparent); } 100% { transform: scale(.96); opacity: 0; } }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sc-status { margin: 0; font-size: 13px; }
+.lbs[data-motion="off"] .supercf, .lbs[data-motion="off"] .supercf.moving, .lbs[data-motion="off"] .supercf.complete, .lbs[data-motion="off"] .nc-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .supercf, .supercf.moving, .supercf.complete, .nc-panel, .toast.leaving { animation: none; transition: none; } }
+@media (max-width: 720px) { .toasts { right: 12px; left: 12px; width: auto; bottom: 96px; } .lbs:has(.demo-banner:not([hidden])) .toasts { bottom: 150px; } .nc-panel { bottom: 84px; } }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1020,6 +1085,7 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
       <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
       <button class="rail-item" data-view="settings" aria-current=""><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
       <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications"><span class="ico" aria-hidden="true">🔔</span><span data-i18n="notificationsShort">Alerts</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -1044,14 +1110,15 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
           <div class="setting setting-wide" data-keywords="accent colour color rainbow picker hue appearance 顏色 彩虹" style="--i: 2;"><span class="vv-badge" aria-hidden="true" style="--o: 74;">✺</span><div><h3 data-i18n="apAccent">Accent colour</h3><p data-i18n="apAccentHelp">Pick a colour, choose any colour with the picker, or let a rainbow cycle through every colour.</p></div><div id="s-accent" class="ap"><div class="ap-head"><div class="ap-swatches" role="radiogroup" aria-label="Accent colour"><button type="button" role="radio" class="ap-sw sel" aria-checked="true" aria-label="#2f5fb3" style="background: rgb(47, 95, 179);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#1b6b52" style="background: rgb(27, 107, 82);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#8a4b0f" style="background: rgb(138, 75, 15);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#6b3fa0" style="background: rgb(107, 63, 160);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#b3261e" style="background: rgb(179, 38, 30);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#006874" style="background: rgb(0, 104, 116);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#7d5260" style="background: rgb(125, 82, 96);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#4a6400" style="background: rgb(74, 100, 0);"></button><button type="button" role="radio" class="ap-sw ap-sw-rainbow" aria-checked="false" aria-label="Rainbow" title="Rainbow"></button></div><span class="ap-live" aria-hidden="true" title="#2f5fb3"></span></div><div class="seg" role="radiogroup" aria-label="Accent colour"><button type="button" role="radio" aria-checked="true" class="sel">Presets</button><button type="button" role="radio" aria-checked="false" class="">Any colour</button><button type="button" role="radio" aria-checked="false" class="">Rainbow</button></div><details class="ap-history" open=""><summary>History (0)</summary><p class="hint">No colour changes yet.</p><p class="hint">Every colour change is kept here, newest first, up to 20. Restoring a look also keeps the one it replaced.</p></details></div></div>
           <div class="setting" data-keywords="motion animation reduced 動畫" style="--i: 3;"><span class="vv-badge" aria-hidden="true" style="--o: 111;">≋</span><div><h3 data-i18n="motion">Motion</h3><p data-i18n="motionHelp">Animations and transitions. Windows reduced motion always wins.</p></div><input type="checkbox" id="s-motion" class="switch"></div>
           <div class="setting" data-keywords="sound audio 聲效" style="--i: 4;"><span class="vv-badge" aria-hidden="true" style="--o: 148;">♪</span><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch" checked=""></div>
-          <div class="setting" data-keywords="update updates version restart 更新 版本" style="--i: 5;"><span class="vv-badge" aria-hidden="true" style="--o: 25;">⟳</span><div><h3 data-i18n="autoUpdate">Automatic updates</h3><p data-i18n="autoUpdateHelp">Download new versions in the background. They apply when you restart the app.</p><p class="update-status" id="update-status" role="status" aria-live="polite">Updates are not available here:</p><div class="row"><button class="btn tonal" id="update-check" data-i18n="updateCheck" disabled="">Check now</button></div></div><input type="checkbox" id="s-autoupdate" class="switch" checked=""></div>
-          <div class="setting" data-keywords="keep files installer cache 保留" style="--i: 6;"><span class="vv-badge" aria-hidden="true" style="--o: 62;">⧉</span><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
-          <div class="setting" data-keywords="work folder temp download 資料夾" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">▤</span><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
-          <div class="setting" data-keywords="docker hub sign in login token account 登入" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">⇥</span><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
-          <div class="setting" data-keywords="create new catalog repository 建立" style="--i: 9;"><span class="vv-badge" aria-hidden="true" style="--o: 13;">✚</span><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
-          <div class="setting" data-keywords="second destination backup mirror cheap lfs github release encrypted 備份 第二" style="--i: 10;"><span class="vv-badge" aria-hidden="true" style="--o: 50;">⇄</span><div><h3 data-i18n="lfsH">Second destination</h3><p id="s-lfs-p" data-i18n="lfsHelp">Also keep every package, encrypted, in a private GitHub repository. Installs use it when the registry copy is missing.</p></div><button class="btn tonal" id="s-lfs" data-i18n="setUp">Set up</button></div>
-          <div class="setting" data-keywords="password forget saved 密碼" style="--i: 11;"><span class="vv-badge" aria-hidden="true" style="--o: 87;">⚿</span><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets">Nothing is saved. Passwords and tokens are kept only while the app is open.</p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
-          <div class="setting" data-keywords="reset defaults 重設" style="--i: 12;"><span class="vv-badge" aria-hidden="true" style="--o: 124;">↺</span><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
+          <div class="setting" data-keywords="update updates version restart 更新 版本" style="--i: 5;"><span class="vv-badge" aria-hidden="true" style="--o: 25;">⟳</span><div><h3 data-i18n="autoUpdate">Automatic updates</h3><p data-i18n="autoUpdateHelp">Download new versions in the background. They apply when you restart the app.</p><p class="update-status" id="update-status" role="status" aria-live="polite">Updates are not available here: they are off in test and screenshot runs.</p><div class="row"><button class="btn tonal" id="update-check" data-i18n="updateCheck" disabled="">Check now</button></div></div><input type="checkbox" id="s-autoupdate" class="switch" checked=""></div>
+          <div class="setting" id="s-remind-tile" data-keywords="clean mess reminder tidy brother 執嘢 提醒 執咗" style="--i: 6;"><span class="vv-badge" aria-hidden="true" style="--o: 62;">✧</span><div><h3 data-i18n="remindSetting">Clean-up reminder</h3><p data-i18n="remindHelp">A small note asks "Did you clean the mess yet?" at most once every few hours.</p><p class="remind-why" data-i18n="remindWhy">Your brother's expectations are sky high. Even an atom growing wrong will start a war!</p><div class="row"><label class="inline-field"><span data-i18n="remindEvery">Every</span> <select id="s-remind-hours" aria-label="Clean-up reminder interval"><option value="3" selected="">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label><button class="btn text" id="s-remind-reset" data-i18n="resetOne">Reset</button></div></div><input type="checkbox" id="s-remind" class="switch" aria-label="Clean-up reminder" checked=""></div>
+          <div class="setting" data-keywords="keep files installer cache 保留" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">⧉</span><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
+          <div class="setting" data-keywords="work folder temp download 資料夾" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">▤</span><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
+          <div class="setting" data-keywords="docker hub sign in login token account 登入" style="--i: 9;"><span class="vv-badge" aria-hidden="true" style="--o: 13;">⇥</span><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
+          <div class="setting" data-keywords="create new catalog repository 建立" style="--i: 10;"><span class="vv-badge" aria-hidden="true" style="--o: 50;">✚</span><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
+          <div class="setting" data-keywords="second destination backup mirror cheap lfs github release encrypted 備份 第二" style="--i: 11;"><span class="vv-badge" aria-hidden="true" style="--o: 87;">⇄</span><div><h3 data-i18n="lfsH">Second destination</h3><p id="s-lfs-p" data-i18n="lfsHelp">Also keep every package, encrypted, in a private GitHub repository. Installs use it when the registry copy is missing.</p></div><button class="btn tonal" id="s-lfs" data-i18n="setUp">Set up</button></div>
+          <div class="setting" data-keywords="password forget saved 密碼" style="--i: 12;"><span class="vv-badge" aria-hidden="true" style="--o: 124;">⚿</span><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets">Nothing is saved. Passwords and tokens are kept only while the app is open.</p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
+          <div class="setting" data-keywords="reset defaults 重設" style="--i: 13;"><span class="vv-badge" aria-hidden="true" style="--o: 1;">↺</span><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
         </div>
       </section>
     </main>
@@ -1113,6 +1180,8 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
   <!-- Install / publish result takeovers -->
   
 
+  
+  
   
   
   

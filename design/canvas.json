@@ -409,6 +409,38 @@
       "w": 390,
       "x": 3570,
       "y": 0
+    },
+    "VividNotifications.dc.html": {
+      "h": 880,
+      "page": "notify",
+      "title": "Notification centre: searchable history with bulk actions",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividSuperConfirm.dc.html": {
+      "h": 880,
+      "page": "notify",
+      "title": "Super confirmation: two keys and a slider beside the control",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividToasts.dc.html": {
+      "h": 880,
+      "page": "notify",
+      "title": "Corner toasts: success leaves, warnings and errors stay",
+      "w": 1360,
+      "x": 4520,
+      "y": 0
+    },
+    "VividPhoneNotifications.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Notification centre on a narrow phone window",
+      "w": 390,
+      "x": 4560,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -478,7 +510,11 @@
     "sticky-vividphonecatalog",
     "sticky-vividappicon",
     "sticky-vividcleanreminder",
-    "sticky-vividphonereminder"
+    "sticky-vividphonereminder",
+    "sticky-vividnotifications",
+    "sticky-vividsuperconfirm",
+    "sticky-vividtoasts",
+    "sticky-vividphonenotifications"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -948,6 +984,38 @@
       "w": 320,
       "x": 4000,
       "y": 0
+    },
+    "sticky-vividnotifications": {
+      "fill": "yellow",
+      "page": "notify",
+      "text": "The notification centre opens from Alerts in the rail. Every message lands here: search it (plain text or regular expression), filter by kind or unread, select every match or invert, mark read, export CSV or JSON of what is shown, or delete behind the super confirmation.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividsuperconfirm": {
+      "fill": "yellow",
+      "page": "notify",
+      "text": "Destructive actions open an anchored panel that names the action and the data. Both keys must be turned before the slider unlocks; only a full slide confirms. Emergency exit and Escape cancel and return focus to the button.\nTry: motion Tweak stops the shake and the finish animation.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividtoasts": {
+      "fill": "yellow",
+      "page": "notify",
+      "text": "Toasts stack in the bottom-right corner as glass notes with a 40 px dismiss button. Success and information leave after a few seconds; warnings and errors stay until dismissed and may carry an action.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 5920,
+      "y": 0
+    },
+    "sticky-vividphonenotifications": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the centre fills the window above the bottom bar; every tool wraps and stays reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 4990,
+      "y": 0
     }
   },
   "order": [
@@ -1001,7 +1069,11 @@
     "VividPhoneCatalog.dc.html",
     "VividAppIcon.dc.html",
     "VividCleanReminder.dc.html",
-    "VividPhoneReminder.dc.html"
+    "VividPhoneReminder.dc.html",
+    "VividNotifications.dc.html",
+    "VividSuperConfirm.dc.html",
+    "VividToasts.dc.html",
+    "VividPhoneNotifications.dc.html"
   ],
   "pages": [
     {
@@ -1023,6 +1095,10 @@
     {
       "id": "onboarding",
       "name": "Onboarding"
+    },
+    {
+      "id": "notify",
+      "name": "Notifications"
     },
     {
       "id": "phone",

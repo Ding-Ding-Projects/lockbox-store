@@ -312,6 +312,17 @@ function registerIpc() {
   handle('installed:get', async () => loadInstalled());
   handle('installed:clear', async () => { await fsp.rm(installedPath(), { force: true }); return loadInstalled(); });
 
+  // Exports notification history rows chosen in the window: only time, kind, read, title and body, all capped.
+  handle('notifications:export', async ({ rows, format }) => {
+    const ext = format === 'json' ? 'json' : 'csv';
+    const r = await dialog.showSaveDialog(win, { title: 'Export notifications', defaultPath: `lockbox-notifications.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (r.canceled) return { cancelled: true };
+    const clean = (Array.isArray(rows) ? rows : []).slice(0, 1000).map((x) => ({ time: String(x?.time || '').slice(0, 40), kind: String(x?.kind || '').slice(0, 20), read: x?.read === true, title: String(x?.title || '').slice(0, 300), body: String(x?.body || '').slice(0, 2000) }));
+    const body = ext === 'json' ? JSON.stringify(clean, null, 2)
+      : ['time,kind,read,title,body', ...clean.map((row) => Object.values(row).map(csvCell).join(','))].join('\r\n');
+    await fsp.writeFile(r.filePath, body);
+    return { cancelled: false, count: clean.length, path: r.filePath };
+  });
   handle('catalog:export', async ({ catalog, format }) => {
     const ext = format === 'json' ? 'json' : 'csv';
     const r = await dialog.showSaveDialog(win, { title: 'Export the package list', defaultPath: `lockbox-catalog.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
@@ -752,6 +763,10 @@ async function captureAll(dir) {
     ['repo-picker', `window.__capture('repos')`],
     ['phone-builder', `window.__capture('builder')`, [390, 844]],
     ['clean-reminder', `window.__capture('clean-reminder')`],
+    ['notifications', `window.__capture('notifications')`],
+    ['super-confirm', `window.__capture('super-confirm')`],
+    ['toasts', `window.__capture('toasts')`],
+    ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
@@ -768,7 +783,7 @@ async function captureAll(dir) {
     await fsp.writeFile(path.join(dir, `${name}-${theme}.png`), img.toPNG());
     // LOCKBOX_CAPTURE_DOM=1 also saves the rendered screen markup, which the design boards are built from.
     if (process.env.LOCKBOX_CAPTURE_DOM === '1') {
-      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll(${JSON.stringify(name.includes('reminder') ? '.skip' : '.skip, .toasts')}).forEach((n) => n.remove()); return c.innerHTML; })()`);
+      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll(${JSON.stringify((name.includes('reminder') || name === 'toasts') ? '.skip' : '.skip, .toasts')}).forEach((n) => n.remove()); return c.innerHTML; })()`);
       await fsp.writeFile(path.join(dir, `${name}.dom.html`), dom);
     }
   }
@@ -788,7 +803,7 @@ function createWindow() {
     title: 'Lockbox Store',
     backgroundColor: '#1b1b1f',
     autoHideMenuBar: true,
-    webPreferences: { backgroundThrottling: !capture, additionalArguments: process.env.LOCKBOX_CAPTURE ? ['--lockbox-capture'] : [], preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { backgroundThrottling: !capture, additionalArguments: process.env.LOCKBOX_CAPTURE ? ['--lockbox-capture'] : process.env.LOCKBOX_E2E ? ['--lockbox-e2e'] : [], preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

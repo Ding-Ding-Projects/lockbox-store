@@ -17,6 +17,7 @@
       <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
       <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
       <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge" hidden>0</span></span><span data-i18n="notificationsShort">Alerts</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -508,12 +509,32 @@
     </div>
   </div>
 
+  <aside class="nc-panel" id="nc-panel" hidden aria-labelledby="nc-h">
+    <div class="row between"><h2 id="nc-h" data-i18n="notifications">Notifications</h2><button class="icon-btn" id="nc-close" type="button" data-i18n-aria="close" aria-label="Close">×</button></div>
+    <div class="search-wrap"><input id="nc-search" type="search" data-i18n-placeholder="ncSearch" placeholder="Search notifications" aria-label="Search notifications"><button class="icon-btn" id="nc-regex-btn" aria-expanded="false" aria-controls="nc-regex" title="Regular expression builder">.*</button></div>
+    <div class="regex-panel" id="nc-regex" hidden></div>
+    <div class="row wrap nc-tools">
+      <label class="inline-field"><span data-i18n="ncShow">Show</span> <select id="nc-kind" aria-label="Which notifications"><option value="all" data-i18n="ncAll">All</option><option value="unread" data-i18n="ncUnread">Unread</option><option value="error" data-i18n="ncErrors">Errors</option><option value="warning" data-i18n="ncWarnings">Warnings</option><option value="success" data-i18n="ncSuccess">Successes</option><option value="info" data-i18n="ncInfo">Information</option></select></label>
+      <button class="btn text small" type="button" id="nc-readall" data-i18n="ncReadAll">Mark all read</button>
+    </div>
+    <div class="row wrap nc-tools">
+      <button class="btn text small" type="button" id="nc-all" data-i18n="ncSelectAll">Select every match</button>
+      <button class="btn text small" type="button" id="nc-invert" data-i18n="ncInvert">Invert selection</button>
+      <button class="btn tonal small" type="button" id="nc-read" data-i18n="ncMarkRead">Mark read</button>
+      <button class="btn tonal small danger" type="button" id="nc-delete" data-i18n="ncDelete">Delete…</button>
+      <button class="btn text small" type="button" id="nc-csv" data-i18n="ncCsv">Export CSV</button>
+      <button class="btn text small" type="button" id="nc-json" data-i18n="ncJson">Export JSON</button>
+    </div>
+    <p class="hint" id="nc-count" role="status" aria-live="polite"></p>
+    <ul class="nc-list" id="nc-list" aria-label="Notifications"></ul>
+  </aside>
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <script src="../core/install-options.js"></script>
   <script src="regex.js"></script>
   <script src="i18n.js"></script>
   <script src="../core/accent.js"></script>
   <script src="appearance.js"></script>
+  <script src="superconfirm.js"></script>
   <script src="app.js"></script>
   <script src="vivid.js"></script>
   <script src="site-builder.js"></script>

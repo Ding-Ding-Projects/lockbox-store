@@ -369,6 +369,38 @@ module.exports = async function runE2E(win, app) {
     reg.manifests.delete(`alice/catalog@${alphaEntry.tag}`);
     const res = await js(`window.lockbox.install({ entry: ${JSON.stringify(alphaEntry)} }).then((r) => r.ok ? r.value : r.error)`);
     check('install falls back to the second destination when the registry copy is gone', res.ok === true && res.source === 'cheaplfs', JSON.stringify({ ok: res.ok, source: res.source, message: res.message }));
+    // Notifications: corner toasts, sticky errors, the centre with search and bulk actions, super confirmation.
+    await js(`document.querySelector('#nc-open').click(); document.querySelector('#nc-close').click(); true`);
+    const toastCount = await js(`document.querySelectorAll('#toasts .toast').length`);
+    await js(`window.__testNotify('error', 'ZQX error note'); window.__testNotify('info', 'ZQX info note'); true`);
+    check('toasts appear in the bottom-right corner, not as a dialog', await js(`(() => { const r = document.querySelector('#toasts').getBoundingClientRect(); return r.right > innerWidth - 40 && r.bottom > innerHeight - 140 && !document.querySelector('dialog[open]'); })()`));
+    check('every toast has a dismiss button of at least 40 px', await js(`[...document.querySelectorAll('#toasts .toast')].every((t) => { const x = t.querySelector('.toast-x'); return x && x.getBoundingClientRect().height >= 40 && x.getAttribute('aria-label'); })`), String(toastCount));
+    await sleep(6800);
+    check('errors stay until dismissed, information leaves by itself', await js(`(() => { const txt = [...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent).join('|'); return txt.includes('ZQX error note') && !txt.includes('ZQX info note'); })()`));
+    await js(`document.querySelector('#nc-open').click(); true`);
+    await sleep(300);
+    check('the centre keeps dismissed notifications', await js(`document.querySelector('#nc-list').textContent.includes('ZQX info note')`));
+    await js(`(() => { const s = document.querySelector('#nc-search'); s.value = 'ZQX'; s.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+    await sleep(200);
+    check('the centre search filters the history', await js(`document.querySelectorAll('#nc-list .nc-item').length === 2`), await js(`document.querySelector('#nc-count').textContent`));
+    await js(`document.querySelector('#nc-all').click(); true`);
+    check('select every match selects only the matches', await js(`document.querySelector('#nc-count').textContent.includes('2 selected')`), await js(`document.querySelector('#nc-count').textContent`));
+    await js(`document.querySelector('#nc-delete').click(); true`);
+    await sleep(300);
+    check('delete opens the super confirmation beside the button', await js(`!!document.querySelector('.supercf') && document.querySelector('.sc-slider').disabled`));
+    await js(`document.querySelectorAll('.sc-key')[0].click(); true`);
+    check('one key alone leaves the slider locked', await js(`document.querySelector('.sc-slider').disabled`));
+    await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+    await sleep(200);
+    check('Escape cancels, deletes nothing and returns focus to Delete', await js(`!document.querySelector('.supercf') && document.querySelectorAll('#nc-list .nc-item').length === 2 && document.activeElement.id === 'nc-delete'`));
+    await js(`document.querySelector('#nc-delete').click(); true`);
+    await sleep(300);
+    await js(`(() => { const k = document.querySelectorAll('.sc-key'); k[0].click(); k[1].click(); const s = document.querySelector('.sc-slider'); s.value = '60'; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); s.dispatchEvent(new Event('pointerup')); return true; })()`);
+    check('both keys unlock the slider, a partial slide confirms nothing', await js(`!document.querySelector('.sc-slider').disabled && document.querySelector('.sc-slider').value === '0' && document.querySelectorAll('#nc-list .nc-item').length === 2`));
+    await js(`(() => { const s = document.querySelector('.sc-slider'); s.value = '100'; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); return true; })()`);
+    await sleep(1200);
+    check('the full slide deletes exactly the selected notifications', await js(`!document.querySelector('.supercf') && document.querySelectorAll('#nc-list .nc-item').length === 0 && !document.querySelector('#nc-list').textContent.includes('ZQX error note')`), await js(`document.querySelector('#nc-count').textContent`));
+    await js(`document.querySelector('#nc-close').click(); document.querySelectorAll('#toasts > *').forEach((n) => n.remove()); true`);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

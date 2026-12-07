@@ -11,6 +11,7 @@ const on = (channel, fn) => {
 contextBridge.exposeInMainWorld('lockbox', {
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   isCapture: process.argv.includes('--lockbox-capture'),
+  isE2E: process.argv.includes('--lockbox-e2e'),
   getSettings: () => invoke('settings:get'),
   updates: {
     get: () => invoke('update:get'),
@@ -60,6 +61,7 @@ contextBridge.exposeInMainWorld('lockbox', {
   edit: (input) => invoke('builder:edit', input),
   rollback: (input) => invoke('builder:rollback', input),
   exportCatalog: (input) => invoke('catalog:export', input),
+  exportNotifications: (input) => invoke('notifications:export', input),
   save: (input) => invoke('package:save', input),
   getInstalled: () => invoke('installed:get'),
   clearInstalled: () => invoke('installed:clear'),

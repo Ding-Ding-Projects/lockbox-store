@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 4. Partial: 30. Not applicable: 1. Not started: 98.
+Summary: 133 features. Finished: 5. Partial: 31. Not applicable: 1. Not started: 96.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Summary: 133 features. Finished: 4. Partial: 30. Not applicable: 1. Not started:
 | `data-folder-choice` | Not started | |
 | `path-drop-helper` | Partial | Installer folder box accepts a dropped folder and has Browse |
 | `blank-editors` | Not started | |
-| `super-confirmation` | Not started | |
+| `super-confirmation` | Partial | Anchored two-key and slider panel with Emergency exit, Escape, focus return and motion states, checked end to end; used for deleting notifications. Package removal, clearing history, forgetting secrets and resetting settings still use earlier confirmations |
 | `element-locks` | Not started | |
 | `support-tickets` | Not started | |
 | `unlock-ladder` | Not started | |
@@ -61,7 +61,7 @@ Summary: 133 features. Finished: 4. Partial: 30. Not applicable: 1. Not started:
 | `changelog` | Not started | |
 | `offline-docs` | Not started | |
 | `rendered-provider-text` | Not started | |
-| `notifications` | Not started | |
+| `notifications` | Finished | Bottom-right corner toasts, errors and warnings stay until dismissed, 40 px dismiss buttons, actions; notification centre with search and regex builder, filters, select every match, invert, mark read, export CSV and JSON of the current view, delete behind super confirmation; checked end to end |
 | `dockview-workspace` | Not started | |
 | `rich-text-editor` | Not started | |
 | `file-converter` | Not started | |

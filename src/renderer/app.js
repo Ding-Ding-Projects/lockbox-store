@@ -31,11 +31,34 @@ function el(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
   return e;
 }
-function toast(text, kind = 'info') {
-  const n = el('div', { class: `toast ${kind}`, role: kind === 'error' ? 'alert' : 'status' }, text);
+// ---------- notifications ----------
+// Every message is a non-blocking toast in the bottom-right corner and is kept in the notification centre.
+// Errors and warnings stay until dismissed; everything else leaves after a few seconds.
+const NOTE_KEY = 'lockbox-notifications';
+const NOTE_MAX = 300;
+const notes = { list: [], picked: new Set() };
+try { const saved = JSON.parse(localStorage.getItem(NOTE_KEY) || '[]'); if (Array.isArray(saved)) notes.list = saved.filter((n) => n && typeof n.id === 'string').slice(0, NOTE_MAX); } catch { notes.list = []; }
+function saveNotes() { try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes.list.slice(0, NOTE_MAX))); } catch { /* storage full: the centre keeps this session only */ } }
+function notify({ title = '', body = '', kind = 'info', actions = [], toastIt = true } = {}) {
+  const entry = { id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, time: Date.now(), kind, title: String(title).slice(0, 300), body: String(body).slice(0, 2000), read: false };
+  notes.list.unshift(entry);
+  notes.list.length = Math.min(notes.list.length, NOTE_MAX);
+  saveNotes();
+  renderNoteBadge();
+  if (!$('#nc-panel').hidden) renderNotes();
+  if (!toastIt) return entry;
+  const sticky = kind === 'error' || kind === 'warning';
+  let timer = null;
+  const close = () => { clearTimeout(timer); n.classList.add('leaving'); setTimeout(() => n.remove(), 250); };
+  const n = el('div', { class: `toast ${kind}`, role: sticky ? 'alert' : 'status' },
+    el('div', { class: 'toast-text' }, entry.title ? el('strong', {}, entry.title) : null, entry.body ? el('span', {}, entry.body) : null),
+    actions.length ? el('div', { class: 'toast-actions' }, actions.map(([label, fn]) => el('button', { class: 'btn text', type: 'button', onclick: () => { close(); fn(); } }, label))) : null,
+    el('button', { class: 'toast-x', type: 'button', 'aria-label': t('dismiss'), title: t('dismiss'), onclick: () => { close(); markRead([entry.id]); } }, '×'));
   $('#toasts').append(n);
-  setTimeout(() => n.remove(), 6000);
+  if (!sticky) timer = setTimeout(close, 6000);
+  return entry;
 }
+function toast(text, kind = 'info') { return notify({ body: text, kind }); }
 function beep(ok) {
   if (!state.settings.sounds) return;
   try {
@@ -344,6 +367,87 @@ async function doInstall(p) {
   }
 }
 
+// ---------- notification centre ----------
+const ncRx = new RegexBuilder($('#nc-regex'), $('#nc-regex-btn'), $('#nc-search'), () => renderNotes());
+const NOTE_ICON = { info: 'ℹ', success: '✓', warning: '!', error: '✕' };
+function renderNoteBadge() {
+  const unread = notes.list.filter((n) => !n.read).length;
+  const b = $('#nc-badge');
+  b.textContent = unread > 99 ? '99+' : String(unread);
+  b.hidden = unread === 0;
+  $('#nc-open').setAttribute('aria-label', unread ? tf('ncOpenUnread', { n: unread }) : t('notifications'));
+}
+function noteMatches() {
+  const m = ncRx.matcher();
+  const kind = $('#nc-kind').value;
+  return notes.list.filter((n) => (kind === 'all' || (kind === 'unread' ? !n.read : n.kind === kind)) && m(`${n.title} ${n.body}`));
+}
+function fmtNoteTime(ms) { const d = new Date(ms); return `${d.toLocaleDateString()} ${d.toTimeString().slice(0, 8)}`; }
+function renderNotes() {
+  const shown = noteMatches();
+  for (const id of [...notes.picked]) if (!notes.list.some((n) => n.id === id)) notes.picked.delete(id);
+  $('#nc-count').textContent = tf('ncCount', { shown: shown.length, total: notes.list.length, picked: notes.picked.size });
+  const any = notes.picked.size > 0;
+  for (const id of ['#nc-read', '#nc-delete']) $(id).disabled = !any;
+  $('#nc-list').replaceChildren(...(shown.length ? shown.map((n) => el('li', { class: `nc-item ${n.kind}${n.read ? '' : ' unread'}` },
+    el('input', { type: 'checkbox', 'aria-label': tf('ncPick', { what: n.title || n.body.slice(0, 60) }), checked: notes.picked.has(n.id), onchange: (e) => { if (e.target.checked) notes.picked.add(n.id); else notes.picked.delete(n.id); renderNotes(); } }),
+    el('span', { class: 'nc-ico', 'aria-hidden': 'true' }, NOTE_ICON[n.kind] || 'ℹ'),
+    el('div', { class: 'nc-text' }, n.title ? el('strong', {}, n.title) : null, n.body ? el('span', {}, n.body) : null, el('time', { datetime: new Date(n.time).toISOString() }, fmtNoteTime(n.time))),
+    n.read ? null : el('button', { class: 'btn text small', type: 'button', onclick: () => markRead([n.id]) }, t('ncMarkRead'))))
+    : [el('li', { class: 'nc-empty' }, notes.list.length ? t('ncNoMatch') : t('ncEmpty'))]));
+}
+function markRead(ids) {
+  let changed = false;
+  for (const n of notes.list) if (ids.includes(n.id) && !n.read) { n.read = true; changed = true; }
+  if (changed) { saveNotes(); renderNoteBadge(); if (!$('#nc-panel').hidden) renderNotes(); }
+}
+function openNotes() {
+  $('#nc-panel').hidden = false;
+  $('#nc-open').setAttribute('aria-expanded', 'true');
+  renderNotes();
+  $('#nc-search').focus();
+}
+function closeNotes() {
+  $('#nc-panel').hidden = true;
+  $('#nc-open').setAttribute('aria-expanded', 'false');
+  $('#nc-open').focus();
+}
+$('#nc-open').addEventListener('click', () => ($('#nc-panel').hidden ? openNotes() : closeNotes()));
+$('#nc-close').addEventListener('click', closeNotes);
+$('#nc-panel').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('.supercf')) { e.preventDefault(); closeNotes(); } });
+$('#nc-kind').addEventListener('change', renderNotes);
+$('#nc-all').addEventListener('click', () => { for (const n of noteMatches()) notes.picked.add(n.id); renderNotes(); });
+$('#nc-invert').addEventListener('click', () => { for (const n of noteMatches()) { if (notes.picked.has(n.id)) notes.picked.delete(n.id); else notes.picked.add(n.id); } renderNotes(); });
+$('#nc-read').addEventListener('click', () => { markRead([...notes.picked]); notes.picked.clear(); renderNotes(); });
+$('#nc-readall').addEventListener('click', () => markRead(notes.list.map((n) => n.id)));
+$('#nc-delete').addEventListener('click', async (e) => {
+  const ids = [...notes.picked];
+  const picked = notes.list.filter((n) => ids.includes(n.id));
+  if (!picked.length) return;
+  const ok = await window.superConfirm({ anchor: e.currentTarget, action: tf('ncDeleteAction', { n: picked.length }), items: picked.map((n) => n.title || n.body.slice(0, 80)), verb: t('ncDeleteVerb') });
+  if (!ok) return;
+  notes.list = notes.list.filter((n) => !ids.includes(n.id));
+  notes.picked.clear();
+  saveNotes();
+  renderNoteBadge();
+  renderNotes();
+  notify({ body: tf('ncDeleted', { n: picked.length }), kind: 'success' });
+});
+async function exportNotes(format) {
+  // Exports what the current search and filter show, or only the selected ones when some are selected.
+  const shown = noteMatches();
+  const rows = (notes.picked.size ? shown.filter((n) => notes.picked.has(n.id)) : shown).map((n) => ({ time: new Date(n.time).toISOString(), kind: n.kind, read: n.read, title: n.title, body: n.body }));
+  try {
+    const r = await call(api.exportNotifications({ rows, format }));
+    if (!r.cancelled) notify({ body: tf('exported', { n: r.count, path: r.path }), kind: 'success' });
+  } catch (err) { toast(err.message, 'error'); }
+}
+$('#nc-csv').addEventListener('click', () => exportNotes('csv'));
+$('#nc-json').addEventListener('click', () => exportNotes('json'));
+renderNoteBadge();
+// The end-to-end run raises notifications directly, so it can check how they behave.
+if (api.isE2E) window.__testNotify = (kind, body) => notify({ kind, body });
+
 // ---------- clean-up reminder ----------
 // A small note in the toast area. It never takes focus, never covers the screen and waits while a result,
 // a dialog, an install or a full-screen view is showing. The main process decides when one is due.
@@ -367,7 +471,8 @@ function showReminder() {
     el('div', { class: 'remind-actions' },
       el('button', { class: 'btn text', type: 'button', onclick: close }, t('remindCleaned')),
       el('button', { class: 'btn text', type: 'button', onclick: close }, tf('remindLater', { h: hours })),
-      el('button', { class: 'btn text', type: 'button', onclick: () => { close(); setSetting({ cleanReminder: false }); toast(t('remindOffDone')); } }, t('remindOff'))));
+      el('button', { class: 'btn text', type: 'button', onclick: () => { close(); setSetting({ cleanReminder: false }); toast(t('remindOffDone')); } }, t('remindOff'))),
+    el('button', { class: 'toast-x', type: 'button', 'aria-label': t('dismiss'), title: t('dismiss'), onclick: close }, '×'));
   $('#toasts').append(n);
   timer = setTimeout(close, 30000);
   return true;
@@ -375,7 +480,7 @@ function showReminder() {
 if (api.reminder) {
   api.reminder.onDue(() => {
     if (state.settings.cleanReminder === false || remindBusy()) return;
-    if (showReminder()) api.reminder.shown();
+    if (showReminder()) { api.reminder.shown(); notify({ title: t('remindTitle'), body: t('remindWhy'), toastIt: false }); }
   });
 }
 
@@ -1792,7 +1897,36 @@ if (api.isCapture) {
   window.__capture = (what) => {
     closeTakeover();
     $('#toasts').replaceChildren();
-    if (what === 'clean-reminder') { show('store'); showReminder(); return; }
+    const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
+    if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    document.querySelectorAll('.supercf').forEach((n) => n.remove());
+    if (!$('#nc-panel').hidden) closeNotes();
+    if (['notifications', 'super-confirm', 'toasts'].includes(what)) {
+      const now = Date.now();
+      const demo = [
+        ['success', 'Notepad++ installed', 'Exit code 0 after 6 s.', 4],
+        ['error', 'VLC failed', 'The installer returned exit code 1603: a fatal error during installation.', 12],
+        ['warning', 'Second destination is not set up', 'Packages are kept in the registry only.', 40],
+        ['info', '', 'Catalog refreshed.', 65],
+        ['success', '', 'Exported 12 packages to lockbox-catalog.csv in Documents.', 180],
+        ['info', 'Did you clean the mess yet?', "Your brother's expectations are sky high. Even an atom growing wrong will start a war!", 200],
+      ];
+      notes.list = demo.map(([kind, title, body, min], i) => ({ id: `demo${i}`, time: now - min * 60000, kind, title, body, read: i > 2 }));
+      notes.picked = new Set(['demo3', 'demo4']);
+      renderNoteBadge();
+      demoStore();
+      if (what === 'toasts') {
+        notes.picked.clear();
+        notify({ title: 'Notepad++ installed', body: 'Exit code 0 after 6 s.', kind: 'success' });
+        notify({ title: 'Second destination is not set up', body: 'Packages are kept in the registry only.', kind: 'warning' });
+        notify({ title: 'VLC failed', body: 'The installer returned exit code 1603.', kind: 'error', actions: [['Show details', () => {}]] });
+        return;
+      }
+      openNotes();
+      if (what === 'super-confirm') window.superConfirm({ anchor: $('#nc-delete'), action: tf('ncDeleteAction', { n: 2 }), items: ['Catalog refreshed.', 'Exported 12 packages to lockbox-catalog.csv in Documents.'], verb: t('ncDeleteVerb') });
+      if (what === 'super-confirm') setTimeout(() => { const k = document.querySelector('.sc-key'); if (k) k.click(); }, 50);
+      return;
+    }
     for (const d of ['#edit-dlg', '#remove-dlg', '#signin-dlg', '#create-dlg', '#test-dlg', '#repo-dlg']) if ($(d).open) $(d).close();
     state.queue = null;
     state.picked.clear();
