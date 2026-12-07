@@ -1024,6 +1024,8 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 @keyframes nc-in { from { opacity: 0; transform: translateX(24px); } }
 .nc-tools { gap: 6px; align-items: center; }
 .btn.danger { color: var(--error); }
+/* A filled danger button keeps readable text on its error fill; tonal ones stay error-coloured text. */
+.btn.danger:not(.tonal):not(.text) { background: var(--error); color: var(--on-error, #fff); }
 .nc-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 8px; align-content: start; flex: 1; }
 .nc-item { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 60%, transparent); }
 .nc-item.unread { border-color: color-mix(in oklab, hsl(var(--hue) 80% 60%) 55%, transparent); }
@@ -1306,6 +1308,9 @@ dialog.cl-dlg[open] { display: flex; }
 .fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
 .fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+/* The open toggle is a real round button too, never a bare arrow floating beside the search box. */
+.fold-btn:not(.fold-btn-text) { flex: none; border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; }
+.fold-btn:not(.fold-btn-text):hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
 .fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
   background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
@@ -1325,7 +1330,8 @@ dialog.cl-dlg[open] { display: flex; }
 
 /* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
 .gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
-.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide { align-items: stretch; }
+.setting .gi-wrap.gi-wide { min-width: 220px; }
 .gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
 .gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
   background: none; color: var(--muted); cursor: pointer; }
@@ -1368,6 +1374,12 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-wrap > :not(.gi-btn) { flex: none; }
 .gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
 .gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+.gi-wrap:has(> .fold-away) { display: none; }
+.gi-wrap:has(> .search-wrap) { flex: 1 1 260px; min-width: 0; max-width: 520px; align-items: stretch; }
+.gi-wrap > .search-wrap { max-width: none; min-width: 0; }
+.gi-wrap:has(> .search-wrap) > .gi-btn { align-self: flex-end; }
+label.sort:has(> .gi-wrap), label.inline-field:has(> .gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1401,28 +1413,28 @@ dialog.cl-dlg[open] { display: flex; }
             <h1 id="store-h">Demonstration catalog</h1>
             <p class="sub" id="catalog-status" role="status" data-i18n="locked">Demonstration catalog · example/catalog · updated 06/12/2026, 09:05:00</p>
           </div>
-          <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="store-search" aria-controls="fold-store-search-z8lib store-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-store-search-z8lib">
+          <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="store-add" aria-expanded="false" aria-label="About Add an app" title="About Add an app"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog" data-guided="store-add"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button></span>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="store-search" aria-controls="fold-store-search-aridv store-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="store-search" aria-expanded="false" aria-label="About Search packages" title="About Search packages"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap" id="fold-store-search-aridv" data-guided="store-search">
             <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
             <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
-          </div>
-          <button class="btn tonal" id="lock-btn" data-i18n="lock">Lock</button>
+          </div></span>
+          <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="lock-btn" aria-expanded="false" aria-label="About Lock" title="About Lock"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="lock-btn" data-i18n="lock" data-guided="lock-btn">Lock</button></span>
         </header>
         
 
         
 
-        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><span class="fold-box"><button type="button" class="fold-btn fold-btn-text folded" data-fold="store-stats" aria-controls="fold-store-stats-5i57q fold-store-stats-n8vtl" aria-expanded="false" aria-label="Show Catalog at a glance" title="Show Catalog at a glance"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label" aria-hidden="true">Catalog at a glance</span></button></span><div class="vv-stats fold-away" id="fold-store-stats-5i57q"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>4</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>2</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock fold-away" id="fold-store-stats-n8vtl"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
-          <div class="tabs" role="tablist" aria-label="Store" id="store-tabs">
+        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><span class="fold-box"><button type="button" class="fold-btn fold-btn-text folded" data-fold="store-stats" aria-controls="fold-store-stats-xef7p fold-store-stats-khi9w" aria-expanded="false" aria-label="Show Catalog at a glance" title="Show Catalog at a glance"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label" aria-hidden="true">Catalog at a glance</span></button></span><div class="vv-stats fold-away" id="fold-store-stats-xef7p"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>4</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>2</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock fold-away" id="fold-store-stats-khi9w"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
+          <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="store-tabs" aria-expanded="false" aria-label="About Store tabs" title="About Store tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Store" id="store-tabs" data-guided="store-tabs">
             <button role="tab" aria-selected="false" data-stab="all" data-i18n="tabAll">All</button>
             <button role="tab" aria-selected="true" data-stab="installed" data-i18n="tabInstalled">Installed</button>
             <button role="tab" aria-selected="false" data-stab="updates"><span data-i18n="tabUpdates">Updates</span> <span class="count-badge alert" id="upd-count">2</span></button>
-          </div>
+          </div></span>
           
           
           
           <section id="installed-panel">
-            <div class="toolbar"><span class="sub" id="installed-sub">4 installed through Lockbox on this computer · 2 updates</span><button class="btn filled" type="button" id="update-all" data-i18n="updateAll">Update all</button></div>
+            <div class="toolbar"><span class="sub" id="installed-sub">4 installed through Lockbox on this computer · 2 updates</span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="update-all" aria-expanded="false" aria-label="About Update all" title="About Update all"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" type="button" id="update-all" data-i18n="updateAll" data-guided="update-all">Update all</button></span></div>
             <div class="tblwrap"><table class="pk">
               <caption class="sr-only">Packages installed on this computer</caption>
               <thead><tr><th scope="col" data-i18n="package">Package</th><th scope="col" data-i18n="installedVer">Installed</th><th scope="col" data-i18n="catalogVer">In catalog</th><th scope="col" data-i18n="lastInstall">Last install</th><th scope="col" data-i18n="actions">Actions</th></tr></thead>
@@ -1432,7 +1444,7 @@ dialog.cl-dlg[open] { display: flex; }
               <h2 id="hist-h" data-i18n="installHistory">Install history</h2>
               <p class="sub" data-i18n="historyHelp">Kept on this computer only.</p>
               <ul class="hist" id="hist-list"><li><span><strong>7-Zip 24.09</strong> <small>06/12/2026, 09:20 · 6 s</small></span><span class="tag ok">exit 0</span></li><li><span><strong>Office Tools 2.4.0</strong> <small>02/12/2026, 06:03 · 41 s</small></span><span class="tag admin">exit 3010, Restart needed</span></li><li><span><strong>Office Tools 2.4.0</strong> <small>02/12/2026, 05:58 · 39 s</small></span><span class="tag err">exit 1603</span></li></ul>
-              <div class="row"><button class="btn text" type="button" id="hist-clear" data-i18n="clearHistory">Clear history</button></div>
+              <div class="row"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="hist-clear" aria-expanded="false" aria-label="About Clear history" title="About Clear history"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" type="button" id="hist-clear" data-i18n="clearHistory" data-guided="hist-clear">Clear history</button></span></div>
             </section>
           </section>
         </div>
@@ -1484,6 +1496,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

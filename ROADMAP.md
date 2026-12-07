@@ -70,7 +70,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Personal wording: JSON file picked in Settings or dropped on the window, validated in full, applied to every shown word, cleared in one action
 - [x] Folding search bars, filter rows and the Store statistics, remembered, with a still-on notice and Clear when a folded area still filters
 - [x] Info buttons above every Settings control, with explanation, steps, worked example and a sample-only playground
-- [ ] Info buttons for Store, Builder, dialog, notification and changelog controls
+- [x] Info buttons for Store, Builder, notification and changelog controls
+- [ ] Info buttons inside the wizard, sign-in, create catalog, repository picker, editor and other dialogs
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

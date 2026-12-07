@@ -1922,6 +1922,13 @@ if (api.isCapture) {
       if (what === 'guide-name') { const i = p.querySelector('.gi-play input'); i.value = 'A name that is far too long for the title bar of this little store'; i.dispatchEvent(new Event('input')); }
       return;
     }
+    if (what === 'guide-store' || what === 'guide-changelog') {
+      // Info buttons in the Store and the changelog: the sort guide and the date range guide, opened.
+      if (what === 'guide-store') demoStore(); else { show('settings'); window.changelogView.open(); window.changelogView.setRange('', '', 'all'); }
+      const id = what === 'guide-store' ? 'store-sort' : 'cl-preset';
+      window.Guide.scan(); window.Guide.open(id);
+      return;
+    }
     if (what === 'folds') {
       // A folded search that still filters, beside the catalog statistics opened up.
       demoStore(); const q = $('#store-search'); q.value = 'zip'; q.dispatchEvent(new Event('input', { bubbles: true }));

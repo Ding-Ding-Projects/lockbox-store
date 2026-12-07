@@ -1,5 +1,5 @@
 'use strict';
-// Every settings control has an info-button guide, and every guide is complete in both languages.
+// Every control in the main areas has an info-button guide, and every guide is complete in both languages.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -13,32 +13,65 @@ function loadGuides() {
   const window = {};
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/vocabulary.js'), 'utf8'), { window, module: undefined, globalThis: window });
   window.Vocabulary = window.Vocabulary || globalThis.Vocabulary;
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer/guides.js'), 'utf8'), { window });
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/changelog.js'), 'utf8'), { window, module: undefined, globalThis: window });
+  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
+  loadGuides.exempt = window.GUIDE_EXEMPT;
   return window.GUIDES;
 }
 
-// The controls in the settings tiles, read from the page itself.
-function settingsControls() {
-  const start = html.indexOf('id="settings-list"');
-  const part = html.slice(start, html.indexOf('</section>', start));
+// The controls in Settings, the Store, the Builder, the notification centre and the changelog,
+// read from the page itself.
+const AREAS = [['settings-list', '</div>'], ['view-store', '</section>'], ['view-builder', '</section>'], ['nc-panel', '</aside>'], ['cl-dlg', '</dialog>']];
+function areaControls([area, end]) {
+  const start = html.indexOf(`id="${area}"`);
+  assert.ok(start > 0, `area ${area} not found`);
+  // Read the whole area: count nested tags of the same kind so an inner section does not end it.
+  const tag = end.slice(2, -1);
+  const open = new RegExp('<' + tag + '[ >]|</' + tag + '>', 'g');
+  open.lastIndex = html.lastIndexOf('<', start);
+  let depth = 0; let stop = -1;
+  for (let m; (m = open.exec(html));) { depth += m[0].startsWith('</') ? -1 : 1; if (depth === 0) { stop = m.index; break; } }
+  assert.ok(stop > start, `area ${area} has no end`);
+  const part = html.slice(start, stop);
   const ids = [];
   for (const m of part.matchAll(/<(input|select|button|textarea)\b([^>]*)>/g)) {
     const attrs = m[2];
     if (/type="file"/.test(attrs)) continue; // reached through its visible button
     const id = (attrs.match(/\bid="([^"]+)"/) || [])[1];
-    ids.push(id || `${m[1]}?`);
+    if (/role="tab"/.test(attrs)) ids.push(`tabs-in-${area}`); // one guide per tab list
+    else if (id) ids.push(id);
+    else if (/data-w=/.test(attrs)) ids.push('wsb-widths'); // the preview width buttons share one guide
+    else if (/data-args=/.test(attrs)) ids.push('vb-presets'); // and the argument preset buttons
+    else if (/data-template=/.test(attrs)) ids.push('wsb-templates'); // so do the template buttons
+    else if (/type="submit"/.test(attrs)) ids.push('unlock-submit');
+    else ids.push(`${m[1]}?`);
   }
   if (/id="s-accent"/.test(part)) ids.push('s-accent'); // built at run time inside this box
   return ids;
 }
 
-test('every settings control has its own guide', () => {
+test('every control in Settings, Store, Builder, notifications and the changelog has a guide or a stated reason', () => {
   const guides = loadGuides();
-  const targets = new Set(Object.values(guides).map((g) => g.target.replace(/^#/, '')));
-  const controls = settingsControls();
-  assert.ok(controls.length >= 20, `found only ${controls.length} controls`);
-  const missing = controls.filter((id) => !targets.has(id));
-  assert.deepStrictEqual(missing, [], `controls without a guide: ${missing.join(', ')}`);
+  const exempt = loadGuides.exempt || {};
+  const covered = new Set();
+  for (const [id, g] of Object.entries(guides)) {
+    if (/^#[\w-]+$/.test(g.target)) covered.add(g.target.slice(1));
+    (g.covers || []).forEach((c) => covered.add(c));
+  }
+  if (guides['unlock-submit']) covered.add('unlock-submit');
+  if (guides['store-tabs']) covered.add('tabs-in-view-store');
+  if (guides['builder-tabs']) covered.add('tabs-in-view-builder');
+  let total = 0;
+  for (const area of AREAS) {
+    const controls = areaControls(area);
+    total += controls.length;
+    const missing = controls.filter((c) => !covered.has(c) && !exempt[c]);
+    assert.deepStrictEqual(missing, [], `${area[0]}: controls without a guide: ${missing.join(', ')}`);
+  }
+  assert.ok(total >= 80, `found only ${total} controls`);
+  for (const [c, why] of Object.entries(exempt)) {
+    assert.ok(Array.isArray(why) && why[0].length > 20 && why[1] && why[0] !== why[1], `exemption ${c} needs a reason in both languages`);
+  }
 });
 
 test('every guide is complete in English and Cantonese, with a working sample playground', () => {

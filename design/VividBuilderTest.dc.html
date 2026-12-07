@@ -1024,6 +1024,8 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 @keyframes nc-in { from { opacity: 0; transform: translateX(24px); } }
 .nc-tools { gap: 6px; align-items: center; }
 .btn.danger { color: var(--error); }
+/* A filled danger button keeps readable text on its error fill; tonal ones stay error-coloured text. */
+.btn.danger:not(.tonal):not(.text) { background: var(--error); color: var(--on-error, #fff); }
 .nc-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 8px; align-content: start; flex: 1; }
 .nc-item { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 60%, transparent); }
 .nc-item.unread { border-color: color-mix(in oklab, hsl(var(--hue) 80% 60%) 55%, transparent); }
@@ -1306,6 +1308,9 @@ dialog.cl-dlg[open] { display: flex; }
 .fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
 .fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+/* The open toggle is a real round button too, never a bare arrow floating beside the search box. */
+.fold-btn:not(.fold-btn-text) { flex: none; border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; }
+.fold-btn:not(.fold-btn-text):hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
 .fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
   background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
@@ -1325,7 +1330,8 @@ dialog.cl-dlg[open] { display: flex; }
 
 /* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
 .gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
-.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide { align-items: stretch; }
+.setting .gi-wrap.gi-wide { min-width: 220px; }
 .gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
 .gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
   background: none; color: var(--muted); cursor: pointer; }
@@ -1368,6 +1374,12 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-wrap > :not(.gi-btn) { flex: none; }
 .gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
 .gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+.gi-wrap:has(> .fold-away) { display: none; }
+.gi-wrap:has(> .search-wrap) { flex: 1 1 260px; min-width: 0; max-width: 520px; align-items: stretch; }
+.gi-wrap > .search-wrap { max-width: none; min-width: 0; }
+.gi-wrap:has(> .search-wrap) > .gi-btn { align-self: flex-end; }
+label.sort:has(> .gi-wrap), label.inline-field:has(> .gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1400,18 +1412,18 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- BUILDER -->
       <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
         <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
-        <div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs">
+        <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
           <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="true" data-tab="publish" data-i18n="tabPublish">Publish</button>
           <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="false" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
           <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
-        </div>
+        </div></span>
         
         <section id="btab-publish" role="tabpanel" aria-labelledby="bt-publish">
         <form class="builder card" id="builder-form" autocomplete="off">
           <fieldset><legend data-i18n="step1">1. Installer folder</legend>
             <div class="row path-row">
-              <input id="b-folder" class="grow" required="" data-i18n-placeholder="dropFolder" placeholder="Drop a folder here or browse" aria-label="Installer folder" value="D:\Installers\Notepad++">
-              <button class="btn tonal" type="button" id="b-browse" data-i18n="browse">Browse</button>
+              <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-folder" aria-expanded="false" aria-label="About Installer folder" title="About Installer folder"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-folder" class="grow" required="" data-i18n-placeholder="dropFolder" placeholder="Drop a folder here or browse" aria-label="Installer folder" data-guided="b-folder" value="D:\Installers\Notepad++"></span>
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="b-browse" aria-expanded="false" aria-label="About Browse for the installer folder" title="About Browse for the installer folder"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="b-browse" data-i18n="browse" data-guided="b-browse">Browse</button></span>
             </div>
             <p class="hint" id="b-scan" role="status">3 files, 6.1 MB. 2 runnable file(s) found.</p>
             <details id="b-tree-wrap"><summary data-i18n="files">Files</summary><ul class="tree" id="b-tree"></ul></details>
@@ -1420,8 +1432,8 @@ dialog.cl-dlg[open] { display: flex; }
             <p class="hint" data-i18n="vbHelp">Pick the file the Store will start after decrypting. Lockbox Store reads each installer and suggests the silent arguments it documents.</p>
             <div class="vb-files" id="vb-files" role="radiogroup" aria-label="Runnable files in the folder"><button type="button" role="radio" class="vb-file on" aria-checked="true" tabindex="0"><span class="ficon k-exe" aria-hidden="true">⬢</span><span class="fmeta"><strong class="mono">npp.8.7.4.Installer.x64.exe</strong><small>5.8 MB · NSIS (Nullsoft)</small><span class="tag ok">Recommended</span></span></button><button type="button" role="radio" class="vb-file" aria-checked="false" tabindex="-1"><span class="ficon k-cmd" aria-hidden="true">›_</span><span class="fmeta"><strong class="mono">remove-old-version.cmd</strong><small>912 B · Script</small></span></button></div>
             <div class="row wrap align-end">
-              <button class="btn tonal" type="button" id="vb-pick" data-i18n="vbPick">Choose another file…</button>
-              <label class="grow"><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required="" placeholder="setup.exe" spellcheck="false" value="npp.8.7.4.Installer.x64.exe"><datalist id="b-runnable"></datalist></label>
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-pick" aria-expanded="false" aria-label="About Choose another file" title="About Choose another file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="vb-pick" data-i18n="vbPick" data-guided="vb-pick">Choose another file…</button></span>
+              <label class="grow"><span data-i18n="command">Command to run</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-command" aria-expanded="false" aria-label="About Command to run" title="About Command to run"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-command" list="b-runnable" required="" placeholder="setup.exe" spellcheck="false" data-guided="b-command" value="npp.8.7.4.Installer.x64.exe"></span><datalist id="b-runnable"></datalist></label>
             </div>
             <div class="vb-detect card tonal-card" id="vb-detect" aria-live="polite"><div class="row wrap between detect-row"><span class="detect-badge" aria-hidden="true">NSIS</span><div class="grow"><strong>Detected: NSIS (Nullsoft)</strong><p class="hint">Suggested silent arguments: /S. This type usually installs for all users and needs administrator rights.</p></div><button type="button" class="btn filled">Use suggested</button></div><div class="presets" role="group" aria-label="Other options:"><span class="hint">Other options:</span><button type="button" class="chip">/S /D=C:\Program Files\Notepad++</button></div></div>
             <details class="card vb-opts" id="vb-opts" open="">
@@ -1432,37 +1444,37 @@ dialog.cl-dlg[open] { display: flex; }
               <summary data-i18n="vbExtraH">Add a vendor switch</summary>
               <p class="hint" data-i18n="vbExtraHelp">For options this installer documents that are not listed above, such as skipping prerequisites at the end. Check the vendor's documentation for the exact name, then run Test.</p>
               <div class="grid3">
-                <label><span data-i18n="vbStyle">Style</span><select id="vx-style"><option value="slash" selected="">/Name or /Name=value</option><option value="slashspace">/Name value</option><option value="dash">-Name value</option><option value="dashdash">--name=value</option><option value="property">NAME=value (MSI property)</option></select></label>
-                <label><span data-i18n="vbName">Name</span><input id="vx-name" spellcheck="false" placeholder="NoPrereqs"></label>
-                <label><span data-i18n="vbValue">Value (optional)</span><span class="opt-pathrow"><input id="vx-value" spellcheck="false"><button class="btn text small" type="button" id="vx-value-folder" data-i18n="optFolder">Folder…</button><button class="btn text small" type="button" id="vx-value-file" data-i18n="optFile">File…</button></span></label>
+                <label><span data-i18n="vbStyle">Style</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="vx-style" aria-expanded="false" aria-label="About Switch style" title="About Switch style"><span class="gi-ico" aria-hidden="true">i</span></button><select id="vx-style" data-guided="vx-style"><option value="slash" selected="">/Name or /Name=value</option><option value="slashspace">/Name value</option><option value="dash">-Name value</option><option value="dashdash">--name=value</option><option value="property">NAME=value (MSI property)</option></select></span></label>
+                <label><span data-i18n="vbName">Name</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="vx-name" aria-expanded="false" aria-label="About Switch name" title="About Switch name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="vx-name" spellcheck="false" placeholder="NoPrereqs" data-guided="vx-name"></span></label>
+                <label><span data-i18n="vbValue">Value (optional)</span><span class="opt-pathrow"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="vx-value" aria-expanded="false" aria-label="About Switch value" title="About Switch value"><span class="gi-ico" aria-hidden="true">i</span></button><input id="vx-value" spellcheck="false" data-guided="vx-value"></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vx-value-folder" aria-expanded="false" aria-label="About Choose a folder for the value" title="About Choose a folder for the value"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text small" type="button" id="vx-value-folder" data-i18n="optFolder" data-guided="vx-value-folder">Folder…</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vx-value-file" aria-expanded="false" aria-label="About Choose a file for the value" title="About Choose a file for the value"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text small" type="button" id="vx-value-file" data-i18n="optFile" data-guided="vx-value-file">File…</button></span></span></label>
               </div>
-              <div class="row"><code class="mono" id="vx-preview" aria-live="polite"></code><button class="btn tonal push-end" type="button" id="vx-add" data-i18n="vbAddSwitch">Add switch</button></div>
+              <div class="row"><code class="mono" id="vx-preview" aria-live="polite"></code><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vx-add" aria-expanded="false" aria-label="About Add switch" title="About Add switch"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal push-end" type="button" id="vx-add" data-i18n="vbAddSwitch" data-guided="vx-add">Add switch</button></span></div>
               <div class="presets" role="group" aria-label="Common vendor switches" id="vx-common"><span class="hint">Examples to adapt:</span><button type="button" class="chip">Skip prerequisites</button><button type="button" class="chip">Do not launch when done</button><button type="button" class="chip">Language</button><button type="button" class="chip">Prerequisite property (MSI)</button></div>
             </details>
             <div class="vb-argwrap">
               <div class="row wrap between"><span class="lbl" id="vb-args-lbl" data-i18n="args">Arguments</span>
-                <button class="btn text small" type="button" id="vb-astext" aria-pressed="false" data-i18n="vbAsText">Edit as text</button></div>
+                <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-astext" aria-expanded="false" aria-label="About Edit arguments as text" title="About Edit arguments as text"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text small" type="button" id="vb-astext" aria-pressed="false" data-i18n="vbAsText" data-guided="vb-astext">Edit as text</button></span></div>
               <div class="argchips" id="vb-args" role="list" aria-labelledby="vb-args-lbl"><span class="argchip" role="listitem"><button type="button" class="mv" aria-label="Move /S earlier" disabled="">‹</button><code>/S</code><button type="button" class="mv" aria-label="Move /S later">›</button><button type="button" class="x" aria-label="Remove /S">✕</button></span><span class="argchip" role="listitem"><button type="button" class="mv" aria-label="Move /noUpdater earlier">‹</button><code>/noUpdater</code><button type="button" class="mv" aria-label="Move /noUpdater later" disabled="">›</button><button type="button" class="x" aria-label="Remove /noUpdater">✕</button></span></div>
-              <div class="row"><input id="vb-add" class="grow" spellcheck="false" data-i18n-placeholder="vbAdd" placeholder="Add an argument and press Enter, for example /norestart" aria-label="Add an argument"><button class="btn tonal" type="button" id="vb-add-btn" data-i18n="add">Add</button></div>
-              
+              <div class="row"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="vb-add" aria-expanded="false" aria-label="About Add an argument" title="About Add an argument"><span class="gi-ico" aria-hidden="true">i</span></button><input id="vb-add" class="grow" spellcheck="false" data-i18n-placeholder="vbAdd" placeholder="Add an argument and press Enter, for example /norestart" aria-label="Add an argument" data-guided="vb-add"></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-add-btn" aria-expanded="false" aria-label="About Add the argument" title="About Add the argument"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="vb-add-btn" data-i18n="add" data-guided="vb-add-btn">Add</button></span></div>
+              <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-args" aria-expanded="false" aria-label="About Arguments as text" title="About Arguments as text"><span class="gi-ico" aria-hidden="true">i</span></button></span>
             </div>
-            <div class="presets" role="group" aria-label="Argument presets">
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-presets" aria-expanded="false" aria-label="About Argument presets" title="About Argument presets"><span class="gi-ico" aria-hidden="true">i</span></button><div class="presets" role="group" aria-label="Argument presets" id="vb-presets" data-guided="vb-presets">
               <button type="button" class="chip" data-args="/S">NSIS /S</button>
               <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-">Inno Setup</button>
               <button type="button" class="chip" data-args="/qn /norestart">MSI /qn</button>
               <button type="button" class="chip" data-args="/s /v&quot;/qn /norestart&quot;">InstallShield</button>
               <button type="button" class="chip" data-args="/quiet /norestart">WiX /quiet</button>
               <button type="button" class="chip" data-args="--silent">--silent</button>
-            </div>
+            </div></span>
             <p class="cmdline mono" id="b-preview" aria-live="polite"><span class="prompt" aria-hidden="true"># </span>npp.8.7.4.Installer.x64.exe /S /noUpdater<span class="tag">as administrator</span></p>
             <div class="grid2">
-              <label class="check"><input type="checkbox" id="b-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
-              <label class="check" title=""><input type="checkbox" id="b-nolaunch"> <span><span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span> <small class="hint" data-i18n="noLaunchHelp">Works for every installer type, including Inno Setup and NSIS installers that open the app at the end.</small></span></label>
-              <label><span data-i18n="successCodes">Success exit codes</span><input id="b-codes" value="0 3010"></label>
+              <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-admin" aria-expanded="false" aria-label="About Requires administrator" title="About Requires administrator"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="b-admin"><input type="checkbox" id="b-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label></span>
+              <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-nolaunch" aria-expanded="false" aria-label="About Install only" title="About Install only"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" title="" data-guided="b-nolaunch"><input type="checkbox" id="b-nolaunch"> <span><span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span> <small class="hint" data-i18n="noLaunchHelp">Works for every installer type, including Inno Setup and NSIS installers that open the app at the end.</small></span></label></span>
+              <label><span data-i18n="successCodes">Success exit codes</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-codes" aria-expanded="false" aria-label="About Success exit codes" title="About Success exit codes"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-codes" value="0 3010" data-guided="b-codes"></span></label>
             </div>
             <section class="vb-test" aria-labelledby="vb-test-h">
               <div class="row wrap between"><h3 id="vb-test-h" data-i18n="vbTestH">Test before publishing</h3>
-                <div class="row"><button class="btn filled" type="button" id="vb-test" data-i18n="vbTest">Test on this computer</button></div></div>
+                <div class="row"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-test" aria-expanded="false" aria-label="About Test on this computer" title="About Test on this computer"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" type="button" id="vb-test" data-i18n="vbTest" data-guided="vb-test">Test on this computer</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-stop" aria-expanded="false" aria-label="About Stop the test" title="About Stop the test"><span class="gi-ico" aria-hidden="true">i</span></button></span></div></div>
               <p class="hint" data-i18n="vbTestHelp">Runs the command from the folder, exactly as the Store will after decrypting. This really installs the software on this computer.</p>
               <div class="vb-result ok" id="vb-result" role="status"><span class="verdict-ico" aria-hidden="true">✓</span><strong>Test passed: the installer finished with a success code</strong><dl><dt>Exit code</dt><dd>0</dd><dt>Took</dt><dd>14 s</dd><dt>Counts as</dt><dd>success</dd></dl></div>
               <pre class="console" id="vb-console" tabindex="0" aria-label="Installer output">14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)
@@ -1472,12 +1484,12 @@ dialog.cl-dlg[open] { display: flex; }
           </fieldset>
           <fieldset><legend data-i18n="step3">3. Details</legend>
             <div class="grid3">
-              <label><span data-i18n="pkgName">Name</span><input id="b-name" required="" value="Notepad++"></label>
-              <label><span data-i18n="pkgId">Package ID</span><input id="b-id" required="" pattern="[a-z0-9][a-z0-9._\-]{0,63}" value="notepad-plus-plus"></label>
-              <label><span data-i18n="version">Version</span><input id="b-version" required="" value="1.0.0"></label>
-              <label><span data-i18n="publisher">Publisher</span><input id="b-publisher"></label>
+              <label><span data-i18n="pkgName">Name</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-name" aria-expanded="false" aria-label="About Package name" title="About Package name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-name" required="" data-guided="b-name" value="Notepad++"></span></label>
+              <label><span data-i18n="pkgId">Package ID</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-id" aria-expanded="false" aria-label="About Package ID" title="About Package ID"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-id" required="" pattern="[a-z0-9][a-z0-9._\-]{0,63}" data-guided="b-id" value="notepad-plus-plus"></span></label>
+              <label><span data-i18n="version">Version</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-version" aria-expanded="false" aria-label="About Version" title="About Version"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-version" required="" value="1.0.0" data-guided="b-version"></span></label>
+              <label><span data-i18n="publisher">Publisher</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-publisher" aria-expanded="false" aria-label="About Publisher" title="About Publisher"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-publisher" data-guided="b-publisher"></span></label>
             </div>
-            <label><span data-i18n="description">Description</span><textarea id="b-desc" rows="2"></textarea></label>
+            <label><span data-i18n="description">Description</span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="b-desc" aria-expanded="false" aria-label="About Description" title="About Description"><span class="gi-ico" aria-hidden="true">i</span></button><textarea id="b-desc" rows="2" data-guided="b-desc"></textarea></span></label>
             <div class="shots-field">
               <div class="shots-head"><span data-i18n="shotsH">Screenshots</span> <small class="hint" data-i18n="shotsHint">Up to 8 PNG, JPEG or WebP images. They are encrypted like the package, and camera or location details are removed.</small></div>
               <div class="shots" id="b-shots"><button class="shot-drop" type="button"><span class="big" aria-hidden="true">＋</span><span>Add screenshots</span><small class="muted">or drop images here</small></button></div>
@@ -1485,17 +1497,17 @@ dialog.cl-dlg[open] { display: flex; }
           </fieldset>
           <fieldset><legend data-i18n="step4">4. Registry and password</legend>
             <div class="grid2">
-              <label><span data-i18n="registry">Registry</span><input id="b-registry" required="" value="registry-1.docker.io"></label>
-              <label><span data-i18n="repository">Repository</span><span class="repo-field"><input id="b-repo" required="" placeholder="yourname/catalog" value="example/catalog"><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
-              <label><span data-i18n="pushUser">Username</span><input id="b-user" required="" value="example"></label>
-              <label><span data-i18n="pushToken">Access token with write access</span><input id="b-token" type="password"></label>
+              <label><span data-i18n="registry">Registry</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-registry" aria-expanded="false" aria-label="About Publish registry" title="About Publish registry"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-registry" required="" data-guided="b-registry" value="registry-1.docker.io"></span></label>
+              <label><span data-i18n="repository">Repository</span><span class="repo-field"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-repo" aria-expanded="false" aria-label="About Publish repository" title="About Publish repository"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-repo" required="" placeholder="yourname/catalog" data-guided="b-repo" value="example/catalog"></span><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
+              <label><span data-i18n="pushUser">Username</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-user" aria-expanded="false" aria-label="About Publish username" title="About Publish username"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-user" required="" data-guided="b-user" value="example"></span></label>
+              <label><span data-i18n="pushToken">Access token with write access</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-token" aria-expanded="false" aria-label="About Write access token" title="About Write access token"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-token" type="password" data-guided="b-token"></span></label>
             </div>
-            <label class="check"><input type="checkbox" id="b-remember-token"> <span data-i18n="rememberToken">Remember the access token on this computer</span></label>
-            <label><span data-i18n="catalogPassword">Catalog password</span><input id="b-password" type="password" required="" minlength="8"></label>
+            <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-remember-token" aria-expanded="false" aria-label="About Remember the access token" title="About Remember the access token"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="b-remember-token"><input type="checkbox" id="b-remember-token"> <span data-i18n="rememberToken">Remember the access token on this computer</span></label></span>
+            <label><span data-i18n="catalogPassword">Catalog password</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="b-password" aria-expanded="false" aria-label="About Catalog password" title="About Catalog password"><span class="gi-ico" aria-hidden="true">i</span></button><input id="b-password" type="password" required="" minlength="8" data-guided="b-password"></span></label>
             <meter id="b-strength" min="0" max="4" low="2" high="3" optimum="4" value="0" aria-label="Password strength"></meter>
             <p class="warn" data-i18n="passwordWarn">One password protects the whole catalog. It cannot be recovered: if it is lost, every package must be published again.</p>
           </fieldset>
-          <div class="row"><button class="btn filled" type="submit" id="b-publish" data-i18n="publish">Encrypt and publish</button><span class="err" id="b-err" role="alert"></span></div>
+          <div class="row"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="b-publish" aria-expanded="false" aria-label="About Encrypt and publish" title="About Encrypt and publish"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" type="submit" id="b-publish" data-i18n="publish" data-guided="b-publish">Encrypt and publish</button></span><span class="err" id="b-err" role="alert"></span></div>
           
         </form>
         </section>
@@ -1545,6 +1557,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

@@ -125,8 +125,8 @@
       mk('h5', { text: L(UI.steps) }), steps, ex,
       g.play ? buildPlayground(g, id) : null);
     panel.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(id); } });
-    const host = e.wrap.closest('.setting, .gi-host') || e.wrap.parentElement;
-    host.append(panel);
+    const tile = e.wrap.closest('.setting, .gi-host');
+    if (tile) tile.append(panel); else blockAfter(e.wrap).after(panel);
     e.panel = panel;
     e.button.setAttribute('aria-expanded', 'true');
     e.button.setAttribute('aria-controls', panel.id);
@@ -142,13 +142,28 @@
     e.button.title = text;
   }
 
+  // Outside a settings tile the panel goes after the nearest element that sits in normal block
+  // flow (or in a column), so it opens as a full-width section under the row instead of
+  // squeezing into a toolbar, a label or a grid cell.
+  function blockAfter(el) {
+    let node = el;
+    while (node.parentElement && node.parentElement !== document.body) {
+      const cs = getComputedStyle(node.parentElement);
+      const column = cs.display.includes('flex') && cs.flexDirection.startsWith('column');
+      // Never inside a label: a click on the panel would reach the label's control.
+      if (node.parentElement.tagName !== 'LABEL' && (['block', 'flow-root', 'list-item'].includes(cs.display) || column)) return node;
+      node = node.parentElement;
+    }
+    return node;
+  }
+
   // Put the info button directly above the target by wrapping both in a small column.
   function attach(id, target) {
     if (!target || target.dataset.guided || !GUIDES[id]) return;
     target.dataset.guided = id;
     const button = mk('button', { type: 'button', class: 'gi-btn', 'data-guide-for': id, 'aria-expanded': 'false' }, mk('span', { class: 'gi-ico', 'aria-hidden': 'true', text: 'i' }));
     const wrap = mk('span', { class: 'gi-wrap' });
-    if (target.tagName === 'SELECT' || (target.tagName === 'INPUT' && !target.classList.contains('switch') && target.type !== 'file')) wrap.classList.add('gi-wide');
+    if (target.tagName === 'SELECT' || target.tagName === 'LABEL' || (target.tagName === 'INPUT' && !target.classList.contains('switch') && target.type !== 'file')) wrap.classList.add('gi-wide');
     target.before(wrap);
     wrap.append(button, target);
     const prev = entries.get(id);

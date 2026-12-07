@@ -1024,6 +1024,8 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 @keyframes nc-in { from { opacity: 0; transform: translateX(24px); } }
 .nc-tools { gap: 6px; align-items: center; }
 .btn.danger { color: var(--error); }
+/* A filled danger button keeps readable text on its error fill; tonal ones stay error-coloured text. */
+.btn.danger:not(.tonal):not(.text) { background: var(--error); color: var(--on-error, #fff); }
 .nc-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 8px; align-content: start; flex: 1; }
 .nc-item { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 60%, transparent); }
 .nc-item.unread { border-color: color-mix(in oklab, hsl(var(--hue) 80% 60%) 55%, transparent); }
@@ -1306,6 +1308,9 @@ dialog.cl-dlg[open] { display: flex; }
 .fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
 .fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+/* The open toggle is a real round button too, never a bare arrow floating beside the search box. */
+.fold-btn:not(.fold-btn-text) { flex: none; border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; }
+.fold-btn:not(.fold-btn-text):hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
 .fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
   background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
@@ -1325,7 +1330,8 @@ dialog.cl-dlg[open] { display: flex; }
 
 /* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
 .gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
-.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide { align-items: stretch; }
+.setting .gi-wrap.gi-wide { min-width: 220px; }
 .gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
 .gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
   background: none; color: var(--muted); cursor: pointer; }
@@ -1368,6 +1374,12 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-wrap > :not(.gi-btn) { flex: none; }
 .gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
 .gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+.gi-wrap:has(> .fold-away) { display: none; }
+.gi-wrap:has(> .search-wrap) { flex: 1 1 260px; min-width: 0; max-width: 520px; align-items: stretch; }
+.gi-wrap > .search-wrap { max-width: none; min-width: 0; }
+.gi-wrap:has(> .search-wrap) > .gi-btn { align-self: flex-end; }
+label.sort:has(> .gi-wrap), label.inline-field:has(> .gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1403,7 +1415,7 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-j844s settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-j844s"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-oaxtz settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-oaxtz"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1493,6 +1505,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

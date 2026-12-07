@@ -593,6 +593,22 @@
       "w": 390,
       "x": 11050,
       "y": 0
+    },
+    "VividGuideStore.dc.html": {
+      "h": 880,
+      "page": "store",
+      "title": "Info buttons across the Store, with the Sort guide open",
+      "w": 1360,
+      "x": 8280,
+      "y": 0
+    },
+    "VividGuideChangelog.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Info buttons in the changelog, with the date range guide open",
+      "w": 1360,
+      "x": 13760,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -685,7 +701,9 @@
     "sticky-vividphonefolds",
     "sticky-vividguide",
     "sticky-vividguidename",
-    "sticky-vividphoneguide"
+    "sticky-vividphoneguide",
+    "sticky-vividguidestore",
+    "sticky-vividguidechangelog"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1339,6 +1357,22 @@
       "w": 320,
       "x": 11480,
       "y": 0
+    },
+    "sticky-vividguidestore": {
+      "fill": "yellow",
+      "page": "store",
+      "text": "Every Store control has its own info button directly above it: Add an app, the search and its regular expression button, Lock, the tabs, Sort, Refresh and the bulk bar. The Sort guide sorts a sample list only; the real catalog order never changes.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 9680,
+      "y": 0
+    },
+    "sticky-vividguidechangelog": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "The changelog search, range, From and To dates, calendar, Clear filters, Copy and both exports each have an info button. The range guide filters a sample of versions; the real filter stays as it was. The close button is the one listed exception.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 15160,
+      "y": 0
     }
   },
   "order": [
@@ -1415,7 +1449,9 @@
     "VividPhoneFolds.dc.html",
     "VividGuide.dc.html",
     "VividGuideName.dc.html",
-    "VividPhoneGuide.dc.html"
+    "VividPhoneGuide.dc.html",
+    "VividGuideStore.dc.html",
+    "VividGuideChangelog.dc.html"
   ],
   "pages": [
     {

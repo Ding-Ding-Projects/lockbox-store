@@ -332,7 +332,7 @@ module.exports = async function runE2E(win, app) {
     // Repository picker: lists repositories from the registry and checks access.
     await js(`document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('#lock-btn').hidden || document.querySelector('#lock-btn').click(); true`);
     await until(`!document.querySelector('#unlock-form').hidden`, 'unlock form');
-    await js(`(() => { const r = document.querySelector('#u-registry'); r.value = ${JSON.stringify(reg.host)}; document.querySelector('#u-repo').closest('.repo-field').querySelector('button').click(); return true; })()`);
+    await js(`(() => { const r = document.querySelector('#u-registry'); r.value = ${JSON.stringify(reg.host)}; document.querySelector('#u-repo').closest('.repo-field').querySelector(':scope > button').click(); return true; })()`);
     await until(`document.querySelector('#repo-dlg').open && document.querySelectorAll('#rp-list .rp-item:not(.skeleton)').length >= 2`, 'repository list');
     check('repository picker lists the registry repositories', await js(`/alice\\/catalog/.test(document.querySelector('#rp-list').textContent) && /alice\\/created/.test(document.querySelector('#rp-list').textContent)`), await js(`document.querySelector('#rp-list').textContent.slice(0, 200)`));
     await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).querySelector('button').click(); true`);
@@ -747,6 +747,10 @@ module.exports = async function runE2E(win, app) {
     check('every listed control has its own info button directly above it', giMissing.length === 0, giMissing.join(', '));
     const giUncovered = await js(`[...document.querySelectorAll('#view-settings .setting')].flatMap((tile) => [...tile.querySelectorAll('input, select, button, textarea')]).filter((c) => !c.closest('.gi-panel') && !c.matches('.gi-btn, .fold-btn, .fold-chip button, input[type=file]') && !c.closest('[data-guided]') && !c.closest('.ap-tile, #dn-hist')).map((c) => c.id || c.className || c.tagName)`);
     check('no settings control is left without an info button', giUncovered.length === 0, giUncovered.join(', '));
+    const giViews = await js(`(() => { const html = ${JSON.stringify(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'index.html'), 'utf8'))}; const doc = new DOMParser().parseFromString(html, 'text/html'); const covered = new Set(Object.values(window.GUIDES).flatMap((g) => g.covers || [])); const exempt = window.GUIDE_EXEMPT || {}; const out = []; for (const area of ['#view-store', '#view-builder', '#nc-panel', '#cl-dlg']) { for (const c of doc.querySelectorAll(area + ' input, ' + area + ' select, ' + area + ' button, ' + area + ' textarea')) { if (!c.id || c.type === 'file' || covered.has(c.id) || exempt[c.id] || c.getAttribute('role') === 'tab' || c.type === 'submit') continue; const live = document.getElementById(c.id); if (!live || !live.closest('[data-guided]')) out.push(c.id); } } return out; })()`);
+    check('no Store, Builder, notification or changelog control is left without an info button', giViews.length === 0, giViews.join(', '));
+    check('the notification and changelog close buttons are the only listed exemptions, each with a reason', await js(`Object.keys(window.GUIDE_EXEMPT).sort().join() === 'cl-close,nc-close' && Object.values(window.GUIDE_EXEMPT).every((r) => r[0].length > 10 && r[1].length > 2)`));
+    check('the Store tabs, sort and unlock button carry their own info buttons', await js(`['store-tabs', 'store-sort', 'unlock-submit', 'builder-tabs', 'cl-search', 'nc-search'].every((id) => !!document.querySelector('[data-guide-for="' + id + '"]'))`));
     check('info buttons are named for their control and start closed', await js(`(() => { const b = document.querySelector('[data-guide-for=language]'); const cs = getComputedStyle(b); return b.getAttribute('aria-label') === 'About Language' && b.getAttribute('aria-expanded') === 'false' && parseFloat(cs.width) >= 44 && parseFloat(cs.height) >= 44; })()`), await js(`(() => { const b = document.querySelector('[data-guide-for=language]'); const r = b.getBoundingClientRect(); return b.getAttribute('aria-label') + ' ' + b.getAttribute('aria-expanded') + ' ' + r.width + 'x' + r.height; })()`));
     await js(`document.querySelector('[data-guide-for=motion]').focus(); true`);
     await press('Space');
@@ -776,6 +780,14 @@ module.exports = async function runE2E(win, app) {
     await sleep(500);
     check('info buttons and open panels follow Cantonese', await js(`document.querySelector('[data-guide-for=language]').getAttribute('aria-label') === '關於語言' && /練習區/.test(document.querySelector('#gi-panel-pw-pick').textContent)`), await js(`document.querySelector('[data-guide-for=language]').getAttribute('aria-label')`));
     await js(`setSetting({ language: 'en' }); window.Guide.close('pw-pick', false); true`);
+    await js(`document.querySelector('.rail-item[data-view=builder]').click(); document.querySelector('#bt-publish')?.click(); true`);
+    await sleep(400);
+    const adminBefore = await js(`document.querySelector('#b-admin').checked`);
+    await js(`window.Guide.open('b-admin'); true`);
+    check('a guide outside Settings opens as a full-width section, never inside a label', await js(`(() => { const p = document.querySelector('#gi-panel-b-admin'); if (!p) return false; const view = document.querySelector('#view-builder').getBoundingClientRect(); return !p.closest('label') && p.getBoundingClientRect().width > view.width * 0.6 && document.querySelector('#b-admin').checked === ${adminBefore}; })()`), await js(`(() => { const p = document.querySelector('#gi-panel-b-admin'); return p ? p.parentElement.className + ' ' + Math.round(p.getBoundingClientRect().width) : 'no panel'; })()`));
+    await js(`document.querySelector('#gi-panel-b-admin .gi-play input').click(); true`);
+    check('the Builder playground leaves the real checkbox alone', await js(`document.querySelector('#b-admin').checked === ${adminBefore} && /Installs without asking/.test(document.querySelector('#gi-panel-b-admin .gi-result, #gi-panel-b-admin').textContent)`));
+    await js(`window.Guide.close('b-admin', false); document.querySelector('.rail-item[data-view=settings]').click(); true`);
     await sleep(300);
   } catch (err) {
     check('run completed', false, err.message);

@@ -5,7 +5,7 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "eca9b4f5d99c61bb63f20f86e5785911508c630a",
+  "generatedFrom": "1b18156d1ebd413fa71667116cf991940edaf0de",
   "versions": [
     {
       "version": "next",
@@ -33,6 +33,13 @@
           "category": "changed",
           "en": "Fold away search bars, filters and catalog statistics",
           "yue": "搜尋欄、篩選同目錄數字而家可以收埋。收埋咗嘅搜尋如果仲喺度篩緊， 會老實講出嚟，仲有個「清除」掣，唔會扮冇事。收埋嘅數字面板唔再留低 一大條空玻璃，睇落順眼好多。"
+        },
+        {
+          "sha": "1b18156d1ebd413fa71667116cf991940edaf0de",
+          "date": "2026-12-07T12:06:31-05:00",
+          "category": "added",
+          "en": "Add info buttons with guides above every Settings control",
+          "yue": "設定頁每個控制項上面都有個細資訊掣，撳開有解釋、步驟、例子同練習區。 練習區淨係玩樣本，真設定一粒塵都唔會郁。漏咗個控制項冇說明？單元測試 即刻紅燈。主題顏色揀選器差啲變咗摩天大廈，已經拉返落地。"
         }
       ]
     },

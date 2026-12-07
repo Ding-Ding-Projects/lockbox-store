@@ -2,7 +2,8 @@
 
 [Back to Appearance](README.md)
 
-Every control in Settings has a small info button directly above it. Pressing it opens an optional
+Every control in Settings, the Store, the Builder, the notification centre and the changelog has a
+small info button directly above it. Pressing it opens an optional
 panel beneath the control with:
 
 - what the control does, in plain words;
@@ -30,10 +31,24 @@ the panel throws it away, and reopening starts from the example again.
 
 ## Coverage
 
-The list of guides lives in `src/renderer/guides.js`. `test/guides.test.js` reads every control
-in the Settings page and fails when one has no guide, when a guide is missing a part, or when a
+Settings guides live in `src/renderer/guides.js`; Store, catalog, notification and changelog
+guides live in `src/renderer/guides-views.js`; the Builder's Publish form, the web store builder
+and the Store's Update all and Clear history live in `src/renderer/guides-builder.js`. `test/guides.test.js` reads every control in those
+five areas and fails when one has no guide, when a guide is missing a part, or when a
 guide's Cantonese is just its English repeated. The end-to-end test fails when a rendered button is
 missing or not directly above its control.
 
-Settings is covered in full. Info buttons for the Store, Builder, dialogs, notifications and
-changelog controls are not built yet; see the feature inventory.
+Settings, the Store (header, unlock form, tabs, sort, refresh, bulk bar and install queue), the
+Builder (tabs, catalog search, add, export, write access and bulk bar), the notification centre and
+the changelog are covered in full: 114 guides. That includes the whole Publish form (folder,
+command, vendor switch, arguments, presets, install options, test, package details, destination
+and Encrypt and publish) and the web store builder toolbar. A search box and its regular expression button share
+one guide, and so do a row of related buttons (argument presets, templates, preview widths).
+Outside Settings a guide opens as a full-width section under its row, never inside a label, so
+clicking the panel cannot change the real control. Two controls deliberately have no info button and are listed with the reason in
+`window.GUIDE_EXEMPT`: the notification centre and changelog close buttons, because a guide would
+only repeat their name.
+
+Not built yet: info buttons inside the other dialogs (first-run wizard, Docker sign-in, large file
+storage, create catalog, repository picker, test, screenshot, package editor and command palette);
+see the feature inventory.

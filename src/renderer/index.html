@@ -185,7 +185,7 @@
               <div class="row"><input id="vb-add" class="grow" spellcheck="false" data-i18n-placeholder="vbAdd" placeholder="Add an argument and press Enter, for example /norestart" aria-label="Add an argument"><button class="btn tonal" type="button" id="vb-add-btn" data-i18n="add">Add</button></div>
               <input id="b-args" hidden placeholder="/S" spellcheck="false" aria-labelledby="vb-args-lbl">
             </div>
-            <div class="presets" role="group" aria-label="Argument presets">
+            <div class="presets" role="group" aria-label="Argument presets" id="vb-presets">
               <button type="button" class="chip" data-args="/S">NSIS /S</button>
               <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-">Inno Setup</button>
               <button type="button" class="chip" data-args="/qn /norestart">MSI /qn</button>
@@ -238,7 +238,7 @@
         </section>
         <section id="btab-web" role="tabpanel" aria-labelledby="bt-web" hidden>
           <div class="wsb-bar">
-            <div class="seg" role="group" aria-label="Template">
+            <div class="seg" role="group" aria-label="Template" id="wsb-templates">
               <span class="muted wsb-seg-label" data-i18n="wsTemplate">Start from</span>
               <button type="button" class="chip" data-template="storefront" data-i18n="wsTplStorefront">Storefront</button>
               <button type="button" class="chip" data-template="minimal" data-i18n="wsTplMinimal">Minimal</button>
@@ -575,6 +575,8 @@
   <script src="vivid.js"></script>
   <script src="site-builder.js"></script>
   <script src="guides.js"></script>
+  <script src="guides-views.js"></script>
+  <script src="guides-builder.js"></script>
   <script src="guide.js"></script>
 </body>
 </html>

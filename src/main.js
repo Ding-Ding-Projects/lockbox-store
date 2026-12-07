@@ -919,6 +919,8 @@ async function captureAll(dir) {
     ['guide', `window.__capture('guide')`, null, 1400],
     ['guide-name', `window.__capture('guide-name')`, null, 1400],
     ['phone-guide', `window.__capture('guide')`, [390, 844], 1400],
+    ['guide-store', `window.__capture('guide-store')`, null, 1400],
+    ['guide-changelog', `window.__capture('guide-changelog')`, null, 1400],
   ];
   // LOCKBOX_CAPTURE_ONLY=name1,name2 refreshes just those captures.
   const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);

@@ -1024,6 +1024,8 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 @keyframes nc-in { from { opacity: 0; transform: translateX(24px); } }
 .nc-tools { gap: 6px; align-items: center; }
 .btn.danger { color: var(--error); }
+/* A filled danger button keeps readable text on its error fill; tonal ones stay error-coloured text. */
+.btn.danger:not(.tonal):not(.text) { background: var(--error); color: var(--on-error, #fff); }
 .nc-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 8px; align-content: start; flex: 1; }
 .nc-item { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 60%, transparent); }
 .nc-item.unread { border-color: color-mix(in oklab, hsl(var(--hue) 80% 60%) 55%, transparent); }
@@ -1306,6 +1308,9 @@ dialog.cl-dlg[open] { display: flex; }
 .fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
 .fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+/* The open toggle is a real round button too, never a bare arrow floating beside the search box. */
+.fold-btn:not(.fold-btn-text) { flex: none; border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; }
+.fold-btn:not(.fold-btn-text):hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
 .fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
   background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
@@ -1325,7 +1330,8 @@ dialog.cl-dlg[open] { display: flex; }
 
 /* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
 .gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
-.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide { align-items: stretch; }
+.setting .gi-wrap.gi-wide { min-width: 220px; }
 .gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
 .gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
   background: none; color: var(--muted); cursor: pointer; }
@@ -1368,6 +1374,12 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-wrap > :not(.gi-btn) { flex: none; }
 .gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
 .gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+.gi-wrap:has(> .fold-away) { display: none; }
+.gi-wrap:has(> .search-wrap) { flex: 1 1 260px; min-width: 0; max-width: 520px; align-items: stretch; }
+.gi-wrap > .search-wrap { max-width: none; min-width: 0; }
+.gi-wrap:has(> .search-wrap) > .gi-btn { align-self: flex-end; }
+label.sort:has(> .gi-wrap), label.inline-field:has(> .gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1403,7 +1415,7 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-j844s settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-j844s"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-oaxtz settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-oaxtz"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1414,7 +1426,7 @@ dialog.cl-dlg[open] { display: flex; }
           
           
           
-          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="dn-input" aria-expanded="false" aria-label="About App name" title="About App name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" data-guided="dn-input" value="Crate Shop"></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-save" aria-expanded="false" aria-label="About Save name" title="About Save name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="dn-save" type="button" data-guided="dn-save">Save name</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-reset" aria-expanded="false" aria-label="About Reset app name" title="About Reset app name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="dn-reset" type="button" data-guided="dn-reset">Reset to Lockbox Store</button></span></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 12:00 PM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (d827ff468133991a235031972a6690a3489f3c42)">d827ff4</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 12:00 PM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (99d8dc90cc0f2c93c72fd62b938eae8e8424c9b7)">99d8dc9</code></li></ol></details></div></div>
+          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="dn-input" aria-expanded="false" aria-label="About App name" title="About App name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" data-guided="dn-input" value="Crate Shop"></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-save" aria-expanded="false" aria-label="About Save name" title="About Save name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="dn-save" type="button" data-guided="dn-save">Save name</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-reset" aria-expanded="false" aria-label="About Reset app name" title="About Reset app name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="dn-reset" type="button" data-guided="dn-reset">Reset to Lockbox Store</button></span></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 12:32 PM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (7df0f6d6265cd648a047a20950c77b8c42fc10c7)">7df0f6d</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 12:32 PM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (a918f1755cccec85a8a23043e6aa5178b9a3f104)">a918f17</code></li></ol></details></div></div>
           
           
           
@@ -1468,6 +1480,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   
