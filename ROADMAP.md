@@ -48,7 +48,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 ## Phase 3: delivery
 
 - [x] `build.bat` and `build-installer.bat`; Squirrel.Windows installer built locally
-- [ ] Release workflow on GitHub Actions publishing the installer
+- [x] Release workflow on GitHub Actions publishing the installer: every push to main publishes a normal release with its own build tag (first one: v0.2.0-build.3)
 - [ ] Installer verified: install, launch, update, uninstall
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
