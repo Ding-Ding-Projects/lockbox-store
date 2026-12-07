@@ -583,6 +583,43 @@ module.exports = async function runE2E(win, app) {
     await js(`document.documentElement.dataset.motion = 'on'; true`);
     await press('Escape');
     check('Escape closes What is new', !(await js(`document.querySelector('#cl-dlg').open`)));
+    // App name: rename, change and reset, each its own commit in the app's local history; identity never moves.
+    const dataBefore = app.getPath('userData');
+    const histDir = require('node:path').join(dataBefore, 'history.git');
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
+    await sleep(300);
+    check('Settings has an App name field that starts on the shipped name', await js(`document.querySelector('#dn-input').placeholder === 'Lockbox Store' && document.querySelector('#dn-input').value === '' && document.querySelector('#dn-reset').disabled && /keep the name Lockbox Store/.test(document.querySelector('#dn-help').textContent)`));
+    await js(`{ const i = document.querySelector('#dn-input'); i.value = 'Crate Shop'; document.querySelector('#dn-save').click(); } true`);
+    await sleep(800);
+    check('saving a new name renames the window title', win.getTitle() === 'Crate Shop' && (await js(`document.title`)) === 'Crate Shop', win.getTitle());
+    check('the app introduces itself by the new name', await js(`document.querySelector('#cl-tile-help').textContent.startsWith('Crate Shop ') && window.i18n.t('welcome') === 'Welcome to Crate Shop' && window.i18n.t('cmApp') === 'Crate Shop'`), await js(`document.querySelector('#cl-tile-help').textContent`));
+    check('the explanation and reset button still name the shipped app', await js(`/keep the name Lockbox Store/.test(document.querySelector('#dn-help').textContent) && document.querySelector('#dn-reset').textContent === 'Reset to Lockbox Store' && !document.querySelector('#dn-reset').disabled`));
+    check('the rename was recorded before it was reported', await js(`/now called Crate Shop/.test(document.querySelector('#dn-msg').textContent)`) && require('node:fs').existsSync(histDir));
+    let dnHist = (await js(`window.lockbox.displayNameHistory()`)).value;
+    check('the rename is one commit in the local history', dnHist.length === 1 && dnHist[0].message === 'Rename the app to "Crate Shop"' && /^[0-9a-f]{40}$/.test(dnHist[0].sha), JSON.stringify(dnHist[0] || {}));
+    await js(`{ const i = document.querySelector('#dn-input'); i.value = 'Box'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } true`);
+    await sleep(800);
+    await js(`{ const i = document.querySelector('#dn-input'); i.value = 'Box'; document.querySelector('#dn-save').click(); } true`);
+    await sleep(600);
+    check('saving the same name again changes nothing and says so', await js(`/already the app's name/.test(document.querySelector('#dn-msg').textContent)`));
+    await js(`{ const i = document.querySelector('#dn-input'); i.value = 'x'.repeat(61); document.querySelector('#dn-save').click(); } true`);
+    await sleep(400);
+    check('a name over 60 characters is refused with a reason', await js(`/at most 60 characters/.test(document.querySelector('#dn-msg').textContent)`));
+    await js(`document.querySelector('#dn-reset').click(); true`);
+    await sleep(800);
+    dnHist = (await js(`window.lockbox.displayNameHistory()`)).value;
+    check('change and reset are their own commits, newest first', dnHist.map((h) => h.message).join(' | ') === 'Reset the app name to Lockbox Store | Change the app name from "Crate Shop" to "Box" | Rename the app to "Crate Shop"', dnHist.map((h) => h.message).join(' | '));
+    check('one action resets to the shipped name everywhere', win.getTitle() === 'Lockbox Store' && (await js(`window.i18n.t('welcome') === 'Welcome to Lockbox Store' && document.querySelector('#dn-input').value === '' && document.querySelector('#dn-reset').disabled`)));
+    check('renaming never moves the data folder or the app identity', app.getPath('userData') === dataBefore && app.getName() === require('../package.json').productName);
+    await js(`document.querySelector('#dn-hist').open = true; true`);
+    await sleep(500);
+    check('the name history shows every entry with its commit', await js(`document.querySelectorAll('#dn-list li').length === 3 && [...document.querySelectorAll('#dn-list .dn-sha')].every((c) => /^[0-9a-f]{7}$/.test(c.textContent))`));
+    let gitOk = true; let gitOut = '';
+    try { gitOut = require('node:child_process').execFileSync('git', ['--git-dir', histDir, 'log', '--format=%s'], { encoding: 'utf8' }); require('node:child_process').execFileSync('git', ['--git-dir', histDir, 'fsck', '--strict']); } catch (e) { gitOk = !/ENOENT/.test(String(e.code)) ? false : 'no git'; gitOut = e.message; }
+    check('ordinary Git reads and verifies the name history', gitOk === 'no git' || (gitOk && gitOut.trim().split('\n').length === 3), gitOut.slice(0, 120));
+    await js(`window.i18n.applyLanguage('yue'); window.displayNameView.sync(); true`);
+    check('the App name tile speaks Cantonese', await js(`document.querySelector('#dn-reset').textContent === '還原做 Lockbox Store'`));
+    await js(`window.i18n.applyLanguage('en'); window.displayNameView.sync(); true`);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

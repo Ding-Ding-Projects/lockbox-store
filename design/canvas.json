@@ -513,6 +513,22 @@
       "w": 390,
       "x": 7530,
       "y": 0
+    },
+    "VividDisplayName.dc.html": {
+      "h": 880,
+      "page": "about",
+      "title": "App name: rename the app you see, with its local name history",
+      "w": 1360,
+      "x": 4520,
+      "y": 0
+    },
+    "VividPhoneDisplayName.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "App name on a narrow phone window",
+      "w": 390,
+      "x": 8520,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -595,7 +611,9 @@
     "sticky-vividphonecontextmenu",
     "sticky-vividchangelog",
     "sticky-vividchangelogcalendar",
-    "sticky-vividphonechangelog"
+    "sticky-vividphonechangelog",
+    "sticky-vividdisplayname",
+    "sticky-vividphonedisplayname"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1169,6 +1187,22 @@
       "w": 320,
       "x": 7960,
       "y": 0
+    },
+    "sticky-vividdisplayname": {
+      "fill": "yellow",
+      "page": "about",
+      "text": "Settings, App name changes the name the app shows you in its window title, About, menus and messages. Reset brings back Lockbox Store in one action. Every rename and reset is first recorded as its own commit in a local history inside the app data folder, listed under Name history. The data folder, installer, updates and reports keep the shipped name.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5920,
+      "y": 0
+    },
+    "sticky-vividphonedisplayname": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the name field takes the full width and both buttons are 44 px tall.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 8950,
+      "y": 0
     }
   },
   "order": [
@@ -1235,7 +1269,9 @@
     "VividPhoneContextMenu.dc.html",
     "VividChangelog.dc.html",
     "VividChangelogCalendar.dc.html",
-    "VividPhoneChangelog.dc.html"
+    "VividPhoneChangelog.dc.html",
+    "VividDisplayName.dc.html",
+    "VividPhoneDisplayName.dc.html"
   ],
   "pages": [
     {

@@ -1,0 +1,116 @@
+{
+  "what": "Published release v0.2.19 installed on a fresh Windows 11 Enterprise evaluation virtual machine (VMware Workstation), reset to its clean snapshot first; the app then updated itself from the public GitHub releases, was reopened, and was uninstalled",
+  "date": "2026-12-07",
+  "proofKind": "fresh-host (virtual machine). This is separate from, and does not replace, proof on the maintainer's own computer.",
+  "installer": {
+    "release": "v0.2.19",
+    "file": "LockboxStoreSetup.exe",
+    "sha256": "75c6f79edaf19166de2da9ef8fc0399062abc60642f60d71b8575d2e6ba1b314"
+  },
+  "steps": [
+    {
+      "phase": "before install",
+      "at": "2026-12-07T04:51:24.2202451-05:00",
+      "appFolders": [],
+      "packages": [],
+      "runningFrom": [],
+      "windowTitles": [],
+      "startShortcut": false,
+      "command": false,
+      "rootExists": false
+    },
+    {
+      "phase": "install",
+      "exitCode": 0,
+      "seconds": 24,
+      "at": "2026-12-07T04:53:10.0644242-05:00",
+      "appFolders": [
+        "app-0.2.19"
+      ],
+      "packages": [
+        "SquirrelTemp",
+        ".betaId",
+        "lockbox_store-0.2.19-full.nupkg",
+        "lockbox_store-0.2.22-full.nupkg",
+        "RELEASES"
+      ],
+      "runningFrom": [
+        "app-0.2.19"
+      ],
+      "windowTitles": [
+        "Lockbox Store"
+      ],
+      "startShortcut": true,
+      "command": true,
+      "rootExists": true
+    },
+    {
+      "phase": "background update check, 150 s later",
+      "at": "2026-12-07T04:55:44.3974114-05:00",
+      "appFolders": [
+        "app-0.2.19",
+        "app-0.2.22"
+      ],
+      "packages": [
+        "SquirrelTemp",
+        ".betaId",
+        "lockbox_store-0.2.22-full.nupkg",
+        "RELEASES"
+      ],
+      "runningFrom": [
+        "app-0.2.19"
+      ],
+      "windowTitles": [
+        "Lockbox Store"
+      ],
+      "startShortcut": true,
+      "command": true,
+      "rootExists": true,
+      "result": "v0.2.22 downloaded and staged next to v0.2.19 while v0.2.19 kept running"
+    },
+    {
+      "phase": "reopen from the installed launcher",
+      "exitCode": 0,
+      "at": "2026-12-07T10:49:00.9676815-05:00",
+      "appFolders": [
+        "app-0.2.19",
+        "app-0.2.22"
+      ],
+      "packages": [
+        "SquirrelTemp",
+        ".betaId",
+        "lockbox_store-0.2.22-full.nupkg",
+        "RELEASES"
+      ],
+      "runningFrom": [
+        "app-0.2.22"
+      ],
+      "windowTitles": [
+        "Lockbox Store"
+      ],
+      "startShortcut": true,
+      "command": true,
+      "rootExists": true,
+      "result": "the app now runs from app-0.2.22: the staged update was applied on restart"
+    },
+    {
+      "phase": "uninstall (Update.exe --uninstall -s)",
+      "exitCode": 0,
+      "at": "2026-12-07T10:50:12.9125567-05:00",
+      "appFolders": [
+        "app-0.2.22"
+      ],
+      "packages": [],
+      "runningFrom": [],
+      "windowTitles": [],
+      "startShortcut": false,
+      "command": false,
+      "rootExists": true,
+      "result": "Start menu shortcut, command and packages removed. What stayed is what Squirrel.Windows itself leaves after an uninstall: a .dead marker, Update.exe, and inside app-0.2.22 only squirrel.exe and v8_context_snapshot.bin (a file still locked at uninstall time). Squirrel deletes a folder marked .dead the next time it runs. No Lockbox Store process was left running."
+    }
+  ],
+  "notes": [
+    "The first attempt at the reopen and uninstall steps started them through cmd /c, which the VMware guest tools refused (vmrun exit -1); those two steps were run again with absolute paths on the same machine, without resetting it. The install and update steps are from the first attempt.",
+    "No credentials and no personal data were placed in the virtual machine."
+  ]
+}

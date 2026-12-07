@@ -5,13 +5,28 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "022ed53cb672c2d342be6883d435e28b50db4dc3",
+  "generatedFrom": "8de22948d0dde29d4096fddc59ac5c467dbdde7b",
   "versions": [
     {
-      "version": "next",
-      "tag": "",
-      "released": "",
-      "dateSource": "none",
+      "version": "0.2.22",
+      "tag": "v0.2.22",
+      "released": "2026-12-07T09:31:44Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "8de22948d0dde29d4096fddc59ac5c467dbdde7b",
+          "date": "2026-12-07T04:29:10-05:00",
+          "category": "added",
+          "en": "Add the changelog viewer: every version, linked to its commit",
+          "yue": "更新紀錄終於有自己個窗：每個版本、每項改動都連住做嗰個改動，連唔到嘅連結 寫都唔准寫。搜尋有正則，日期可以打可以揀，打到一半唔會當你打錯晒、成段 刪走。匯出嘅檔案連範圍同改動編號都齊，拎去邊度都追得返。笑話滑桿未起好， 所以呢度暫時冇得跟，老實講。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.21",
+      "tag": "v0.2.21",
+      "released": "2026-12-07T09:12:28Z",
+      "dateSource": "release",
       "entries": [
         {
           "sha": "022ed53cb672c2d342be6883d435e28b50db4dc3",

@@ -21,6 +21,19 @@ const squirrel = require('./core/squirrel');
 const { createUpdater } = require('./core/updates');
 const { createBuildWatch } = require('./core/build-watch');
 const reminder = require('./core/reminder');
+const localGit = require('./core/local-git');
+
+// The shipped name is the app's identity: its data folder, installer, package ids and update feed
+// derive from constants, never from the name the person chose to see. Diagnostics use it too.
+const SHIPPED_NAME = 'Lockbox Store';
+const historyDir = () => path.join(app.getPath('userData'), 'history.git');
+const HISTORY_AUTHOR = { name: SHIPPED_NAME, email: 'history@lockbox-store.local' };
+function cleanDisplayName(v) {
+  const n = String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
+  if (n.length > 60) throw new Error('The name can be at most 60 characters.');
+  return n === SHIPPED_NAME ? '' : n;
+}
+const shownName = () => loadSettings().displayName || SHIPPED_NAME;
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -65,6 +78,7 @@ function loadSettings() {
   const s = { ...DEFAULTS, ...readJson(settingsPath(), {}) };
   s.appearance = accent.clean(s.appearance);
   s.appearanceHistory = accent.cleanHistory(s.appearanceHistory);
+  s.displayName = typeof s.displayName === 'string' ? s.displayName.slice(0, 60) : '';
   return s;
 }
 
@@ -242,6 +256,34 @@ function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents
 
 function registerIpc() {
   handle('settings:get', async () => ({ settings: loadSettings(), hasSaved: Object.keys(loadSecrets()), protectedStorage: safeStorage.isEncryptionAvailable() }));
+  // Renaming the app: every rename, change and reset is first recorded as its own commit in the
+  // app's local history repository; only then is the new name saved and reported. If the history
+  // cannot be written, the name stays as it was and the error says so.
+  handle('display-name:set', async ({ name }) => {
+    const next = cleanDisplayName(name);
+    const before = loadSettings().displayName || '';
+    if (next === before) return { name: next, shown: next || SHIPPED_NAME, shipped: SHIPPED_NAME, unchanged: true };
+    const message = !next ? `Reset the app name to ${SHIPPED_NAME}` : before ? `Change the app name from "${before}" to "${next}"` : `Rename the app to "${next}"`;
+    let commit;
+    try {
+      commit = await localGit.commit(historyDir(), { files: { 'display-name.json': JSON.stringify({ name: next, shipped: SHIPPED_NAME }, null, 2) + '\n' }, message, author: HISTORY_AUTHOR });
+    } catch (err) {
+      throw new Error(`The name was not changed, because its history could not be recorded (${err.message}).`);
+    }
+    const st = { ...readJson(settingsPath(), {}), displayName: next };
+    await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
+    await fsp.writeFile(settingsPath(), JSON.stringify(st, null, 2));
+    if (win && !win.isDestroyed()) win.setTitle(shownName());
+    return { name: next, shown: next || SHIPPED_NAME, shipped: SHIPPED_NAME, commit, message };
+  });
+  handle('display-name:history', async () => {
+    const list = await localGit.log(historyDir(), { limit: 30 }).catch(() => []);
+    return list.map((c) => {
+      let n = '';
+      try { n = JSON.parse(c.files['display-name.json'] || '{}').name || ''; } catch { /* unreadable entry */ }
+      return { sha: c.sha, time: c.time, message: c.message, name: n };
+    });
+  });
   handle('settings:set', async (patch) => {
     const next = await saveSettings(patch);
     if (updater && Object.prototype.hasOwnProperty.call(patch || {}, 'autoUpdate')) updater.schedule(next.autoUpdate !== false);
@@ -800,6 +842,10 @@ async function captureAll(dir) {
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
+    // Last on purpose: these make real renames in the capture's own data folder, so every
+    // earlier screen still shows the shipped name.
+    ['display-name', `window.__capture('display-name')`, null, 2500],
+    ['phone-display-name', `window.__capture('display-name')`, [390, 844], 2500],
   ];
   // LOCKBOX_CAPTURE_ONLY=name1,name2 refreshes just those captures.
   const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);
@@ -830,7 +876,7 @@ function createWindow() {
     minWidth: 360,
     minHeight: 560,
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    title: 'Lockbox Store',
+    title: shownName(),
     backgroundColor: '#1b1b1f',
     autoHideMenuBar: true,
     webPreferences: { backgroundThrottling: !capture, additionalArguments: process.env.LOCKBOX_CAPTURE ? ['--lockbox-capture'] : process.env.LOCKBOX_E2E ? ['--lockbox-e2e'] : [], preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },

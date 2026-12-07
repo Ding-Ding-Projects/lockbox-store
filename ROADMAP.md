@@ -65,6 +65,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [ ] Filter fields inside drop-down lists
 - [x] Changelog viewer: every released version from the real history, commit links checked by build.bat, search with its regex builder, presets, typed dates, calendar, copy and export
 - [ ] Changelog viewer: follow the joke-level sliders once they exist
+- [x] Rename the app: App name in Settings, every screen and the window title, reset, local Git history of every rename
+- [ ] Rename the app: password-protected history manager (search, compare, restore, retention, export)
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

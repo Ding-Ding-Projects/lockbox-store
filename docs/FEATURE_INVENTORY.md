@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 6. Partial: 34. Not applicable: 1. Not started: 92.
+Summary: 133 features. Finished: 6. Partial: 35. Not applicable: 1. Not started: 91.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Summary: 133 features. Finished: 6. Partial: 34. Not applicable: 1. Not started:
 | `narration` | Not started | |
 | `action-sound-effects` | Partial | Success and failure tones with a Settings switch |
 | `scheduled-settings` | Not started | |
-| `display-name` | Not started | |
+| `display-name` | Partial | Settings, App name renames the app on every screen and the window title, in English and Cantonese, with reset to the shipped name, a 60-character limit and the installed identity unchanged; every rename is committed to a local Git history first and listed newest first ([docs](features/about/app-name.md)). Missing: the password-protected history manager (search, compare, restore, retention, export). |
 | `adhd-modes` | Not started | |
 | `dim-sum` | Not started | |
 | `dim-sum-photo-source` | Not started | |
@@ -109,7 +109,7 @@ Summary: 133 features. Finished: 6. Partial: 34. Not applicable: 1. Not started:
 | `install-on-path` | Partial | The installer adds a lockbox-store command in the per-user WindowsApps folder, and uninstall removes it |
 | `local-installer-release` | Not started | |
 | `self-signing` | Not started | |
-| `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update. Verified on a fresh machine: v0.2.12 downloaded and staged v0.2.13. Applying on restart not yet exercised |
+| `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update. Verified on a fresh machine with the published v0.2.19 installer: it downloaded and staged v0.2.22 by itself within 150 s, and reopening the app ran v0.2.22 (docs/evidence/release-lifecycle-v0.2.19-2026-12-07.json) |
 | `app-icon` | Partial | Lock icon from design/system/app-icon.svg on the window, the executable and the installer; not yet seen on an installed copy |
 | `installer-builder` | Not started | A full visual installer builder (Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extractor, zip) with converters and install tests. The shared implementation lives in a private repository and cannot be copied into this public one; it needs a public package or release to reuse, or its own public implementation |
 | `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |

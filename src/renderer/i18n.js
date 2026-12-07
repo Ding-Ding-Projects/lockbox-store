@@ -124,6 +124,19 @@ const STRINGS = {
   cmPalette: ["Command palette", "指令面板"],
   cmExportCsv: ["Export package list as CSV", "匯出軟件清單做 CSV"],
   cmCopied: ["Copied.", "複製咗。"],
+  dnSetting: ["App name", "程式名稱"],
+  dnHelp: ["The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name {shipped}.", "呢個程式顯示俾你睇嘅名：視窗標題、關於、選單同佢自己嘅訊息。淨係你見到嘅名會變，資料夾、安裝程式、更新同你寄出嘅報告都繼續用 {shipped}。"],
+  dnLabel: ["App name", "程式名稱"],
+  dnSave: ["Save name", "儲存名稱"],
+  dnReset: ["Reset to {shipped}", "還原做 {shipped}"],
+  dnSaved: ["The app is now called {name}. Recorded in its name history.", "程式而家叫 {name}。已經記錄喺名稱紀錄。"],
+  dnResetDone: ["The app name is back to {shipped}. Recorded in its name history.", "程式名稱還原做 {shipped}。已經記錄喺名稱紀錄。"],
+  dnSame: ["That is already the app's name.", "呢個已經係程式嘅名。"],
+  dnTooLong: ["The name can be at most 60 characters.", "名稱最多 60 個字。"],
+  dnHistory: ["Name history", "名稱紀錄"],
+  dnHistoryHelp: ["Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.", "每次改名同還原都係本機紀錄入面獨立嘅一項，存喺呢個程式嘅資料夾，永遠唔會離開呢部電腦。"],
+  dnHistoryEmpty: ["No renames yet.", "未改過名。"],
+  dnShippedNote: ["Shown as {shipped}", "顯示做 {shipped}"],
   clSetting: ["About and what's new", "關於同更新內容"],
   clSettingHelp: ["Lockbox Store {v}. Every released version and what changed in it, each linked to the change that made it.", "Lockbox Store {v}。每個發佈過嘅版本同佢改咗乜，每項都連住做嗰個改動。"],
   clOpen: ["What's new", "更新內容"],
@@ -684,12 +697,17 @@ const STRINGS = {
 };
 
 let currentLang = 'en';
+// The name the person chose for the app replaces the shipped name wherever the app introduces itself.
+// Strings that must keep the shipped name use the {shipped} placeholder, filled after this step.
+const SHIPPED_NAME = 'Lockbox Store';
+let displayName = '';
+function named(s) { return displayName ? s.split(SHIPPED_NAME).join(displayName) : s; }
 function t(key) {
   const s = STRINGS[key];
   if (!s) return key;
-  if (currentLang === 'yue') return s[1];
-  if (currentLang === 'both') return `${s[0]} · ${s[1]}`;
-  return s[0];
+  if (currentLang === 'yue') return named(s[1]);
+  if (currentLang === 'both') return named(`${s[0]} · ${s[1]}`);
+  return named(s[0]);
 }
 function applyLanguage(lang) {
   currentLang = lang || 'en';
@@ -699,7 +717,8 @@ function applyLanguage(lang) {
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
 }
 function tf(key, vars = {}) {
-  return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : k === 'shipped' ? SHIPPED_NAME : m));
 }
-window.i18n = { t, tf, applyLanguage, lang: () => currentLang };
+function setDisplayName(name) { displayName = String(name || '').trim(); applyLanguage(currentLang); document.title = displayName || SHIPPED_NAME; }
+window.i18n = { t, tf, applyLanguage, lang: () => currentLang, setDisplayName, displayName: () => displayName || SHIPPED_NAME, SHIPPED_NAME };
 })();

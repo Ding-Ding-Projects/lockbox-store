@@ -656,3 +656,19 @@ dialog.cl-dlg[open] { display: flex; }
   .cl-entry { flex-wrap: wrap; }
   .cl-actions .btn { min-height: 44px; }
 }
+
+/* ---------- App name: rename the app the person sees, with its local name history ---------- */
+.dn-tile .dn-body { flex: 1 1 100%; min-width: 0; }
+.dn-row { gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.dn-row input { flex: 1 1 220px; min-width: 0; max-width: 420px; }
+.dn-msg { margin: 6px 0 0; min-height: 1.2em; font-size: 12px; color: var(--muted); }
+.dn-msg.bad { color: var(--error); }
+.dn-hist { margin-top: 6px; }
+.dn-hist summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.dn-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.dn-list li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13px; padding: 4px 8px; border-radius: 10px; background: color-mix(in oklab, var(--on-surface) 4%, transparent); }
+.dn-list li strong { overflow-wrap: anywhere; }
+.dn-when { color: var(--muted); font-size: 12px; }
+.dn-sha { margin-left: auto; font-size: 11px; color: var(--muted); }
+.dn-empty { color: var(--muted); }
+@media (max-width: 560px) { .dn-row input { max-width: none; flex-basis: 100%; } .dn-row .btn { min-height: 44px; } }

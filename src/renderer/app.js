@@ -114,6 +114,7 @@ function applySettings() {
   window.appearance?.sync(s.appearance, s.appearanceHistory);
   window.comingSoon?.sync();
   window.changelogView?.sync();
+  window.displayNameView?.sync();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1457,6 +1458,7 @@ const COMMANDS = [
   ['Language: 廣東話', () => setSetting({ language: 'yue' })],
   ['Language: both', () => setSetting({ language: 'both' })],
   ['Show first-run guide', () => openWizard()],
+  ['Rename the app (App name)', () => { show('settings'); $('#dn-input').focus(); }],
   ["What's new: the changelog of every version", () => window.changelogView?.open()],
 ];
 function openPalette() {
@@ -1908,6 +1910,15 @@ if (api.isCapture) {
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
     if ($('#cl-dlg').open) $('#cl-dlg').close();
+    if (what === 'display-name') {
+      show('settings'); const q = $('#settings-search'); q.value = 'app name'; q.dispatchEvent(new Event('input'));
+      // Real renames, recorded in the capture's own throwaway data folder.
+      return (async () => {
+        if (window.i18n.displayName() !== 'Crate Shop') { await window.displayNameView.save('Pantry'); await window.displayNameView.save('Crate Shop'); }
+        $('#dn-hist').open = true;
+        $('#toasts').replaceChildren();
+      })();
+    }
     if (what === 'changelog' || what === 'changelog-calendar') {
       show('settings');
       const cv = window.changelogView; cv.open(); $('#cl-cal').hidden = true; $('#cl-cal-btn').setAttribute('aria-expanded', 'false');

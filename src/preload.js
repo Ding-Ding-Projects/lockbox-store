@@ -78,6 +78,8 @@ contextBridge.exposeInMainWorld('lockbox', {
   onCreateProgress: (fn) => on('create:progress', fn),
   openExternal: (url) => invoke('shell:open-external', { url }),
   exportChangelog: (o) => invoke('changelog:export', o),
+  setDisplayName: (name) => invoke('display-name:set', { name }),
+  displayNameHistory: () => invoke('display-name:history'),
   appVersion: () => invoke('app:version'),
   editCommand: (cmd) => invoke('edit:command', { cmd }),
   copyText: (text) => invoke('clipboard:write', { text }),

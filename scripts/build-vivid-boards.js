@@ -77,6 +77,10 @@ const BOARDS = [
     note: 'Search and the date range work together. The calendar jumps by month and year, picks a first and last day, marks days that have changes, and works fully from the keyboard. A half-typed or impossible date is reported inline and the typed text is kept.\nTry: accent and dark Tweaks.' },
   { file: 'VividPhoneChangelog.dc.html', screen: 'phone-changelog', page: 'phone', w: 390, h: 844, title: 'What is new on a narrow phone window',
     note: 'At 390 px the dialog fills the window, the date fields take a full row each and every action button is 44 px tall.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividDisplayName.dc.html', screen: 'display-name', page: 'about', title: 'App name: rename the app you see, with its local name history',
+    note: 'Settings, App name changes the name the app shows you in its window title, About, menus and messages. Reset brings back Lockbox Store in one action. Every rename and reset is first recorded as its own commit in a local history inside the app data folder, listed under Name history. The data folder, installer, updates and reports keep the shipped name.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividPhoneDisplayName.dc.html', screen: 'phone-display-name', page: 'phone', w: 390, h: 844, title: 'App name on a narrow phone window',
+    note: 'At 390 px the name field takes the full width and both buttons are 44 px tall.\nTry: accent and dark Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];
