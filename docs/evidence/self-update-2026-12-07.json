@@ -1,0 +1,31 @@
+{
+  "what": "Launch and self-update on a fresh Windows 11 Enterprise evaluation virtual machine (VMware Workstation 26.0.1), reset to a clean snapshot first",
+  "date": "2026-12-07",
+  "installed": "v0.2.12 from the GitHub release (commit f45c327)",
+  "installerSha256": "b57b4e71c8e046fe3659377dcf8223707ba5d52a6ecd151edd54a72a1ebc0972",
+  "newerRelease": "v0.2.13 (commit 09e85f4), already published when the app started",
+  "result": {
+    "at": "2026-12-07T02:52:03.2818998-05:00",
+    "installExit": 0,
+    "afterInstall": [
+      "app-0.2.12"
+    ],
+    "launchedProcesses": 4,
+    "launchedWindowTitle": "Lockbox Store",
+    "appFoldersAfterWait": [
+      "app-0.2.12",
+      "app-0.2.13"
+    ],
+    "packages": [
+      ".betaId",
+      "lockbox_store-0.2.12-full.nupkg",
+      "lockbox_store-0.2.13-full.nupkg",
+      "RELEASES"
+    ],
+    "secondsWaited": 62
+  },
+  "notes": [
+    "The app was launched through its Start menu launcher and showed its window and first-run guide.",
+    "Within 62 seconds it downloaded 0.2.13 and staged app-0.2.13; applying it on restart was not exercised."
+  ]
+}

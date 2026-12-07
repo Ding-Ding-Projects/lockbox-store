@@ -53,9 +53,10 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] `build.bat` and `build-installer.bat`; Squirrel.Windows installer built locally
 - [x] Release workflow on GitHub Actions publishing the installer: every push to main publishes a normal release with its own build tag (first one: v0.2.0-build.3)
 - [x] Installer handles its install, update and uninstall events: Start menu and desktop shortcuts, a `lockbox-store` command on PATH, no window during setup, and removal of both (verified on a fresh Windows 11 virtual machine: docs/evidence/installer-lifecycle-2026-12-07.json)
-- [ ] Installer verified: the app launching after install on a fresh machine
+- [x] Installer verified: the app launches after install on a fresh machine (docs/evidence/self-update-2026-12-07.json)
 - [x] Automatic updates built: Settings switch, Check now, Restart to update; each build gets its own version (0.2.<build>)
-- [ ] Automatic update from one published release to the next verified on a fresh machine
+- [x] Automatic update from one published release to the next: v0.2.12 downloaded and staged v0.2.13 on a fresh machine within a minute (applying it on restart not yet exercised)
+- [ ] App icon: the window and taskbar still show the default Electron icon
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

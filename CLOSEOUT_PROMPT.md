@@ -17,13 +17,13 @@ Done and verified (2026-12-07):
 - Screenshots recaptured in light and dark.
 
 Not verified or not built:
-- App launch after install on a fresh machine; an automatic update between two published
-  releases; real Docker Hub publish and install; real GitHub second destination; Start with
+- Applying a downloaded update on restart (download and staging verified); the app still uses the
+  default Electron icon; real Docker Hub publish and install; real GitHub second destination; Start with
   Docker on real Docker Desktop; administrator-consent installs.
 - One WMI-based unit test hung on the development machine because WMI stopped answering.
-- Feature inventory: 132 items, 4 finished, 28 partial, 1 not applicable, 99 not started.
+- Feature inventory: see docs/FEATURE_INVENTORY.md for current counts.
 - Owner decision needed on rewriting the message of commit 81308fd.
 
-Next safe steps: verify a self-update between two new releases on a fresh machine, real Docker
-Hub round trip, then the feature inventory.
+Next safe steps: app icon, Restart to update check, real Docker Hub round trip, then the
+feature inventory.
 ````

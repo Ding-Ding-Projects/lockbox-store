@@ -105,12 +105,12 @@ Summary: 132 features. Finished: 4. Partial: 28. Not applicable: 1. Not started:
 | `interactive-setup` | Not started | |
 | `dependency-fetcher` | Not started | |
 | `bundled-dependencies` | Not started | |
-| `squirrel-installer` | Partial | Squirrel.Windows installer from Electron Forge. The app handles the install, update and uninstall events (shortcuts, the lockbox-store command, no window during setup) |
+| `squirrel-installer` | Partial | Squirrel.Windows installer; install, update and uninstall events handled; install, launch, update and uninstall verified on a fresh Windows 11 virtual machine (docs/evidence). Not signed |
 | `install-on-path` | Partial | The installer adds a lockbox-store command in the per-user WindowsApps folder, and uninstall removes it |
 | `local-installer-release` | Not started | |
 | `self-signing` | Not started | |
-| `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update; each build has its own version |
-| `app-icon` | Not started | |
+| `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update. Verified on a fresh machine: v0.2.12 downloaded and staged v0.2.13. Applying on restart not yet exercised |
+| `app-icon` | Not started | The window and taskbar show the default Electron icon |
 | `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |
 | `release-timing` | Not started | |
 | `release-line-counts` | Not started | |

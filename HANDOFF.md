@@ -17,7 +17,8 @@ The visual layer covers every screen, the remaining plain controls were redesign
 
 ### Not verified yet
 
-- The app launching after install on a fresh machine, and an automatic update from one published release to the next.
+- Applying a downloaded update on restart (v0.2.12 downloaded and staged v0.2.13 on a fresh machine, see docs/evidence/self-update-2026-12-07.json; the app launch was verified in the same run).
+- The window and taskbar still use the default Electron icon.
 - After uninstall, the `app-0.2.99` folder was still present 20 seconds later; Squirrel normally removes it once its processes exit. Not re-checked.
 - Publishing to and installing from real Docker Hub; the second destination against the real GitHub service; Start with Docker on Docker Desktop; a real vendor installer that needs administrator consent.
 - One unit test that counts processes through WMI hung on the development machine because its WMI service stopped answering; every other test passed.
@@ -26,7 +27,7 @@ The visual layer covers every screen, the remaining plain controls were redesign
 
 ### Next steps
 
-1. After two releases with the new version scheme, install the older one on a fresh machine and confirm it updates itself.
+1. Give the app its own icon, and exercise Restart to update on a fresh machine.
 2. Run a real publish and install against a Docker Hub repository.
 3. Work through `docs/FEATURE_INVENTORY.md`.
 
