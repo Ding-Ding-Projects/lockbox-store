@@ -19,19 +19,20 @@ Settings has an **Accent colour** row. The accent is not only the button colour:
 | Setting | Range | Default |
 | --- | --- | --- |
 | One lap takes | 2 to 60 seconds | 8 seconds |
-| Direction | Forward or Backward | Forward |
+| Direction | Forward, Backward, or Bounce (there and back) | Forward |
+| Colours | Full rainbow, Warm, Cool, or Choose a range (from hue and to hue, 0 to 360°) | Full rainbow |
 | Colourfulness | 20 to 100% | 70% |
 | Brightness | -15 to +15 | 0 |
 | Change | Smooth, or Stepped (12 steps per lap) | Smooth |
 
-**Reset rainbow** puts these back to their defaults. The strip above the settings shows the colours the rainbow passes through.
+**Reset rainbow** puts these back to their defaults. The strip above the settings shows the colours the rainbow passes through. Forward and Backward start again at the beginning of the range after each lap; Bounce travels back and forth.
 
 With Motion off, or with Windows reduced motion, the rainbow rests on one colour. It is a CSS animation of a single hue value, so it costs no script time.
 
 ## Storage and safety
 
-The choice is saved in `settings.json`. The main process accepts only the known fields, a six-digit hex colour and numbers within the ranges above, so an edited settings file cannot inject styles.
+The choice is saved in `settings.json`. Older settings files are filled in with the defaults. The main process accepts only the known fields, a six-digit hex colour and numbers within the ranges above, so an edited settings file cannot inject styles. The colour maths (cleaning, conversions, the rainbow span and the hue at any point of a lap) lives in `src/core/accent.js`, shared by the main process and the window and covered by `test/accent.test.js`.
 
 ## Verification
 
-`test/e2e.js` picks a preset and checks the derived hue, types a colour into the picker, switches to the rainbow and reads the saved settings back. It also checks that Settings and the Store show no stray `null` or `undefined` text.
+`test/e2e.js` picks a preset and checks the derived hue, types a colour into the picker, switches to the rainbow, chooses Bounce and Cool, and reads the saved settings back. It also checks that Settings and the Store show no stray `null` or `undefined` text.

@@ -496,7 +496,7 @@ dialog.lightbox img { max-width: 100%; max-height: 78vh; border-radius: var(--r-
 
 /* ---------- Accent: every token follows one hue ---------- */
 @property --hue { syntax: '<number>'; inherits: true; initial-value: 218; }
-:root { --hue: 218; --h0: 218; --sat: 58; --lo: 0; --lap: 8; --dir: normal; }
+:root { --hue: 218; --h0: 218; --hfrom: 0; --hto: 360; --sat: 58; --lo: 0; --lap: 8; --dir: normal; }
 :root[data-accent] {
   --primary: hsl(var(--hue) calc(var(--sat) * 1%) calc(40% + var(--lo) * 1%)); --on-primary: #fff;
   --primary-container: hsl(var(--hue) calc(var(--sat) * 1%) 90%); --on-primary-container: hsl(var(--hue) calc(var(--sat) * 1%) 14%);
@@ -520,7 +520,7 @@ dialog.lightbox img { max-width: 100%; max-height: 78vh; border-radius: var(--r-
     --outline: hsl(var(--hue) 6% 30%);
   }
 }
-@keyframes hue-lap { from { --hue: var(--h0); } to { --hue: calc(var(--h0) + 360); } }
+@keyframes hue-lap { from { --hue: var(--hfrom); } to { --hue: var(--hto); } }
 :root[data-accent="rainbow"] { animation: hue-lap calc(var(--lap) * 1s) linear infinite; animation-direction: var(--dir); }
 :root[data-accent="rainbow"][data-rainbow-steps="on"] { animation-timing-function: steps(12, jump-none); }
 :root[data-motion="off"][data-accent="rainbow"] { animation: none; }

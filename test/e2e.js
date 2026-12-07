@@ -208,9 +208,11 @@ module.exports = async function runE2E(win, app) {
     await js(`(() => { const h = document.querySelector('#s-accent .ap-hex'); h.value = '#00aa88'; h.dispatchEvent(new Event('change')); return true; })()`);
     await js(`document.querySelector('#s-accent .ap-sw-rainbow').click(); true`);
     await until(`document.documentElement.dataset.accent === 'rainbow' && !!document.querySelector('#s-accent .ap-rainbow')`, 'rainbow');
+    await js(`[...document.querySelectorAll('#s-accent .ap-rainbow .seg button')].find((b) => b.textContent === 'Bounce').click(); true`);
+    await js(`[...document.querySelectorAll('#s-accent .ap-rainbow .seg button')].find((b) => b.textContent === 'Cool').click(); true`);
     await new Promise((r) => setTimeout(r, 600));
     const ap = JSON.parse(await js(`window.lockbox.getSettings().then((r) => JSON.stringify(r.value.settings.appearance))`));
-    check('the picker colour and the rainbow are saved', ap.mode === 'rainbow' && ap.color === '#00aa88' && ap.lap === 8, JSON.stringify(ap));
+    check('the picker colour and the rainbow are saved', ap.mode === 'rainbow' && ap.color === '#00aa88' && ap.lap === 8 && ap.dir === 'alternate' && ap.range === 'cool' && (await js(`getComputedStyle(document.documentElement).animationDirection`)) === 'alternate', JSON.stringify(ap));
     await js(`document.querySelector('#s-accent .ap-sw[aria-label="#2f5fb3"]').click(); true`);
     const strayNull = `/(^|\\n)\\s*(null|undefined)\\s*(\\n|$)/.test(document.querySelector('#main').innerText)`;
     const settingsNull = await js(strayNull);

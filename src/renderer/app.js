@@ -1767,7 +1767,7 @@ if (api.isCapture) {
       onUnlocked();
     } else show({ 'builder-test': 'builder', signin: 'settings', create: 'builder', repos: 'store', 'accent-custom': 'settings', 'accent-rainbow': 'settings' }[what] || what);
     state.settings.appearance = what === 'accent-custom' ? { ...window.appearance.DEFAULT, mode: 'custom', color: '#c2187a' }
-      : what === 'accent-rainbow' ? { ...window.appearance.DEFAULT, mode: 'rainbow', color: '#1b6b52', lap: 12, sat: 80 } : { ...window.appearance.DEFAULT };
+      : what === 'accent-rainbow' ? { ...window.appearance.DEFAULT, mode: 'rainbow', color: '#1b6b52', lap: 12, sat: 80, dir: 'alternate', range: 'custom', from: 300, to: 60 } : { ...window.appearance.DEFAULT };
     window.appearance.sync(state.settings.appearance);
     if (what.startsWith('accent-')) $('#s-accent').closest('.setting').scrollIntoView({ block: 'center' });
     if (what === 'builder' || what === 'builder-test') {

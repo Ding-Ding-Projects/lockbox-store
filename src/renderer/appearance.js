@@ -3,39 +3,11 @@
 // Every colour token is derived from one hue and saturation, so the whole app follows the accent.
 (() => {
   const PRESETS = ['#2f5fb3', '#1b6b52', '#8a4b0f', '#6b3fa0', '#b3261e', '#006874', '#7d5260', '#4a6400'];
-  const DEFAULT = { mode: 'preset', color: '#2f5fb3', lap: 8, dir: 'normal', sat: 70, light: 0, stepped: false };
+  const A = window.Accent;
+  const { DEFAULT, hexToHsl, hsvToHex, hexToHsv } = A;
+  const norm = A.clean;
   const root = document.documentElement;
-
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(+n) ? +n : lo));
-  function norm(a) {
-    const v = { ...DEFAULT, ...(a && typeof a === 'object' ? a : {}) };
-    return {
-      mode: ['preset', 'custom', 'rainbow'].includes(v.mode) ? v.mode : 'preset',
-      color: /^#[0-9a-f]{6}$/i.test(v.color) ? v.color.toLowerCase() : DEFAULT.color,
-      lap: clamp(v.lap, 2, 60), dir: v.dir === 'reverse' ? 'reverse' : 'normal',
-      sat: clamp(v.sat, 20, 100), light: clamp(v.light, -15, 15), stepped: Boolean(v.stepped),
-    };
-  }
-  function hexToHsl(hex) {
-    const n = parseInt(hex.slice(1), 16); const r = (n >> 16) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
-    const max = Math.max(r, g, b); const min = Math.min(r, g, b); const l = (max + min) / 2; const d = max - min;
-    let h = 0; let s = 0;
-    if (d) {
-      s = d / (1 - Math.abs(2 * l - 1));
-      h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      h = (h * 60 + 360) % 360;
-    }
-    return { h, s: s * 100, l: l * 100 };
-  }
-  function hsvToHex(h, s, v) {
-    const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
-    return `#${[f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('')}`;
-  }
-  function hexToHsv(hex) {
-    const n = parseInt(hex.slice(1), 16); const r = (n >> 16) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
-    const max = Math.max(r, g, b); const d = max - Math.min(r, g, b);
-    return { h: hexToHsl(hex).h, s: max ? d / max : 0, v: max };
-  }
 
   // Applies the accent to the root element. The rainbow is a CSS animation of --hue, so motion settings still win.
   function apply(a) {
@@ -46,6 +18,9 @@
     root.style.setProperty('--h0', String(Math.round(h)));
     root.style.setProperty('--sat', String(Math.round(v.mode === 'rainbow' ? v.sat : Math.max(28, Math.min(s, 90)))));
     root.style.setProperty('--lo', String(v.mode === 'rainbow' ? v.light : 0));
+    const span = A.rainbowSpan(v);
+    root.style.setProperty('--hfrom', String(span.from));
+    root.style.setProperty('--hto', String(span.to));
     root.style.setProperty('--lap', String(v.lap));
     root.style.setProperty('--dir', v.dir);
     root.dataset.rainbowSteps = v.stepped ? 'on' : 'off';
@@ -113,19 +88,26 @@
       el('label', { class: 'ap-hexrow' }, el('span', {}, 'Hex'), hexIn)));
   }
 
+  let strip;
+  function paintStrip() { if (strip) strip.style.background = `linear-gradient(to right, ${A.stripStops(cur, 9).join(', ')})`; }
   function rainbowPanel() {
+    strip = el('div', { class: 'ap-strip', 'aria-hidden': 'true' });
+    queueMicrotask(paintStrip);
     return el('div', { class: 'ap-rainbow' },
-      el('div', { class: 'ap-strip', 'aria-hidden': 'true' }),
+      strip,
       range(t('apLap'), 2, 60, 1, cur.lap, ' s', (v) => saveSoon({ lap: v })),
-      el('div', { class: 'ap-row' }, el('span', {}, t('apDir')), seg([['normal', t('apForward')], ['reverse', t('apBackward')]], cur.dir, (v) => save({ dir: v }), t('apDir'))),
+      el('div', { class: 'ap-row' }, el('span', {}, t('apDir')), seg([['normal', t('apForward')], ['reverse', t('apBackward')], ['alternate', t('apBounce')]], cur.dir, (v) => save({ dir: v }), t('apDir'))),
+      el('div', { class: 'ap-row' }, el('span', {}, t('apColours')), seg([['full', t('apFull')], ['warm', t('apWarm')], ['cool', t('apCool')], ['custom', t('apChoose')]], cur.range, (v) => save({ range: v }), t('apColours'))),
+      cur.range === 'custom' ? range(t('apFrom'), 0, 360, 1, cur.from, '°', (v) => saveSoon({ from: v })) : null,
+      cur.range === 'custom' ? range(t('apTo'), 0, 360, 1, cur.to, '°', (v) => saveSoon({ to: v })) : null,
       range(t('apSat'), 20, 100, 1, cur.sat, '%', (v) => saveSoon({ sat: v })),
       range(t('apLight'), -15, 15, 1, cur.light, '', (v) => saveSoon({ light: v })),
       el('div', { class: 'ap-row' }, el('span', {}, t('apFlow')), seg([[false, t('apSmooth')], [true, t('apStepped')]], cur.stepped, (v) => save({ stepped: v }), t('apFlow'))),
       el('p', { class: 'hint' }, t('apRainbowNote')),
-      el('button', { type: 'button', class: 'btn text', onclick: () => save({ lap: DEFAULT.lap, dir: DEFAULT.dir, sat: DEFAULT.sat, light: DEFAULT.light, stepped: DEFAULT.stepped }) }, t('apResetRainbow')));
+      el('button', { type: 'button', class: 'btn text', onclick: () => { const { mode, color } = cur; save({ ...DEFAULT, mode, color }); } }, t('apResetRainbow')));
   }
 
-  function syncLive() { if (liveSwatch) liveSwatch.title = cur.mode === 'rainbow' ? t('apRainbow') : cur.color; }
+  function syncLive() { paintStrip(); if (liveSwatch) liveSwatch.title = cur.mode === 'rainbow' ? t('apRainbow') : cur.color; }
 
   function render() {
     const box = document.getElementById('s-accent');
@@ -148,7 +130,7 @@
   }
 
   window.appearance = {
-    apply, norm, PRESETS, DEFAULT, hexToHsl, hsvToHex,
+    apply, norm, PRESETS, DEFAULT,
     sync(a) { if (inFlight > 0) return; cur = norm(a); apply(cur); if (!document.getElementById('s-accent')?.contains(document.activeElement)) render(); },
   };
   apply(DEFAULT);

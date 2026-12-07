@@ -16,6 +16,7 @@ const { runInstaller } = require('./core/runner');
 const { listTree } = require('./core/tar');
 const cheapLfs = require('./core/cheap-lfs');
 const webstore = require('./core/webstore');
+const accent = require('./core/accent');
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -36,7 +37,7 @@ const DEFAULTS = {
   lfsRepository: '',
   lfsPrefix: '',
   lfsPrefer: false,
-  appearance: { mode: 'preset', color: '#2f5fb3', lap: 8, dir: 'normal', sat: 70, light: 0, stepped: false },
+  appearance: { ...accent.DEFAULT },
 };
 
 let win;
@@ -47,7 +48,11 @@ function readJson(p, fallback) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
 }
 
-function loadSettings() { return { ...DEFAULTS, ...readJson(settingsPath(), {}) }; }
+function loadSettings() {
+  const s = { ...DEFAULTS, ...readJson(settingsPath(), {}) };
+  s.appearance = accent.clean(s.appearance);
+  return s;
+}
 
 // Remembers the last repositories used, newest first, for the repository picker.
 async function rememberRepo(registry, repository) {
@@ -59,16 +64,7 @@ async function rememberRepo(registry, repository) {
 }
 
 // Accepts only known appearance fields within range, so a bad file or message cannot inject CSS.
-function cleanAppearance(a) {
-  const d = DEFAULTS.appearance; const v = a && typeof a === 'object' ? a : {};
-  const num = (x, lo, hi, def) => (Number.isFinite(+x) ? Math.min(hi, Math.max(lo, +x)) : def);
-  return {
-    mode: ['preset', 'custom', 'rainbow'].includes(v.mode) ? v.mode : d.mode,
-    color: /^#[0-9a-f]{6}$/i.test(v.color) ? String(v.color).toLowerCase() : d.color,
-    lap: num(v.lap, 2, 60, d.lap), dir: v.dir === 'reverse' ? 'reverse' : 'normal',
-    sat: num(v.sat, 20, 100, d.sat), light: num(v.light, -15, 15, d.light), stepped: Boolean(v.stepped),
-  };
-}
+const cleanAppearance = (a) => accent.clean(a);
 
 async function saveSettings(patch) {
   const allowed = Object.keys(DEFAULTS);

@@ -39,7 +39,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Add an app from the Store or the Builder catalog; Edit this app and New version from an app's Store page
 - [x] Web store builder: pages, 10 block types, drag-and-drop layers, rich inspector, live preview with the real catalog, undo and redo, import and export, templates
 - [x] Web store hosting: generated server, Dockerfile and compose file, passcode sign-in, verified downloads, Test it here and Start with Docker with network links
-- [x] Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction, colourfulness, brightness and smooth or stepped settings; every colour token follows the accent
+- [x] Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (forward, backward, bounce), colour range (full, warm, cool or chosen), colourfulness, brightness and smooth or stepped settings; every colour token follows the accent
 - [x] Motion: page transitions, ripples, list entrances and real switches, all stopped by Motion off or reduced motion
 - [x] Screenshots refreshed in light and dark themes
 - [ ] Web store started with Docker on a real Docker Desktop install (the e2e run uses Test it here)
