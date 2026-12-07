@@ -35,6 +35,9 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Full catalog encryption: password-derived catalog tag that looks like a package tag, no labels or annotations, padded layer sizes, wrong-password detection, migration from the older fixed tag
 - [x] Install only: close anything the installer starts when it finishes (all installer types, also when elevated)
 - [x] Rich option controls: folder and file browsers with common locations, token editors with on/off toggles and suggestions
+- [x] Screenshots: up to 8 per app, metadata removed, encrypted and padded; gallery and viewer in the Store; editing in the Builder and edit dialog
+- [x] Add an app from the Store or the Builder catalog; Edit this app and New version from an app's Store page
+- [ ] Screenshots copied to the second destination
 
 ## Phase 3: delivery
 

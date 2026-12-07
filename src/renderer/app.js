@@ -148,6 +148,9 @@ function onUnlocked() {
   $('#unlock-form').hidden = true;
   $('#store-body').hidden = false;
   $('#lock-btn').hidden = false;
+  // Each catalog is its own store: its name is the heading.
+  $('#store-h').removeAttribute('data-i18n');
+  $('#store-h').textContent = state.catalog.name || t('store');
   $('#catalog-status').textContent = `${state.catalog.name} · ${state.settings.repository} · updated ${new Date(state.catalog.updatedAt).toLocaleString('en-GB', { hour12: false })}`;
   renderList();
   renderCatalog();
@@ -161,6 +164,8 @@ $('#lock-btn').addEventListener('click', async () => {
   $('#store-body').hidden = true;
   $('#unlock-form').hidden = false;
   $('#lock-btn').hidden = true;
+  $('#store-h').setAttribute('data-i18n', 'store');
+  $('#store-h').textContent = t('store');
   $('#catalog-status').textContent = t('locked');
   state.picked.clear();
   state.catPicked.clear();
@@ -222,6 +227,7 @@ function renderDetail() {
   box.append(
     el('div', { class: 'detail-head' }, avatar(p.name), el('div', {}, el('h2', {}, p.name), el('p', { class: 'muted' }, `${p.publisher || 'Unknown publisher'} · ${p.id}`))),
     el('p', {}, p.description || 'No description.'),
+    galleryFor(p),
     el('dl', { class: 'facts' },
       el('dt', {}, 'Version'), el('dd', {}, p.version),
       el('dt', {}, 'Download'), el('dd', {}, fmtBytes(p.size)),
@@ -234,7 +240,9 @@ function renderDetail() {
     inst(p).requiresAdmin ? el('p', { class: 'chip warnchip' }, 'Requires administrator: Windows will ask for your consent.') : null,
     el('div', { class: 'row' },
       el('button', { class: 'btn filled', id: 'install-btn', onclick: () => doInstall(p), disabled: state.installing ? true : false }, hasUpdate(p) ? t('update') : state.installed.packages[p.id] ? t('reinstall') : t('install')),
-      el('button', { class: 'btn tonal', id: 'save-btn', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: state.installing ? true : false }, t('downloadOnly'))),
+      el('button', { class: 'btn tonal', id: 'save-btn', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: state.installing ? true : false }, t('downloadOnly')),
+      el('button', { class: 'btn text', id: 'detail-edit', type: 'button', onclick: () => openEdit(p), title: t('editAppHint') }, t('editApp')),
+      el('button', { class: 'btn text', id: 'detail-newver', type: 'button', onclick: () => { show('builder'); newVersion(p); } }, t('newVersion'))),
     el('ol', { class: 'stages', id: 'install-stages', hidden: true }),
   );
 }
@@ -710,9 +718,92 @@ pathRow.addEventListener('drop', (e) => {
   e.preventDefault();
   pathRow.classList.remove('drop');
   const f = e.dataTransfer.files[0];
-  const p = f && (window.webUtils?.getPathForFile?.(f) || f.path);
+  const p = f && (api.pathForFile?.(f) || f.path);
   if (p) scanFolder(p); else toast('Type or paste the folder path, or use Browse.');
 });
+
+
+// ---------- screenshots ----------
+// One editor drives both the Builder and the Edit dialog. Items are either new
+// picks ({token, preview}) or shots already in the catalog ({shot}).
+function shotEditor(box) {
+  const ed = { items: [], box };
+  const add = (picked) => {
+    const room = 8 - ed.items.length;
+    if (picked.length > room) toast(t('shotsMax'), 'error');
+    ed.items.push(...picked.slice(0, Math.max(0, room)).map((p) => ({ token: p.token, preview: p.preview, caption: '', name: p.name, width: p.width, height: p.height })));
+    render();
+  };
+  const pick = async () => { try { add(await call(api.pickShots())); } catch (err) { toast(err.message, 'error'); } };
+  const move = (i, d) => { const j = i + d; if (j < 0 || j >= ed.items.length) return; [ed.items[i], ed.items[j]] = [ed.items[j], ed.items[i]]; render(); $$('.shot', box)[j]?.querySelector(d < 0 ? '.mv-l' : '.mv-r')?.focus(); };
+  function render() {
+    const tiles = ed.items.map((it, i) => {
+      const img = el('img', { alt: it.caption || it.name || `Screenshot ${i + 1}`, src: it.preview || '' });
+      if (!it.preview && it.shot) loadShot(it.shot).then((u) => { it.preview = u; img.src = u; }).catch(() => { img.alt = t('shotUnavailable'); });
+      return el('figure', { class: 'shot', style: `--i:${i}` },
+        el('button', { class: 'shot-view', type: 'button', onclick: () => openLightbox(ed.items.map((x) => ({ src: x.preview, caption: x.caption, shot: x.shot })), i), 'aria-label': `View screenshot ${i + 1}` }, img),
+        el('input', { class: 'shot-cap', value: it.caption, maxlength: '140', placeholder: t('shotCaption'), 'aria-label': `Caption for screenshot ${i + 1}`, oninput: (e) => { it.caption = e.target.value; } }),
+        el('div', { class: 'shot-acts' },
+          el('button', { class: 'icon-btn mv-l', type: 'button', disabled: i === 0, onclick: () => move(i, -1), 'aria-label': `Move screenshot ${i + 1} earlier`, title: 'Move earlier' }, '‹'),
+          el('span', { class: 'muted' }, it.width ? `${it.width}×${it.height}` : ''),
+          el('button', { class: 'icon-btn mv-r', type: 'button', disabled: i === ed.items.length - 1, onclick: () => move(i, 1), 'aria-label': `Move screenshot ${i + 1} later`, title: 'Move later' }, '›'),
+          el('button', { class: 'icon-btn danger-text', type: 'button', onclick: () => { ed.items.splice(i, 1); render(); }, 'aria-label': `Remove screenshot ${i + 1}`, title: 'Remove' }, '✕')));
+    });
+    const zone = el('button', { class: 'shot-drop', type: 'button', onclick: pick, hidden: ed.items.length >= 8 },
+      el('span', { class: 'big', 'aria-hidden': 'true' }, '＋'), el('span', {}, t('shotsAdd')), el('small', { class: 'muted' }, t('shotsDrop')));
+    box.replaceChildren(...tiles, zone);
+  }
+  box.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); box.classList.add('drop'); } });
+  box.addEventListener('dragleave', () => box.classList.remove('drop'));
+  box.addEventListener('drop', async (e) => {
+    e.preventDefault(); box.classList.remove('drop');
+    const paths = [...e.dataTransfer.files].map((f) => api.pathForFile?.(f) || '').filter(Boolean);
+    if (!paths.length) return;
+    try { add(await call(api.shotsFromPaths(paths))); } catch (err) { toast(err.message, 'error'); }
+  });
+  ed.reset = (existing = []) => { ed.items = existing.map((s) => ({ shot: s, caption: s.caption || '', width: s.width, height: s.height })); render(); };
+  ed.render = render;
+  render();
+  return ed;
+}
+const shotUrls = new Map();
+async function loadShot(shot) {
+  if (!shotUrls.has(shot.digest)) shotUrls.set(shot.digest, call(api.getShot({ shot, repository: state.settings.repository })).catch((err) => { shotUrls.delete(shot.digest); throw err; }));
+  return shotUrls.get(shot.digest);
+}
+let lb = { list: [], i: 0 };
+async function showLightbox() {
+  const it = lb.list[lb.i];
+  $('#shot-cap').textContent = it.caption || '';
+  $('#shot-n').textContent = `${lb.i + 1} / ${lb.list.length}`;
+  $('#shot-prev').disabled = lb.i === 0;
+  $('#shot-next').disabled = lb.i === lb.list.length - 1;
+  const img = $('#shot-img');
+  img.alt = it.caption || `Screenshot ${lb.i + 1}`;
+  img.src = it.src || '';
+  if (!it.src && it.shot) { try { it.src = await loadShot(it.shot); img.src = it.src; } catch { img.alt = t('shotUnavailable'); } }
+}
+function openLightbox(list, i) { lb = { list, i }; $('#shot-dlg').showModal(); showLightbox(); }
+$('#shot-prev').addEventListener('click', () => { if (lb.i > 0) { lb.i -= 1; showLightbox(); } });
+$('#shot-next').addEventListener('click', () => { if (lb.i < lb.list.length - 1) { lb.i += 1; showLightbox(); } });
+$('#shot-close').addEventListener('click', () => $('#shot-dlg').close());
+$('#shot-dlg').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') { $('#shot-prev').click(); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { $('#shot-next').click(); e.preventDefault(); }
+});
+$('#shot-dlg').addEventListener('click', (e) => { if (e.target === $('#shot-dlg')) $('#shot-dlg').close(); });
+const builderShots = shotEditor($('#b-shots'));
+const editShots = shotEditor($('#e-shots'));
+function resetShots() { builderShots.reset([]); }
+function galleryFor(p) {
+  if (!p.screenshots?.length) return null;
+  const list = p.screenshots.map((s) => ({ shot: s, caption: s.caption }));
+  return el('div', { class: 'gallery', role: 'list', 'aria-label': t('shotsH') }, ...p.screenshots.map((s, i) => {
+    const img = el('img', { alt: s.caption || `${p.name} screenshot ${i + 1}`, loading: 'lazy' });
+    loadShot(s).then((u) => { img.src = u; list[i].src = u; }).catch(() => { img.alt = t('shotUnavailable'); });
+    return el('button', { class: 'gal-item', type: 'button', role: 'listitem', style: `--i:${i}`, onclick: () => openLightbox(list, i), 'aria-label': `Open ${s.caption || `screenshot ${i + 1}`}` }, img, s.caption ? el('span', { class: 'gal-cap' }, s.caption) : null);
+  }));
+}
 
 const PUBLISH_STAGES = [['catalog-check', 'Check catalog password'], ['pack', 'Pack files'], ['encrypt', 'Encrypt'], ['upload', 'Upload'], ['catalog', 'Update catalog']];
 const MIRROR_STAGE = ['mirror', 'Copy to second destination'];
@@ -745,6 +836,7 @@ $('#builder-form').addEventListener('submit', async (e) => {
       command: $('#b-command').value.trim(), args: $('#b-args').value.trim(),
       requiresAdmin: $('#b-admin').checked, noLaunch: $('#b-nolaunch').checked, successCodes: $('#b-codes').value,
     },
+    screenshots: builderShots.items.filter((s) => s.token).map((s) => ({ token: s.token, caption: s.caption.trim() })),
   };
   try {
     await setSetting({ registry: input.registry, repository: input.repository, pushUser: input.pushUser });
@@ -755,6 +847,7 @@ $('#builder-form').addEventListener('submit', async (e) => {
     takeover(true, `${out.entry.name} ${out.entry.version} ${t('published')}`, [
       ['Repository', input.repository], ['Upload size', fmtBytes(out.entry.size)], ['Files', String(out.entry.fileCount)],
       ['Time taken', fmtMs(Date.now() - start)], ['Finished', clock()],
+      out.entry.screenshots?.length ? ['Screenshots', String(out.entry.screenshots.length)] : null,
       out.entry.commandInPackage ? null : ['Note', `"${out.entry.command}" is not a file in the folder, so it will run as a program on the target computer.`],
       out.entry.mirror ? ['Second destination', `${out.entry.mirror.repository} · ${out.entry.mirror.parts.length} part(s), verified`] : null,
       out.mirrorError ? ['Second destination', `Not copied: ${out.mirrorError} Use Copy everything now in Settings to try again.`] : null,
@@ -990,7 +1083,7 @@ function renderCatalog() {
         el('button', { class: 'btn text', type: 'button', onclick: () => runQueue([{ entry: p, mode: 'save' }]), disabled: Boolean(state.installing), 'aria-label': `${t('download')} ${p.name}` }, t('download')),
         el('button', { class: 'btn text danger-text', type: 'button', onclick: () => openRemove([p]), 'aria-label': `${t('remove')} ${p.name}` }, t('remove')))));
   });
-  $('#mgr-rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: '9', class: 'muted' }, state.catalog.packages.length ? t('noMatch') : t('emptyCatalog')))]));
+  $('#mgr-rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: '9', class: 'muted' }, state.catalog.packages.length ? t('noMatch') : [t('emptyCatalog'), ' ', el('button', { class: 'btn filled', type: 'button', onclick: addApp }, t('addApp'))]))]));
   labelCells($('#mgr-table'));
   const n = state.catPicked.size;
   $('#mgr-bulk').hidden = !n;
@@ -1019,6 +1112,24 @@ async function exportList(format) {
 }
 $('#mgr-export').addEventListener('click', () => exportList('csv'));
 $('#mgr-export-json').addEventListener('click', () => exportList('json'));
+
+// Start a brand-new app for the catalog: an empty publish form, focused on the folder.
+function addApp() {
+  show('builder');
+  setBuilderTab('publish');
+  for (const id of ['#b-name', '#b-id', '#b-publisher', '#b-desc', '#b-command', '#b-version', '#b-folder']) $(id).value = '';
+  delete $('#b-id').dataset.touched;
+  setArgs('');
+  $('#b-admin').checked = false;
+  $('#b-nolaunch').checked = false;
+  $('#b-codes').value = '0 3010';
+  if (typeof resetShots === 'function') resetShots();
+  updatePreview();
+  $('#b-folder').focus();
+  toast(t('addAppToast'));
+}
+$('#mgr-add').addEventListener('click', addApp);
+$('#store-add').addEventListener('click', addApp);
 
 function newVersion(p) {
   const r = inst(p);
@@ -1053,6 +1164,7 @@ function openEdit(p) {
   $('#e-codes').value = r.successCodes.join(' ');
   $('#e-admin').checked = r.requiresAdmin;
   $('#e-nolaunch').checked = Boolean(r.noLaunch);
+  editShots.reset(p.screenshots || []);
   $('#e-published').textContent = `Published with: ${p.command} ${p.args}`.trim() + (p.requiresAdmin ? ' (as administrator)' : '');
   $('#e-err').textContent = '';
   $('#e-history').replaceChildren(...(p.history?.length ? p.history.map((h) => el('li', {},
@@ -1073,8 +1185,21 @@ $('#edit-form').addEventListener('submit', async (e) => {
       ...writeCreds(), id: editing.id,
       changes: { name: $('#e-name').value, publisher: $('#e-publisher').value, description: $('#e-desc').value, command: $('#e-command').value.trim(), args: $('#e-args').value.trim(), successCodes: $('#e-codes').value, requiresAdmin: $('#e-admin').checked, noLaunch: $('#e-nolaunch').checked },
     }));
+    let catalog = out.catalog;
+    const before = (editing.screenshots || []).map((s) => `${s.tag}|${s.caption || ''}`).join(',');
+    const after = editShots.items.map((s) => (s.token ? `new:${s.token}` : `${s.shot.tag}|${s.caption.trim()}`)).join(',');
+    if (before !== after) {
+      const items = editShots.items;
+      const shotsOut = await call(api.setShots({
+        ...writeCreds(), id: editing.id,
+        keep: items.filter((s) => s.shot).map((s) => ({ tag: s.shot.tag, caption: s.caption.trim() })),
+        add: items.filter((s) => s.token).map((s) => ({ token: s.token, caption: s.caption.trim() })),
+        order: (() => { let n = 0; return items.map((s) => (s.token ? `a:${n++}` : `k:${s.shot.tag}`)); })(),
+      }));
+      catalog = shotsOut.catalog;
+    }
     $('#edit-dlg').close();
-    afterChange(out.catalog);
+    afterChange(catalog);
     toast(tf('savedEdit', { name: out.entry.name }));
   } catch (err) { $('#e-err').textContent = err.message; } finally { btn.disabled = false; }
 });

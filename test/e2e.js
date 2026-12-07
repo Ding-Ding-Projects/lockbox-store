@@ -148,6 +148,55 @@ module.exports = async function runE2E(win, app) {
     await until(`document.querySelector('#vb-result').classList.contains('bad')`, 'failing test', 60000);
     check('a failing exit code is reported', await js(`/7/.test(document.querySelector('#vb-result').textContent)`), await js(`document.querySelector('#vb-result').textContent.replace(/\\s+/g, ' ')`));
 
+    // Add an app from the Store, with screenshots, then see them in the Store gallery.
+    await js(`document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('#store-add').click(); true`);
+    check('Add an app opens an empty publish form', await js(`!document.querySelector('#view-builder').hidden && !document.querySelector('#btab-publish').hidden && document.querySelector('#b-name').value === '' && document.querySelector('#b-folder').value === ''`));
+    const gsrc = path.join(work, 'gamma');
+    await fsp.mkdir(gsrc);
+    await fsp.writeFile(path.join(gsrc, 'install.cmd'), `@echo off\r\nexit /b 0\r\n`);
+    const { nativeImage } = require('electron');
+    const pngPaths = [];
+    for (const [i, rgb] of [[0, [200, 40, 120]], [1, [30, 160, 90]]]) {
+      const w = 320; const h = 200; const buf = Buffer.alloc(w * h * 4);
+      for (let k = 0; k < w * h; k += 1) { buf[k * 4] = rgb[2]; buf[k * 4 + 1] = rgb[1]; buf[k * 4 + 2] = rgb[0]; buf[k * 4 + 3] = 255; }
+      const file = path.join(work, `shot-${i}.png`);
+      await fsp.writeFile(file, nativeImage.createFromBitmap(buf, { width: w, height: h }).toPNG());
+      pngPaths.push(file);
+    }
+    await js(`(async () => {
+      const set = (s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input')); };
+      const f = document.querySelector('#b-folder'); f.value = ${JSON.stringify(gsrc)}; f.dispatchEvent(new Event('change'));
+      set('#b-name', 'Gamma Tool'); set('#b-id', 'gamma'); set('#b-version', '1.0.0'); set('#b-publisher', 'E2E');
+      set('#b-registry', ${JSON.stringify(reg.host)}); set('#b-repo', 'alice/catalog'); set('#b-user', ${JSON.stringify(reg.user)}); set('#b-token', ${JSON.stringify(reg.token)}); set('#b-password', 'e2e password');
+      const r = await window.lockbox.shotsFromPaths(${JSON.stringify(pngPaths)});
+      if (!r.ok) throw new Error(r.error.message);
+      builderShots.items.push(...r.value.map((p, i) => ({ token: p.token, preview: p.preview, caption: i === 0 ? 'Gamma main window' : '', width: p.width, height: p.height })));
+      builderShots.render();
+      return true; })()`);
+    await until(`document.querySelector('#b-command').value === 'install.cmd'`, 'gamma folder scan');
+    check('screenshot editor shows two tiles with previews', await js(`document.querySelectorAll('#b-shots .shot').length === 2 && document.querySelector('#b-shots .shot img').src.startsWith('data:image/')`));
+    await js(`document.querySelector('#builder-form').requestSubmit(); true`);
+    await until(`!document.querySelector('#takeover').hidden`, 'publish with screenshots', 90000);
+    check('publishing with screenshots succeeds', await js(`document.querySelector('#takeover').classList.contains('success') && /Screenshots/.test(document.querySelector('#to-facts').textContent)`), await js(`document.querySelector('#to-title').textContent + ' ' + document.querySelector('#to-facts').textContent + ' ' + document.querySelector('#b-err').textContent`));
+    await js(`document.querySelector('#to-close').click(); true`);
+    const withShots = (await lockbox.readCatalog(writer, 'alice/catalog', 'e2e password')).packages.find((x) => x.id === 'gamma');
+    check('catalog lists the screenshots with their caption', withShots?.screenshots?.length === 2 && withShots.screenshots[0].caption === 'Gamma main window', JSON.stringify(withShots?.screenshots));
+    check('no screenshot pixels or captions in the registry in the clear', [...reg.blobs.values()].every((b) => !b.includes(Buffer.from('Gamma main window'))));
+    await js(`document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('[data-stab=all]').click(); [...document.querySelectorAll('#pkg-list .pkg')].find((p) => /Gamma/.test(p.textContent)).click(); true`);
+    await until(`document.querySelectorAll('#detail .gal-item img').length === 2 && [...document.querySelectorAll('#detail .gal-item img')].every((i) => i.src.startsWith('data:image/'))`, 'store gallery', 30000);
+    check('Store detail shows the decrypted screenshots', true);
+    check('Store detail offers Edit this app and New version', await js(`!!document.querySelector('#detail-edit') && !!document.querySelector('#detail-newver')`));
+    await js(`document.querySelector('#detail .gal-item').click(); true`);
+    await until(`document.querySelector('#shot-dlg').open && document.querySelector('#shot-img').src.startsWith('data:image/')`, 'lightbox');
+    await js(`document.querySelector('#shot-next').click(); true`);
+    check('lightbox opens and steps to the next screenshot', await js(`document.querySelector('#shot-n').textContent === '2 / 2' && document.querySelector('#shot-prev').disabled === false`));
+    await js(`document.querySelector('#shot-dlg').close(); document.querySelector('#detail-edit').click(); true`);
+    await until(`document.querySelector('#edit-dlg').open && document.querySelectorAll('#e-shots .shot').length === 2`, 'edit dialog screenshots');
+    await js(`(() => { document.querySelectorAll('#e-shots .shot .danger-text')[1].click(); const c = document.querySelector('#e-shots .shot-cap'); c.value = 'Renamed caption'; c.dispatchEvent(new Event('input')); document.querySelector('#edit-form').requestSubmit(document.querySelector('#e-save')); return true; })()`);
+    await until(`!document.querySelector('#edit-dlg').open`, 'edit save', 60000);
+    const edited = (await lockbox.readCatalog(writer, 'alice/catalog', 'e2e password')).packages.find((x) => x.id === 'gamma');
+    check('edit removes a screenshot and renames another', edited?.screenshots?.length === 1 && edited.screenshots[0].caption === 'Renamed caption', JSON.stringify(edited?.screenshots));
+
     // Quick sign-in from a saved docker login, then assisted creation of a new catalog.
     const dcfg = path.join(work, 'docker');
     await fsp.mkdir(dcfg);

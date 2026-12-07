@@ -2,7 +2,7 @@
 // Electron main process: owns the window, settings, protected secrets and all
 // registry, encryption and install work. The renderer only talks through IPC.
 
-const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -161,6 +161,36 @@ async function syncMirrorCatalog(password, catalog) {
   try { await lockbox.syncCatalogMirror({ lfs: m.lfs, password, catalog, repo: loadSettings().repository }); return null; } catch (err) { return err.message; }
 }
 
+// Screenshots picked in the Builder: re-encoded here (which also drops camera and
+// location metadata), kept in memory, and referred to from the window by token.
+const shotStore = new Map();
+const shotCache = new Map();
+async function prepareShot(file) {
+  const raw = await fsp.readFile(file);
+  if (raw.length > 40 * 1024 * 1024) throw new Error(`${path.basename(file)} is larger than 40 MB.`);
+  if (!lockbox.sniffImage(raw)) throw new Error(`${path.basename(file)} is not a PNG, JPEG or WebP image.`);
+  let img = nativeImage.createFromBuffer(raw);
+  if (img.isEmpty()) throw new Error(`${path.basename(file)} could not be read as an image.`);
+  const { width } = img.getSize();
+  if (width > 2560) img = img.resize({ width: 2560, quality: 'best' });
+  const isPng = lockbox.sniffImage(raw) === 'png';
+  let bytes = isPng ? img.toPNG() : img.toJPEG(88);
+  if (bytes.length > 8 * 1024 * 1024) bytes = img.toJPEG(80);
+  if (bytes.length > 8 * 1024 * 1024) throw new Error(`${path.basename(file)} is still larger than 8 MB after compressing. Use a smaller image.`);
+  const size = img.getSize();
+  const token = require('node:crypto').randomBytes(12).toString('hex');
+  shotStore.set(token, { bytes, width: size.width, height: size.height });
+  const thumb = img.resize({ width: Math.min(480, size.width), quality: 'good' });
+  return { token, name: path.basename(file), width: size.width, height: size.height, size: bytes.length, preview: thumb.toDataURL() };
+}
+function shotsFromTokens(list = []) {
+  return list.map((s) => {
+    const got = shotStore.get(s.token);
+    if (!got) throw new Error('A screenshot is no longer available. Add it again.');
+    return { bytes: got.bytes, width: got.width, height: got.height, caption: s.caption || '' };
+  });
+}
+
 function errorShape(err) {
   return { message: err.message, code: err.code || 'ERROR', status: err.status || null };
 }
@@ -268,6 +298,28 @@ function registerIpc() {
       properties: mode === 'file' ? ['openFile'] : ['openDirectory', 'createDirectory'] });
     return r.canceled ? null : r.filePaths[0];
   });
+  handle('shots:pick', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Add screenshots', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }] });
+    if (r.canceled) return [];
+    return Promise.all(r.filePaths.slice(0, 8).map(prepareShot));
+  });
+  handle('shots:from-paths', async ({ paths = [] }) => Promise.all(paths.slice(0, 8).map(prepareShot)));
+  handle('shots:get', async ({ shot, repository }) => {
+    if (shotCache.has(shot.digest)) return shotCache.get(shot.digest);
+    const bytes = await lockbox.readScreenshot({ client: client('pull'), repo: repository || loadSettings().repository, password: catalogPassword({}), shot });
+    const url = `data:${shot.mime || 'image/png'};base64,${bytes.toString('base64')}`;
+    if (shotCache.size > 60) shotCache.clear();
+    shotCache.set(shot.digest, url);
+    return url;
+  });
+  handle('builder:shots', async (input) => {
+    const st = loadSettings();
+    const pw = catalogPassword(input);
+    const out = await lockbox.setScreenshots({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id, keep: input.keep || [], add: shotsFromTokens(input.add) });
+    for (const s of input.add || []) shotStore.delete(s.token);
+    out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
+    return out;
+  });
   handle('builder:pick-file', async ({ folder }) => {
     const r = await dialog.showOpenDialog(win, {
       defaultPath: folder, properties: ['openFile'],
@@ -325,8 +377,9 @@ function registerIpc() {
     if (input.pushToken && input.rememberPushToken) await saveSecret('pushToken', input.pushToken);
     const out = await lockbox.publishPackage({
       client: client('push', input), repo, password: pw, sourceDir: input.folder, meta: input.meta, catalogName: input.catalogName,
-      mirror: mirrorOption(), onProgress: (p) => send('publish:progress', p),
+      mirror: mirrorOption(), screenshots: shotsFromTokens(input.screenshots), onProgress: (p) => send('publish:progress', p),
     });
+    for (const s of input.screenshots || []) shotStore.delete(s.token);
     if (mirrorOption()) out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
     session.password = pw;
     await rememberRepo(input.registry || st.registry, repo);

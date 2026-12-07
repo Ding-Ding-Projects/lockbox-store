@@ -1,5 +1,5 @@
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const invoke = (channel, input) => ipcRenderer.invoke(channel, input);
 const on = (channel, fn) => {
@@ -9,6 +9,7 @@ const on = (channel, fn) => {
 };
 
 contextBridge.exposeInMainWorld('lockbox', {
+  pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   isCapture: process.argv.includes('--lockbox-capture'),
   getSettings: () => invoke('settings:get'),
   setSettings: (patch) => invoke('settings:set', patch),
@@ -20,6 +21,10 @@ contextBridge.exposeInMainWorld('lockbox', {
   pickFolder: () => invoke('builder:pick-folder'),
   pickFile: (folder) => invoke('builder:pick-file', { folder }),
   pick: (input) => invoke('dialog:pick', input),
+  pickShots: () => invoke('shots:pick'),
+  shotsFromPaths: (paths) => invoke('shots:from-paths', { paths }),
+  getShot: (input) => invoke('shots:get', input),
+  setShots: (input) => invoke('builder:shots', input),
   detect: (folder, rel) => invoke('builder:detect', { folder, rel }),
   testInstall: (input) => invoke('builder:test', input),
   stopTest: () => invoke('builder:test-stop'),

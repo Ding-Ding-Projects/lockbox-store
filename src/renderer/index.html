@@ -27,6 +27,7 @@
             <h1 id="store-h" data-i18n="store">Store</h1>
             <p class="sub" id="catalog-status" role="status" data-i18n="locked">Catalog locked</p>
           </div>
+          <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
           <div class="search-wrap">
             <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
             <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
@@ -115,6 +116,7 @@
                 <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
                 <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
               </div>
+              <button class="btn filled" type="button" id="mgr-add"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
               <button class="btn tonal" type="button" id="mgr-export" data-i18n="exportCsv">Export CSV</button>
               <button class="btn text" type="button" id="mgr-export-json" data-i18n="exportJson">Export JSON</button>
             </div>
@@ -210,6 +212,10 @@
               <label><span data-i18n="publisher">Publisher</span><input id="b-publisher"></label>
             </div>
             <label><span data-i18n="description">Description</span><textarea id="b-desc" rows="2"></textarea></label>
+            <div class="shots-field">
+              <div class="shots-head"><span data-i18n="shotsH">Screenshots</span> <small class="hint" data-i18n="shotsHint">Up to 8 PNG, JPEG or WebP images. They are encrypted like the package, and camera or location details are removed.</small></div>
+              <div class="shots" id="b-shots"></div>
+            </div>
           </fieldset>
           <fieldset><legend data-i18n="step4">4. Registry and password</legend>
             <div class="grid2">
@@ -385,6 +391,17 @@
     <div class="row end"><button class="btn text" type="button" id="td-cancel" data-i18n="cancel">Cancel</button><button class="btn filled" type="button" id="td-go" data-i18n="tdGo">Run the test</button></div>
   </dialog>
 
+  <!-- Screenshot viewer -->
+  <dialog id="shot-dlg" class="lightbox" aria-label="Screenshot">
+    <figure><img id="shot-img" alt=""><figcaption id="shot-cap"></figcaption></figure>
+    <div class="row lb-nav">
+      <button class="btn tonal" type="button" id="shot-prev" aria-label="Previous screenshot">‹</button>
+      <span id="shot-n" class="muted"></span>
+      <button class="btn tonal" type="button" id="shot-next" aria-label="Next screenshot">›</button>
+      <button class="btn text" type="button" id="shot-close" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
   <!-- Edit a package -->
   <dialog id="edit-dlg" aria-labelledby="edit-h">
     <form method="dialog" id="edit-form" autocomplete="off">
@@ -395,6 +412,10 @@
         <label><span data-i18n="publisher">Publisher</span><input id="e-publisher"></label>
       </div>
       <label><span data-i18n="description">Description</span><textarea id="e-desc" rows="2"></textarea></label>
+      <div class="shots-field">
+        <div class="shots-head"><span data-i18n="shotsH">Screenshots</span></div>
+        <div class="shots" id="e-shots"></div>
+      </div>
       <div class="grid2">
         <label><span data-i18n="command">Command to run</span><input id="e-command" required></label>
         <label><span data-i18n="args">Arguments</span><input id="e-args"></label>
