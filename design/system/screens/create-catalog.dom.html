@@ -1,0 +1,182 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 150.391px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder" aria-current=""><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      
+
+      <!-- BUILDER -->
+      <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
+        <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
+        <div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs">
+          <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="true" data-tab="publish" data-i18n="tabPublish">Publish</button>
+          <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="false" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
+          <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
+        </div>
+        
+        <section id="btab-publish" role="tabpanel" aria-labelledby="bt-publish">
+        <form class="builder card" id="builder-form" autocomplete="off">
+          <fieldset><legend data-i18n="step1">1. Installer folder</legend>
+            <div class="row path-row">
+              <input id="b-folder" class="grow" required="" data-i18n-placeholder="dropFolder" placeholder="Drop a folder here or browse" aria-label="Installer folder" value="D:\Installers\Notepad++">
+              <button class="btn tonal" type="button" id="b-browse" data-i18n="browse">Browse</button>
+            </div>
+            <p class="hint" id="b-scan" role="status">3 files, 6.1 MB. 2 runnable file(s) found.</p>
+            <details id="b-tree-wrap"><summary data-i18n="files">Files</summary><ul class="tree" id="b-tree"></ul></details>
+          </fieldset>
+          <fieldset id="vb"><legend data-i18n="step2v">2. Choose what runs</legend>
+            <p class="hint" data-i18n="vbHelp">Pick the file the Store will start after decrypting. Lockbox Store reads each installer and suggests the silent arguments it documents.</p>
+            <div class="vb-files" id="vb-files" role="radiogroup" aria-label="Runnable files in the folder"><button type="button" role="radio" class="vb-file on" aria-checked="true" tabindex="0"><span class="ficon k-exe" aria-hidden="true">⬢</span><span class="fmeta"><strong class="mono">npp.8.7.4.Installer.x64.exe</strong><small>5.8 MB · NSIS (Nullsoft)</small><span class="tag ok">Recommended</span></span></button><button type="button" role="radio" class="vb-file" aria-checked="false" tabindex="-1"><span class="ficon k-cmd" aria-hidden="true">›_</span><span class="fmeta"><strong class="mono">remove-old-version.cmd</strong><small>912 B · Script</small></span></button></div>
+            <div class="row wrap align-end">
+              <button class="btn tonal" type="button" id="vb-pick" data-i18n="vbPick">Choose another file…</button>
+              <label class="grow"><span data-i18n="command">Command to run</span><input id="b-command" list="b-runnable" required="" placeholder="setup.exe" spellcheck="false" value="npp.8.7.4.Installer.x64.exe"><datalist id="b-runnable"></datalist></label>
+            </div>
+            <div class="vb-detect card tonal-card" id="vb-detect" aria-live="polite"><div class="row wrap between detect-row"><span class="detect-badge" aria-hidden="true">NSIS</span><div class="grow"><strong>Detected: NSIS (Nullsoft)</strong><p class="hint">Suggested silent arguments: /S. This type usually installs for all users and needs administrator rights.</p></div><button type="button" class="btn filled">Use suggested</button></div><div class="presets" role="group" aria-label="Other options:"><span class="hint">Other options:</span><button type="button" class="chip">/S /D=C:\Program Files\Notepad++</button></div></div>
+            <details class="card vb-opts" id="vb-opts" open="">
+              <summary><span id="vb-opts-h">NSIS options</span> <span class="hint" data-i18n="vbOptsHelp">Switches the installer documents. Changing one rewrites the arguments below.</span></summary>
+              <div class="opt-grid" id="vb-opts-body"><label class="opt opt-toggle" for="opt-silent"><input type="checkbox" class="switch" id="opt-silent" checked=""><span><b>Silent install</b><small>No windows at all.</small><code class="mono">/S</code></span></label><label class="opt opt-toggle" for="opt-ncrc"><input type="checkbox" class="switch" id="opt-ncrc"><span><b>Skip the integrity check</b><small>Starts faster; only for files you trust.</small><code class="mono">/NCRC</code></span></label><div class="opt opt-value opt-folder"><b>Install folder</b><small id="opt-dir-help">NSIS requires this last, without quotes; spaces are allowed.</small><div class="opt-pathrow"><span class="opt-ico" aria-hidden="true">📁</span><input id="opt-dir" value="" placeholder="C:\Program Files\App" spellcheck="false" autocomplete="off" aria-describedby="opt-dir-help"><button type="button" class="btn tonal small">Browse folders…</button></div><div class="chips opt-places" role="group" aria-label="Common locations"><button type="button" class="chip" title="%ProgramFiles%\Notepad++">Program Files</button><button type="button" class="chip" title="%ProgramFiles(x86)%\Notepad++">Program Files (x86)</button><button type="button" class="chip" title="%LOCALAPPDATA%\Programs\Notepad++">Just for the user</button><button type="button" class="chip" title="C:\Apps\Notepad++">C:\Apps</button></div><p class="hint">This path is used on the computer that installs the package.</p></div></div>
+            </details>
+            <details class="card vb-extra" id="vb-extra">
+              <summary data-i18n="vbExtraH">Add a vendor switch</summary>
+              <p class="hint" data-i18n="vbExtraHelp">For options this installer documents that are not listed above, such as skipping prerequisites at the end. Check the vendor's documentation for the exact name, then run Test.</p>
+              <div class="grid3">
+                <label><span data-i18n="vbStyle">Style</span><select id="vx-style"><option value="slash" selected="">/Name or /Name=value</option><option value="slashspace">/Name value</option><option value="dash">-Name value</option><option value="dashdash">--name=value</option><option value="property">NAME=value (MSI property)</option></select></label>
+                <label><span data-i18n="vbName">Name</span><input id="vx-name" spellcheck="false" placeholder="NoPrereqs"></label>
+                <label><span data-i18n="vbValue">Value (optional)</span><span class="opt-pathrow"><input id="vx-value" spellcheck="false"><button class="btn text small" type="button" id="vx-value-folder" data-i18n="optFolder">Folder…</button><button class="btn text small" type="button" id="vx-value-file" data-i18n="optFile">File…</button></span></label>
+              </div>
+              <div class="row"><code class="mono" id="vx-preview" aria-live="polite"></code><button class="btn tonal push-end" type="button" id="vx-add" data-i18n="vbAddSwitch">Add switch</button></div>
+              <div class="presets" role="group" aria-label="Common vendor switches" id="vx-common"><span class="hint">Examples to adapt:</span><button type="button" class="chip">Skip prerequisites</button><button type="button" class="chip">Do not launch when done</button><button type="button" class="chip">Language</button><button type="button" class="chip">Prerequisite property (MSI)</button></div>
+            </details>
+            <div class="vb-argwrap">
+              <div class="row wrap between"><span class="lbl" id="vb-args-lbl" data-i18n="args">Arguments</span>
+                <button class="btn text small" type="button" id="vb-astext" aria-pressed="false" data-i18n="vbAsText">Edit as text</button></div>
+              <div class="argchips" id="vb-args" role="list" aria-labelledby="vb-args-lbl"><span class="argchip" role="listitem"><button type="button" class="mv" aria-label="Move /S earlier" disabled="">‹</button><code>/S</code><button type="button" class="mv" aria-label="Move /S later">›</button><button type="button" class="x" aria-label="Remove /S">✕</button></span><span class="argchip" role="listitem"><button type="button" class="mv" aria-label="Move /noUpdater earlier">‹</button><code>/noUpdater</code><button type="button" class="mv" aria-label="Move /noUpdater later" disabled="">›</button><button type="button" class="x" aria-label="Remove /noUpdater">✕</button></span></div>
+              <div class="row"><input id="vb-add" class="grow" spellcheck="false" data-i18n-placeholder="vbAdd" placeholder="Add an argument and press Enter, for example /norestart" aria-label="Add an argument"><button class="btn tonal" type="button" id="vb-add-btn" data-i18n="add">Add</button></div>
+              
+            </div>
+            <div class="presets" role="group" aria-label="Argument presets">
+              <button type="button" class="chip" data-args="/S">NSIS /S</button>
+              <button type="button" class="chip" data-args="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-">Inno Setup</button>
+              <button type="button" class="chip" data-args="/qn /norestart">MSI /qn</button>
+              <button type="button" class="chip" data-args="/s /v&quot;/qn /norestart&quot;">InstallShield</button>
+              <button type="button" class="chip" data-args="/quiet /norestart">WiX /quiet</button>
+              <button type="button" class="chip" data-args="--silent">--silent</button>
+            </div>
+            <p class="cmdline mono" id="b-preview" aria-live="polite"><span class="prompt" aria-hidden="true"># </span>npp.8.7.4.Installer.x64.exe /S /noUpdater<span class="tag">as administrator</span></p>
+            <div class="grid2">
+              <label class="check"><input type="checkbox" id="b-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
+              <label class="check" title=""><input type="checkbox" id="b-nolaunch"> <span><span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span> <small class="hint" data-i18n="noLaunchHelp">Works for every installer type, including Inno Setup and NSIS installers that open the app at the end.</small></span></label>
+              <label><span data-i18n="successCodes">Success exit codes</span><input id="b-codes" value="0 3010"></label>
+            </div>
+            <section class="vb-test" aria-labelledby="vb-test-h">
+              <div class="row wrap between"><h3 id="vb-test-h" data-i18n="vbTestH">Test before publishing</h3>
+                <div class="row"><button class="btn filled" type="button" id="vb-test" data-i18n="vbTest">Test on this computer</button></div></div>
+              <p class="hint" data-i18n="vbTestHelp">Runs the command from the folder, exactly as the Store will after decrypting. This really installs the software on this computer.</p>
+              <div class="vb-result ok" id="vb-result" role="status"><span class="verdict-ico" aria-hidden="true">✓</span><strong>Test passed: the installer finished with a success code</strong><dl><dt>Exit code</dt><dd>0</dd><dt>Took</dt><dd>14 s</dd><dt>Counts as</dt><dd>success</dd></dl></div>
+              <pre class="console" id="vb-console" tabindex="0" aria-label="Installer output">14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)
+14:21:06  exit code 0 · 14 s
+</pre>
+            </section>
+          </fieldset>
+          <fieldset><legend data-i18n="step3">3. Details</legend>
+            <div class="grid3">
+              <label><span data-i18n="pkgName">Name</span><input id="b-name" required="" value="Notepad++"></label>
+              <label><span data-i18n="pkgId">Package ID</span><input id="b-id" required="" pattern="[a-z0-9][a-z0-9._\-]{0,63}" value="notepad-plus-plus"></label>
+              <label><span data-i18n="version">Version</span><input id="b-version" required="" value="1.0.0"></label>
+              <label><span data-i18n="publisher">Publisher</span><input id="b-publisher"></label>
+            </div>
+            <label><span data-i18n="description">Description</span><textarea id="b-desc" rows="2"></textarea></label>
+            <div class="shots-field">
+              <div class="shots-head"><span data-i18n="shotsH">Screenshots</span> <small class="hint" data-i18n="shotsHint">Up to 8 PNG, JPEG or WebP images. They are encrypted like the package, and camera or location details are removed.</small></div>
+              <div class="shots" id="b-shots"><button class="shot-drop" type="button"><span class="big" aria-hidden="true">＋</span><span>Add screenshots</span><small class="muted">or drop images here</small></button></div>
+            </div>
+          </fieldset>
+          <fieldset><legend data-i18n="step4">4. Registry and password</legend>
+            <div class="grid2">
+              <label><span data-i18n="registry">Registry</span><input id="b-registry" required="" value="registry-1.docker.io"></label>
+              <label><span data-i18n="repository">Repository</span><span class="repo-field"><input id="b-repo" required="" placeholder="yourname/catalog" value="example/catalog"><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
+              <label><span data-i18n="pushUser">Username</span><input id="b-user" required="" value="example"></label>
+              <label><span data-i18n="pushToken">Access token with write access</span><input id="b-token" type="password"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="b-remember-token"> <span data-i18n="rememberToken">Remember the access token on this computer</span></label>
+            <label><span data-i18n="catalogPassword">Catalog password</span><input id="b-password" type="password" required="" minlength="8"></label>
+            <meter id="b-strength" min="0" max="4" low="2" high="3" optimum="4" value="0" aria-label="Password strength"></meter>
+            <p class="warn" data-i18n="passwordWarn">One password protects the whole catalog. It cannot be recovered: if it is lost, every package must be published again.</p>
+          </fieldset>
+          <div class="row"><button class="btn filled" type="submit" id="b-publish" data-i18n="publish">Encrypt and publish</button><span class="err" id="b-err" role="alert"></span></div>
+          
+        </form>
+        </section>
+        
+      </section>
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  <dialog id="create-dlg" aria-labelledby="cr-h" open="">
+    <h2 id="cr-h" data-i18n="createH">Create a catalog</h2>
+    <ol class="wiz-steps" id="cr-steps"><li data-step="0" data-i18n="crStep1" class="on">Sign in</li><li data-step="1" data-i18n="crStep2" class="on">Repository</li><li data-step="2" data-i18n="crStep3" class="on">Password</li><li data-step="3" data-i18n="crStep4" class="on" aria-current="">Create</li></ol>
+    <p class="hint" id="cr-count" aria-live="polite">Step 4 of 4</p>
+    
+    
+    
+    <div class="cr-page" data-page="3">
+      <ul class="summary" id="cr-summary"><li>Signed in as example in Docker Desktop</li><li>example/catalog, private</li><li>Catalog password set and typed twice</li></ul>
+      <ol class="stages" id="cr-stages"><li data-stage="repository" class="done"><span class="dot" aria-hidden="true"></span><span class="label">Create the repository</span><span class="meta">Created example/catalog (private)</span><span class="bar" aria-hidden="true"><span style="width: 100%;"></span></span></li><li data-stage="access" class="done"><span class="dot" aria-hidden="true"></span><span class="label">Check read and write access</span><span class="meta">Read and write confirmed</span><span class="bar" aria-hidden="true"><span style="width: 100%;"></span></span></li><li data-stage="catalog" class="active"><span class="dot" aria-hidden="true"></span><span class="label">Write the encrypted catalog and read it back</span><span class="meta">Working…</span><span class="bar" aria-hidden="true"><span style="width: 50%;"></span></span></li></ol>
+    </div>
+    <div class="row end"><button class="btn text" type="button" id="cr-cancel" data-i18n="cancel">Cancel</button><button class="btn text" type="button" id="cr-back" data-i18n="back" disabled="">Back</button><button class="btn filled" type="button" id="cr-next" data-i18n="next" disabled="">Create</button></div>
+  </dialog>
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+  
+
+  <!-- Command palette -->
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

@@ -744,7 +744,7 @@ async function captureAll(dir) {
     await fsp.writeFile(path.join(dir, `${name}-${theme}.png`), img.toPNG());
     // LOCKBOX_CAPTURE_DOM=1 also saves the rendered screen markup, which the design boards are built from.
     if (process.env.LOCKBOX_CAPTURE_DOM === '1') {
-      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.querySelector('.shell'); const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); return c.outerHTML; })()`);
+      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll('.skip, .toasts').forEach((n) => n.remove()); return c.innerHTML; })()`);
       await fsp.writeFile(path.join(dir, `${name}.dom.html`), dom);
     }
   }

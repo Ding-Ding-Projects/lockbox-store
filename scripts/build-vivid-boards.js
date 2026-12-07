@@ -13,22 +13,56 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const BOARDS = [
   { file: 'VividStore.dc.html', screen: 'store-demo', page: 'store', title: 'Redesign: Store with aurora, glass cards, catalog hero and animated lock',
     note: 'Redesigned Store. Aurora backdrop that follows the accent, glass package cards that tilt toward the pointer with a spotlight, a spinning gradient ring on the selected app, gradient avatars with a passing shine, and a hero that counts up apps, installs, updates and catalog size beside an animated lock.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividInstallSuccess.dc.html', screen: 'install-success', page: 'install', title: 'Redesign: install finished, a check that draws itself with a burst of sparks',
+    note: 'Redesigned success result. The window blurs behind a glass card with a green ring; the check draws itself and twelve sparks fly out in accent colours. It closes on Close, Escape or a click outside.\nTry: motion Tweak shows the finished check without animation.' },
+  { file: 'VividInstallFailure.dc.html', screen: 'install-failure', page: 'install', title: 'Redesign: install failed, red alarm that stays until dismissed',
+    note: 'Redesigned failure result. A red ring with an alarm mark that rocks, a pulsing alarm halo and a shake when it opens, the real command, exit code and installer output, and help for the exit code. It stays until Close.\nTry: motion Tweak stills the alarm.' },
+  { file: 'VividSignIn.dc.html', screen: 'docker-signin', page: 'onboarding', title: 'Redesign: dialogs as glass sheets with a gradient edge (Docker sign-in)',
+    note: 'Redesigned dialogs, shown with Docker sign-in. Every dialog is a glass sheet with a gradient top edge, springs in from below and blurs the window behind it.\nTry: accent and dark Tweaks.' },
+  { file: 'VividQueue.dc.html', screen: 'store-queue', page: 'store', title: 'Redesign: install queue with glass rows and glowing progress',
+    note: 'Redesigned install queue. Each queued app is a glass row; the running one has a glowing gradient bar that shimmers while it works.\nTry: motion Tweak stops the shimmer.' },
   { file: 'VividSettings.dc.html', screen: 'settings', page: 'settings', title: 'Redesign: Settings as a grid of glass tiles with icon badges',
     note: 'Redesigned Settings. Every setting is a glass tile with a coloured icon badge; tiles rise in one after another, slide and show a gradient edge on hover. Switches glow when on. The accent tile spans the full width.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividBuilder.dc.html', screen: 'builder', page: 'builder', title: 'Redesign: Builder with glowing step markers and glass choice cards',
     note: 'Redesigned Builder. Each step has a pulsing gradient marker, the runnable files are glass cards with a glowing ring on the chosen one, and the detected installer card carries the accent wash.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividStoreInstalled.dc.html', screen: 'store-installed', page: 'store', title: 'Redesign: Installed tab with install history',
+    note: 'Installed tab in the new look: what this computer installed through the Store, with time, duration and exit code, as glass rows.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividBuilderCatalog.dc.html', screen: 'builder-catalog', page: 'builder', title: 'Redesign: Builder catalog with selection and bulk remove',
+    note: 'Builder catalog in the new look: search with the regular expression builder, export, selection bar and the package table with Edit, New version, Download and Remove.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividBuilderEdit.dc.html', screen: 'builder-edit', page: 'builder', title: 'Redesign: edit a package as a glass sheet',
+    note: 'Edit dialog in the new look: change how a package shows and installs, or roll back, without uploading again.\nTry: accent and dark Tweaks.' },
+  { file: 'VividBuilderRemove.dc.html', screen: 'builder-remove', page: 'builder', title: 'Redesign: remove a package, named confirmation',
+    note: 'Remove confirmation in the new look: the package is named and the consequence is spelled out before anything is removed.\nTry: accent and dark Tweaks.' },
+  { file: 'VividBuilderTest.dc.html', screen: 'builder-test', page: 'builder', title: 'Redesign: test before publishing',
+    note: 'Test before publishing in the new look: a real run with live output and a clear verdict.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividCreateCatalog.dc.html', screen: 'create-catalog', page: 'onboarding', title: 'Redesign: assisted catalog creation',
+    note: 'Assisted catalog creation in the new look: the repository and an empty encrypted catalog in guided steps.\nTry: accent and dark Tweaks.' },
+  { file: 'VividRepoPicker.dc.html', screen: 'repo-picker', page: 'onboarding', title: 'Redesign: repository picker',
+    note: 'Repository picker in the new look: recent repositories and the ones the sign-in can reach.\nTry: accent and dark Tweaks.' },
+  { file: 'VividAccentHistory.dc.html', screen: 'accent-history', page: 'settings', title: 'Redesign: accent colour with History and Restore',
+    note: 'Accent colour tile with History open: every earlier look with a swatch, the time it was replaced and Restore.\nTry: accent and dark Tweaks.' },
+  { file: 'VividPhoneStore.dc.html', screen: 'phone-store', page: 'phone', w: 390, h: 844, title: 'Redesign: Store on a narrow phone window',
+    note: 'Store at 390 px: the hero shows the figures in two columns beside a small lock, the rail becomes a bottom bar and the glow follows the current workspace.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividPhoneBuilder.dc.html', screen: 'phone-builder', page: 'phone', w: 390, h: 844, title: 'Redesign: Builder on a narrow phone window',
+    note: 'Builder at 390 px: every step and control stays reachable, stacked in one column.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividPhoneCatalog.dc.html', screen: 'phone-catalog', page: 'phone', w: 390, h: 844, title: 'Redesign: Builder catalog on a narrow phone window',
+    note: 'Builder catalog at 390 px: the table scrolls sideways inside its card, nothing is hidden.\nTry: accent, dark and motion Tweaks.' },
 ];
 
 // The board is its own document, so the app styles apply as they are once :root means the board wrapper.
 function boardCss() {
   const css = `${read('src/renderer/styles.css')}\n${read('design/system/vivid.css')}`;
   return css.replace(/:root/g, '.lbs').replace(/position: fixed; inset: -20vmax/g, 'position: absolute; inset: -20vmax').replace(/position: fixed; inset: 0/g, 'position: absolute; inset: 0')
-    + '\n.lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }\n.lbs .shell { height: 880px; overflow: hidden; }\n.lbs.still *, .lbs.still *::before, .lbs.still *::after { animation: none !important; transition: none !important; }\n';
+    + '\n.lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }\n.lbs .shell { height: 100%; overflow: hidden; }\n'
+    + '.lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }\n'
+    + '.lbs:has(dialog[open]) .shell { filter: blur(10px) brightness(.55); }\n'
+    + '.lbs .takeover { position: absolute; }\n.lbs .demo-banner { position: absolute; }\n'
+    + '.lbs.still *, .lbs.still *::before, .lbs.still *::after { animation: none !important; transition: none !important; }\n';
 }
 
 function board(b, css) {
   const dom = read(`design/system/screens/${b.screen}.dom.html`).replace(/\{\{/g, '{ {').replace(/<\/?x-dc>/g, '');
-  const props = { accent: { editor: 'color', default: '#2f5fb3', options: ['#2f5fb3', '#1b6b52', '#b3261e', '#6b3fa0'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: true, section: 'Look' }, $preview: { width: 1360, height: 880 } };
+  const props = { accent: { editor: 'color', default: '#2f5fb3', options: ['#2f5fb3', '#1b6b52', '#b3261e', '#6b3fa0'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: true, section: 'Look' }, $preview: { width: b.w || 1360, height: b.h || 880 } };
   const p = JSON.stringify(props).replace(/'/g, '&#39;');
   return `<!doctype html>
 <html lang="en">
@@ -44,7 +78,7 @@ function board(b, css) {
 ${css}
 </style>
 </helmet>
-<div class="lbs {{motionCls}}" data-theme="{{theme}}" data-motion="{{motion}}" style="--hue: {{hue}}; width: 100%; height: 880px; overflow: hidden; position: relative">
+<div class="lbs {{motionCls}}" data-theme="{{theme}}" data-motion="{{motion}}" style="--hue: {{hue}}; width: 100%; height: ${b.h || 880}px; overflow: hidden; position: relative">
 ${dom}
 </div>
 </x-dc>
@@ -76,10 +110,10 @@ function main() {
     const prev = canvas.boards[b.file];
     const x = prev ? prev.x : Math.max(0, ...others.map(([, v]) => v.x + v.w)) + 600;
     const y = prev ? prev.y : 0;
-    canvas.boards[b.file] = { h: 880, page: b.page, title: b.title, w: 1360, x, y };
+    canvas.boards[b.file] = { h: b.h || 880, page: b.page, title: b.title, w: b.w || 1360, x, y };
     if (!canvas.order.includes(b.file)) canvas.order.push(b.file);
     const id = `sticky-${b.file.replace('.dc.html', '').toLowerCase()}`;
-    canvas.notes[id] = { fill: 'yellow', page: b.page, text: b.note, w: 320, x: x + 1400, y };
+    canvas.notes[id] = { fill: 'yellow', page: b.page, text: b.note, w: 320, x: x + (b.w || 1360) + 40, y };
     if (!canvas.noteOrder.includes(id)) canvas.noteOrder.push(id);
   }
   fs.writeFileSync(canvasPath, `${JSON.stringify(canvas, null, 2)}\n`);

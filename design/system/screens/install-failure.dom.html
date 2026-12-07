@@ -1,0 +1,119 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 81px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store" aria-current=""><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      <section class="view view-enter" id="view-store" aria-labelledby="store-h">
+        <header class="topbar">
+          <div>
+            <h1 id="store-h">Demonstration catalog</h1>
+            <p class="sub" id="catalog-status" role="status" data-i18n="locked">Demonstration catalog · example/catalog · updated 06/12/2026, 09:05:00</p>
+          </div>
+          <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
+          <div class="search-wrap">
+            <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
+            <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
+          </div>
+          <button class="btn tonal" id="lock-btn" data-i18n="lock">Lock</button>
+        </header>
+        
+
+        
+
+        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><div class="vv-stats"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>4</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>2</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
+          <div class="tabs" role="tablist" aria-label="Store" id="store-tabs">
+            <button role="tab" aria-selected="true" data-stab="all" data-i18n="tabAll">All</button>
+            <button role="tab" aria-selected="false" data-stab="installed" data-i18n="tabInstalled">Installed</button>
+            <button role="tab" aria-selected="false" data-stab="updates"><span data-i18n="tabUpdates">Updates</span> <span class="count-badge alert" id="upd-count">2</span></button>
+          </div>
+          <div class="toolbar">
+            <span class="chip-count" id="pkg-count">5 / 5</span>
+            <label class="sort"><span data-i18n="sort">Sort</span>
+              <select id="store-sort"><option value="name" data-i18n="byName" selected="">Name</option><option value="new" data-i18n="byNewest">Newest</option><option value="size" data-i18n="bySize">Size</option></select>
+            </label>
+            <button class="btn text" id="refresh-btn" data-i18n="refresh">Refresh</button>
+          </div>
+          
+          <div class="store-grid" id="store-grid">
+            <ul class="pkg-list" id="pkg-list" aria-label="Packages"><li style="--i: 0;"><input type="checkbox" class="pick" aria-label="Select 7-Zip"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 324;">7</span><span class="pkg-text"><strong>7-Zip</strong><small>24.09 · Igor Pavlov · 1.6 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 1;"><input type="checkbox" class="pick" aria-label="Select Notepad++"><button class="pkg sel" aria-pressed="true"><span class="avatar" aria-hidden="true" style="--h: 58;">N</span><span class="pkg-text"><strong>Notepad++</strong><small>8.7.4 · Don Ho · 5.8 MB</small><span class="tag upd">Update available: 8.7.1 → 8.7.4</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 2;"><input type="checkbox" class="pick" aria-label="Select Office Tools"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 166;">O</span><span class="pkg-text"><strong>Office Tools</strong><small>2.4.0 · Example Ltd · 114.4 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 3;"><input type="checkbox" class="pick" aria-label="Select PuTTY"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 221;">P</span><span class="pkg-text"><strong>PuTTY</strong><small>0.82 · Simon Tatham · 3.5 MB</small></span></button></li><li style="--i: 4;"><input type="checkbox" class="pick" aria-label="Select VLC media player"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 295;">V</span><span class="pkg-text"><strong>VLC media player</strong><small>3.0.21 · VideoLAN · 42.0 MB</small><span class="tag upd">Update available: 3.0.20 → 3.0.21</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li></ul>
+            <div class="side">
+              <aside class="detail card" id="detail" aria-live="polite"><div class="detail-head"><span class="avatar" aria-hidden="true" style="--h: 58;">N</span><div><h2>Notepad++</h2><p class="muted">Don Ho · notepad-plus-plus</p></div></div><p>Source code editor.</p><dl class="facts"><dt>Version</dt><dd>8.7.4</dd><dt>Download</dt><dd>5.8 MB</dd><dt>Installed size</dt><dd>5.7 MB in 1 files</dd><dt>Command</dt><dd class="mono">npp.8.7.4.Installer.x64.exe /S /noUpdater</dd><dt>Success codes</dt><dd>0</dd><dt>On this computer</dt><dd>8.7.1 · 21/11/2026, 04:14:00</dd><dt>Published</dt><dd>06/12/2026, 03:00:00</dd><dt>Earlier versions</dt><dd>8.7.1, 8.6.9</dd></dl><p class="chip warnchip">Requires administrator: Windows will ask for your consent.</p><div class="row"><button class="btn filled" id="install-btn">Update</button><button class="btn tonal" id="save-btn">Download only</button><button class="btn text" id="detail-edit" type="button" title="Change its name, description, screenshots or install command. Saved into the encrypted catalog.">Edit this app</button><button class="btn text" id="detail-newver" type="button">New version</button></div></aside>
+              
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- BUILDER -->
+      
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+  
+
+  <!-- Command palette -->
+  
+
+  <!-- Install / publish result takeovers -->
+  <div class="takeover failure" id="takeover" role="alertdialog" aria-modal="true" aria-labelledby="to-title">
+    <div class="to-card">
+      <div class="burst" aria-hidden="true"></div>
+      <div class="to-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="to-ring" cx="32" cy="32" r="27"></circle><path class="to-check" d="M19 33l9 9 17-19"></path><path class="to-bang" d="M32 17v20M32 45v1"></path></svg><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h2 id="to-title">✕ Office Tools did not install</h2>
+      <dl id="to-facts"><dt>Package</dt><dd>Office Tools 2.4.0</dd><dt>Command</dt><dd>msiexec /i "OfficeTools.msi" /qn TRANSFORMS=site.mst</dd><dt>Exit code</dt><dd>1603</dd><dt>Time taken</dt><dd>41 s</dd><dt>Finished</dt><dd>14:22:30</dd></dl>
+      <pre id="to-output">MSI (s) (A4:2C) Product: Office Tools -- Installation failed.
+Windows Installer installed the product. Error status: 1603.</pre>
+      <p id="to-help">Exit code 1603 is a general MSI failure. Check that the transform file is in the package and that no older version is running.</p>
+      <div class="row end"><button class="btn filled" id="to-close" data-i18n="close">Close</button></div>
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

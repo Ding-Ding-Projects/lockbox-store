@@ -1,0 +1,111 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 150.391px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder" aria-current=""><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      
+
+      <!-- BUILDER -->
+      <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
+        <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
+        <div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs">
+          <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="false" data-tab="publish" data-i18n="tabPublish">Publish</button>
+          <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="true" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
+          <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
+        </div>
+        <section id="btab-catalog" role="tabpanel" aria-labelledby="bt-catalog">
+          
+          <div id="mgr-body">
+            <div class="toolbar">
+              <div class="search-wrap grow">
+                <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
+                <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
+              </div>
+              <button class="btn filled" type="button" id="mgr-add"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
+              <button class="btn tonal" type="button" id="mgr-export" data-i18n="exportCsv">Export CSV</button>
+              <button class="btn text" type="button" id="mgr-export-json" data-i18n="exportJson">Export JSON</button>
+            </div>
+            
+            <details class="card creds" id="mgr-creds">
+              <summary data-i18n="writeAccess">Write access for changes</summary>
+              <p class="hint" data-i18n="writeAccessHelp">Editing, rolling back and removing change the catalog, so they need an account with write access. A saved access token is used when these are empty.</p>
+              <div class="grid2">
+                <label><span data-i18n="pushUser">Username</span><input id="c-user" autocomplete="off"></label>
+                <label><span data-i18n="pushToken">Access token with write access</span><input id="c-token" type="password" autocomplete="off"></label>
+              </div>
+            </details>
+            <div class="bulk" id="mgr-bulk" role="region" aria-label="Selected packages">
+              <strong id="mgr-bulk-n">2 selected</strong>
+              <button class="btn text" type="button" id="mgr-bulk-clear" data-i18n="clearSel">Clear selection</button>
+              <button class="btn danger" type="button" id="mgr-bulk-remove" data-i18n="removeSelected">Remove selected</button>
+            </div>
+            <div class="tblwrap"><table class="pk" id="mgr-table">
+              <caption class="sr-only">Packages in this catalog</caption>
+              <thead><tr><th scope="col" class="c-check"><input type="checkbox" id="mgr-all" aria-label="Select every package shown"></th><th scope="col" data-i18n="pkgName">Name</th><th scope="col" data-i18n="version">Version</th><th scope="col" data-i18n="publisher">Publisher</th><th scope="col" data-i18n="size">Size</th><th scope="col" data-i18n="admin">Administrator</th><th scope="col" data-i18n="publishedCol">Published</th><th scope="col" data-i18n="history">History</th><th scope="col" data-i18n="actions">Actions</th></tr></thead>
+              <tbody id="mgr-rows"><tr class="" style="--i: 0;"><td><input type="checkbox" aria-label="Select 7-Zip"></td><td data-label="Name"><strong>7-Zip</strong><br><small class="mono">7zip</small></td><td class="mono" data-label="Version">24.09</td><td data-label="Publisher">Igor Pavlov</td><td data-label="Size">1.6 MB</td><td data-label="Administrator"><span class="tag admin">Required</span></td><td data-label="Published">05/12/2026, 05:00</td><td data-label="History">None</td><td data-label="Actions"><span class="acts"><button class="btn tonal" type="button" aria-label="Edit 7-Zip">Edit</button><button class="btn text" type="button" aria-label="New version 7-Zip">New version</button><button class="btn text" type="button" aria-label="Download 7-Zip">Download</button><button class="btn text danger-text" type="button" aria-label="Remove 7-Zip">Remove</button></span></td></tr><tr class="" style="--i: 1;"><td><input type="checkbox" aria-label="Select VLC media player"></td><td data-label="Name"><strong>VLC media player</strong><br><small class="mono">vlc</small></td><td class="mono" data-label="Version">3.0.21</td><td data-label="Publisher">VideoLAN</td><td data-label="Size">42.0 MB</td><td data-label="Administrator"><span class="tag admin">Required</span></td><td data-label="Published">04/12/2026, 04:00</td><td data-label="History">None</td><td data-label="Actions"><span class="acts"><button class="btn tonal" type="button" aria-label="Edit VLC media player">Edit</button><button class="btn text" type="button" aria-label="New version VLC media player">New version</button><button class="btn text" type="button" aria-label="Download VLC media player">Download</button><button class="btn text danger-text" type="button" aria-label="Remove VLC media player">Remove</button></span></td></tr><tr class="" style="--i: 2;"><td><input type="checkbox" aria-label="Select Notepad++"></td><td data-label="Name"><strong>Notepad++</strong> <span class="tag upd">Edited</span><br><small class="mono">notepad-plus-plus</small></td><td class="mono" data-label="Version">8.7.4</td><td data-label="Publisher">Don Ho</td><td data-label="Size">5.8 MB</td><td data-label="Administrator"><span class="tag admin">Required</span></td><td data-label="Published">06/12/2026, 03:00</td><td data-label="History">2 earlier</td><td data-label="Actions"><span class="acts"><button class="btn tonal" type="button" aria-label="Edit Notepad++">Edit</button><button class="btn text" type="button" aria-label="New version Notepad++">New version</button><button class="btn text" type="button" aria-label="Download Notepad++">Download</button><button class="btn text danger-text" type="button" aria-label="Remove Notepad++">Remove</button></span></td></tr><tr class="selrow" style="--i: 3;"><td><input type="checkbox" aria-label="Select Office Tools" checked=""></td><td data-label="Name"><strong>Office Tools</strong><br><small class="mono">office-tools</small></td><td class="mono" data-label="Version">2.4.0</td><td data-label="Publisher">Example Ltd</td><td data-label="Size">114.4 MB</td><td data-label="Administrator"><span class="tag admin">Required</span></td><td data-label="Published">01/12/2026, 07:00</td><td data-label="History">None</td><td data-label="Actions"><span class="acts"><button class="btn tonal" type="button" aria-label="Edit Office Tools">Edit</button><button class="btn text" type="button" aria-label="New version Office Tools">New version</button><button class="btn text" type="button" aria-label="Download Office Tools">Download</button><button class="btn text danger-text" type="button" aria-label="Remove Office Tools">Remove</button></span></td></tr><tr class="selrow" style="--i: 4;"><td><input type="checkbox" aria-label="Select PuTTY" checked=""></td><td data-label="Name"><strong>PuTTY</strong><br><small class="mono">putty</small></td><td class="mono" data-label="Version">0.82</td><td data-label="Publisher">Simon Tatham</td><td data-label="Size">3.5 MB</td><td data-label="Administrator"><span class="tag neutral">No</span></td><td data-label="Published">28/11/2026, 07:00</td><td data-label="History">None</td><td data-label="Actions"><span class="acts"><button class="btn tonal" type="button" aria-label="Edit PuTTY">Edit</button><button class="btn text" type="button" aria-label="New version PuTTY">New version</button><button class="btn text" type="button" aria-label="Download PuTTY">Download</button><button class="btn text danger-text" type="button" aria-label="Remove PuTTY">Remove</button></span></td></tr></tbody>
+            </table></div>
+            <p class="hint" data-i18n="catHelp">Edit changes how a package shows and installs without uploading it again. New version opens Publish with these details filled in. Remove takes the entry out of the encrypted catalog list; the opaque data stays in the registry until you delete it there.</p>
+          </div>
+        </section>
+        
+        
+      </section>
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+  
+
+  <!-- Command palette -->
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
