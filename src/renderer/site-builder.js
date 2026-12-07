@@ -239,6 +239,7 @@
     const folder = el('input', { 'aria-label': 'Web store folder', placeholder: 'Choose an empty folder', 'data-gk': 'wsb-folder' });
     folder.value = o.outDir || '';
     folder.addEventListener('change', () => setO('outDir')(folder.value.trim()));
+    const folderDrop = window.PathDrop ? window.PathDrop.attach(folder, { kind: 'folder', accept: (p) => { window.PathDrop.fill(folder, p); } }) : null;
     const pass = el('input', { 'aria-label': 'Passcode', class: 'mono', 'data-gk': 'wsb-passcode' });
     pass.value = o.passcode || '';
     pass.addEventListener('change', () => setO('passcode')(pass.value.trim()));
@@ -246,7 +247,7 @@
     renderResult(out);
     return [
       el('p', { class: 'hint' }, 'Writes a folder with the store, its Dockerfile and compose.yaml. Visitors on your network sign in with the passcode; the catalog password stays on the server.'),
-      field('Folder', el('div', { class: 'opt-pathrow' }, folder, el('button', { type: 'button', class: 'btn tonal', 'data-gk': 'wsb-browse', onclick: async () => { const r = await call(window.lockbox.pick({ mode: 'folder', title: 'Choose a folder for the web store' })); if (r) { folder.value = r; setO('outDir')(r); } } }, 'Browse…'))),
+      field('Folder', el('div', { class: 'pd-stack' }, el('div', { class: 'opt-pathrow' }, folder, el('button', { type: 'button', class: 'btn tonal', 'data-gk': 'wsb-browse', onclick: async () => { const r = await call(window.lockbox.pick({ mode: 'folder', title: 'Choose a folder for the web store' })); if (r) { folder.value = r; setO('outDir')(r); } } }, 'Browse…')), folderDrop)),
       field('Port on this computer', stepper(o.port || 8080, 1024, 65535, setO('port'), 'port')),
       sw('Visitors can download installers', o.allowDownloads !== false, setO('allowDownloads')),
       sw('Show screenshots', o.showScreenshots !== false, setO('showScreenshots')),

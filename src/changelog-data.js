@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "4b7af017c9425edff9cc7a04e1fd88ce011a8f45",
+  "generatedFrom": "efe4e0627842ff5a8d99bf597f0ea884a36c24d8",
   "versions": [
+    {
+      "version": "0.2.33",
+      "tag": "v0.2.33",
+      "released": "2026-12-07T21:32:28Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "efe4e0627842ff5a8d99bf597f0ea884a36c24d8",
+          "date": "2026-12-07T16:29:57-05:00",
+          "category": "changed",
+          "en": "Put the quick entry right beside every Settings pointer",
+          "yue": "以前個程式話「去設定開返佢」，然後由得你自己搵，好似問侍應攞豉油，佢 指住廚房咁。而家豉油直接送到枱：首次設定精靈有兩條搞笑程度滑桿，「提醒 關咗」同「第二個目的地關咗」嘅通知都有「開返」掣。快速輸入同設定行寫入 同一個設定，唔會唔夾。"
+        }
+      ]
+    },
     {
       "version": "0.2.32",
       "tag": "v0.2.32",

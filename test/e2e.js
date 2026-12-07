@@ -435,6 +435,46 @@ module.exports = async function runE2E(win, app) {
     await sleep(500);
     const onAgain = (await js(`window.lockbox.getSettings()`)).value.settings.cleanReminder;
     check('turning the reminder off offers Turn back on right in the note, and it turns the Settings switch back on', offNow === false && turnOn && onAgain === true && (await js(`document.querySelector('#s-remind').checked`)), JSON.stringify({ offNow, turnOn, onAgain }));
+    // Path drop helper: a real drag and drop with real paths, through Chromium's drag events.
+    {
+      const dropDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'lockbox-drop-'));
+      const dropFile = path.join(dropDir, 'note.txt');
+      const dropJson = path.join(dropDir, 'words.json');
+      await fsp.writeFile(dropFile, 'x');
+      await fsp.writeFile(dropJson, JSON.stringify({ schemaVersion: 1, entries: { Store: 'Shop floor' } }));
+      const dbg = win.webContents.debugger;
+      if (!dbg.isAttached()) dbg.attach('1.3');
+      await js(`document.querySelector('.rail-item[data-view=settings]').click(); document.querySelector('#s-work').closest('.setting').scrollIntoView({ block: 'center' }); true`);
+      await sleep(500);
+      const helperSel = '.path-drop[data-for="s-work"]';
+      const dragTo = async (sel, files) => {
+        await js(`document.querySelector('#toasts').replaceChildren(); document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' }); true`);
+        await sleep(300);
+        const r = JSON.parse(await js(`JSON.stringify((() => { const b = document.querySelector('${sel}').getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })())`));
+        const data = { items: [], files, dragOperationsMask: 1 };
+        for (const type of ['dragEnter', 'dragOver', 'drop']) await dbg.sendCommand('Input.dispatchDragEvent', { type, x: r.x, y: r.y, data });
+        await sleep(700);
+      };
+      check('the work folder box has its drop helper beside it, saying what it takes', await js(`(() => { const h = document.querySelector('${helperSel}'); return !!h && h.dataset.state === 'idle' && /Drop a folder/.test(h.textContent); })()`));
+      const workBefore = (await js(`window.lockbox.getSettings()`)).value.settings.workFolder || '';
+      await dragTo(helperSel, [dropFile]);
+      const refused = await js(`(() => { const h = document.querySelector('${helperSel}'); return { state: h.dataset.state, text: h.textContent, box: document.querySelector('#s-work').value }; })()`);
+      check('a file dropped on a folder box is refused with the reason and the box is unchanged', refused.state === 'bad' && /takes a folder/.test(refused.text) && refused.box === workBefore && ((await js(`window.lockbox.getSettings()`)).value.settings.workFolder || '') === workBefore, JSON.stringify(refused));
+      if (refused.state === 'bad') await dragTo(helperSel, [dropJson]);
+      const wordingTook = await js(`[...document.querySelectorAll('#toasts .toast')].some((t) => /wording/i.test(t.textContent) && !/Not used/.test(t.textContent))`);
+      check('a wording file dropped on the helper never reaches the window-wide wording drop', !wordingTook && (await js(`document.querySelector('${helperSel}').dataset.state`)) === 'bad');
+      await dragTo(helperSel, [dropDir]);
+      const accepted = await js(`(() => { const h = document.querySelector('${helperSel}'); return { state: h.dataset.state, text: h.textContent, box: document.querySelector('#s-work').value }; })()`);
+      const saved = (await js(`window.lockbox.getSettings()`)).value.settings.workFolder;
+      check('a folder dropped on the helper fills the box and saves the work folder', accepted.state === 'ok' && accepted.box === dropDir && saved === dropDir && /Path set/.test(accepted.text), JSON.stringify({ accepted, saved }));
+      await js(`(() => { const s = document.querySelector('#s-work'); s.value = ${JSON.stringify(workBefore)}; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+      await sleep(300);
+      try { dbg.detach(); } catch { /* already detached */ }
+      await fsp.rm(dropDir, { recursive: true, force: true });
+    }
+    // Every listed path box that is on screen right now renders with its helper.
+    const missingHelpers = await js(`window.PATH_BOXES.filter((b) => !b.each).filter((b) => document.querySelector(b.sel)).filter((b) => { const i = document.querySelector(b.sel); return !document.querySelector('.path-drop[data-for="' + i.id + '"]'); }).map((b) => b.sel)`);
+    check('every path box in the page has its drop helper', missingHelpers.length === 0, JSON.stringify(missingHelpers));
     // At a narrow window the funny sliders, their resets and the emoji switch stay inside their tiles.
     const sizeBefore = win.getContentSize();
     await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);

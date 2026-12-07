@@ -70,3 +70,25 @@
   G['wiz-funny-en'] = quick('en');
   G['wiz-funny-yue'] = quick('yue');
 })();
+
+// Browse beside the work folder box, and the drop helpers beside every path box.
+(function () {
+  const G = window.GUIDES;
+  const ok = (en, yue) => ({ ok: true, text: [en, yue] });
+  const bad = (en, yue) => ({ ok: false, text: [en, yue] });
+  G['work-browse'] = {
+    target: '#s-work-browse', name: ['Browse for the work folder', '瀏覽工作資料夾'],
+    what: ['Opens the Windows folder picker so you can choose the work folder instead of typing it. Dropping a folder on the box below it does the same.', '打開 Windows 資料夾選擇器，揀工作資料夾，唔使打字。將資料夾拖落下面個格都得。'],
+    steps: [['Press Browse.', '撳「瀏覽」。'], ['Pick a folder and confirm.', '揀一個資料夾再確認。'], ['The box fills in and the setting is saved.', '個格會填好，設定會儲存。']],
+    example: { try: ['Press the sample button.', '撳樣本掣。'], expect: ['A sample folder fills the box.', '樣本資料夾填入個格。'] },
+    play: { kind: 'button', buttonText: ['Browse', '瀏覽'], result: () => ok('Sample: D:\Lockbox chosen; the work folder is saved.', '樣本：揀咗 D:\Lockbox；工作資料夾已儲存。') },
+  };
+  G['path-drop'] = {
+    target: '.path-drop', each: true, name: ['Drop helper', '拖放位'],
+    what: ['Drop one folder (or one file, for a file box) here to fill the path beside it. The wrong kind, several items or a path that does not exist are refused with the reason, and the box keeps its value.', '將一個資料夾（檔案格就係一個檔案）拖落嚟，就會填好旁邊嘅路徑。拖錯類型、拖幾樣嘢或者路徑唔存在都會被拒絕，講埋原因，個格保持原狀。'],
+    steps: [['Drag a folder or file from File Explorer over the dashed box.', '由檔案總管拖個資料夾或檔案去虛線框。'], ['It lights up; let go.', '佢會亮起；放手。'], ['Green means the path is set; red says why it was not.', '綠色即係填好；紅色會講點解冇填。']],
+    example: { try: ['Pick "a file" in the sample on a folder box.', '喺資料夾格嘅樣本揀「一個檔案」。'], expect: ['"This box takes a folder, not a file."', '「呢個格要資料夾，唔係檔案。」'] },
+    play: { kind: 'select', label: ['Sample drop on a folder box', '樣本：拖落資料夾格'], sample: 'folder', options: [['folder', ['One folder', '一個資料夾']], ['file', ['A file', '一個檔案']], ['two', ['Two folders', '兩個資料夾']]],
+      result: (v) => (v === 'folder' ? ok('Path set: D:\Installers\Tool', '路徑已填：D:\Installers\Tool') : v === 'file' ? bad('Not used: This box takes a folder, not a file. The box was not changed.', '冇用到：呢個格要資料夾，唔係檔案。個格冇改。') : bad('Not used: Drop only one item. The box was not changed.', '冇用到：一次淨係拖一樣嘢。個格冇改。')) },
+  };
+})();

@@ -649,6 +649,30 @@
       "w": 390,
       "x": 13030,
       "y": 0
+    },
+    "VividPathDrop.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Drop helper beside the work folder: a file refused with the reason",
+      "w": 1360,
+      "x": 15720,
+      "y": 0
+    },
+    "VividPathDropOk.dc.html": {
+      "h": 880,
+      "page": "builder",
+      "title": "Drop helper in the Builder: the installer folder taken",
+      "w": 1360,
+      "x": 14320,
+      "y": 0
+    },
+    "VividPhonePathDrop.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Drop helper on a narrow phone window",
+      "w": 390,
+      "x": 14020,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -748,7 +772,10 @@
     "sticky-vividwebstores",
     "sticky-vividphonesettings",
     "sticky-vividwizarddone",
-    "sticky-vividphonewizarddone"
+    "sticky-vividphonewizarddone",
+    "sticky-vividpathdrop",
+    "sticky-vividpathdropok",
+    "sticky-vividphonepathdrop"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1458,6 +1485,30 @@
       "w": 320,
       "x": 13460,
       "y": 0
+    },
+    "sticky-vividpathdrop": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Every folder and file path box has a drop helper right beside it. Idle it says what it takes (Drop a folder); dragging over lifts it in the accent colour; a wrong drop turns it red with the reason and the box keeps its value; a good drop turns it green and fills the path. Browse and typing stay. The work folder now has a Browse button too.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 17120,
+      "y": 0
+    },
+    "sticky-vividpathdropok": {
+      "fill": "yellow",
+      "page": "builder",
+      "text": "The installer folder helper after a good drop: green, with the path it set. The same helper sits beside the command to run (a file inside the installer folder), the web store folder and the install options folder, file and log boxes.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 15720,
+      "y": 0
+    },
+    "sticky-vividphonepathdrop": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the box, Browse and the helper stack, with nothing hidden and the reason still in words.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 14450,
+      "y": 0
     }
   },
   "order": [
@@ -1541,7 +1592,10 @@
     "VividWebStores.dc.html",
     "VividPhoneSettings.dc.html",
     "VividWizardDone.dc.html",
-    "VividPhoneWizardDone.dc.html"
+    "VividPhoneWizardDone.dc.html",
+    "VividPathDrop.dc.html",
+    "VividPathDropOk.dc.html",
+    "VividPhonePathDrop.dc.html"
   ],
   "pages": [
     {

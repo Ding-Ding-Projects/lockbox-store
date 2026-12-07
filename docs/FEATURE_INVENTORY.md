@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 11. Partial: 36. Not applicable: 11. Not started: 75.
+Summary: 133 features. Finished: 12. Partial: 35. Not applicable: 11. Not started: 75.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Summary: 133 features. Finished: 11. Partial: 36. Not applicable: 11. Not starte
 | `settings-explanations` | Partial | Every setting has a one-line explanation |
 | `settings-quick-add` | Finished | Every message that points to Settings carries its entry right there: the first-run guide has both funny-level sliders, and the "turned off" notes for the clean-up reminder and the second destination have Turn back on. Each writes the same stored key as its Settings row and confirms without blocking; no pointer asks for a secret. Hand-written list in src/renderer/quick-add.js with a red-then-green test (missing pointer, wrong key) and e2e checks. See `docs/features/appearance/quick-add.md` |
 | `data-folder-choice` | Not started | |
-| `path-drop-helper` | Partial | Installer folder box accepts a dropped folder and has Browse |
+| `path-drop-helper` | Finished | A drop helper beside every folder and file path box (installer folder, command to run, work folder, web store folder, install option folder, transform and log boxes), with Browse kept and added to the work folder; one item of the right kind and extension, checked in the main process, else refused with the reason and the box unchanged; idle, over, accepted and refused states in words; the window-wide wording drop never sees a helper drop. Hand-written list with a red-then-green test; e2e real drag and drop with real paths. No game launcher here, so no game-folder onboarding. See `docs/features/appearance/path-drop.md` |
 | `blank-editors` | Not started | |
 | `super-confirmation` | Finished | Anchored two-key and slider panel on every destructive action (package removal, clear install history, forget secrets, reset settings, clear accent history, delete notifications) with Emergency exit, Escape, focus return, motion and Cantonese; checked end to end including real keyboard input |
 | `element-locks` | Not started | |

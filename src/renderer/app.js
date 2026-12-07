@@ -794,8 +794,10 @@ function richValue(o, id, values, update) {
     const chips = places.map(([label, value]) => el('button', { type: 'button', class: `chip${values[o.id] === value ? ' sel' : ''}`, title: value, onclick: () => set(value) }, label));
     const note = kind === 'folder' && values[o.id] && !/^([a-z]:\\|%[a-z()0-9_]+%|\\\\)/i.test(values[o.id])
       ? el('p', { class: 'opt-warn', role: 'status' }, t('optNotAbsolute')) : '';
+    const drop = window.PathDrop.attach(input, { kind: kind === 'folder' ? 'folder' : 'file', ext: kind === 'file' ? ['mst'] : kind === 'save' ? ['log', 'txt'] : [], accept: (p) => { set(kind === 'file' ? relToPackage(p) : p); } });
     return el('div', { class: `opt opt-value opt-${kind}` }, ...head,
       el('div', { class: 'opt-pathrow' }, el('span', { class: 'opt-ico', 'aria-hidden': 'true' }, kind === 'folder' ? '📁' : '📄'), input, browse, clear),
+      drop,
       chips.length ? el('div', { class: 'chips opt-places', role: 'group', 'aria-label': t('optQuick') }, ...chips) : '', note,
       kind !== 'file' ? el('p', { class: 'hint' }, t('optTargetNote')) : '');
   }
@@ -943,16 +945,16 @@ async function scanFolder(folder) {
 }
 $('#b-browse').addEventListener('click', async () => { const f = await call(api.pickFolder()); if (f) scanFolder(f); });
 $('#b-folder').addEventListener('change', (e) => scanFolder(e.target.value.trim()));
-const pathRow = $('.path-row');
-pathRow.addEventListener('dragover', (e) => { e.preventDefault(); pathRow.classList.add('drop'); });
-pathRow.addEventListener('dragleave', () => pathRow.classList.remove('drop'));
-pathRow.addEventListener('drop', (e) => {
-  e.preventDefault();
-  pathRow.classList.remove('drop');
-  const f = e.dataTransfer.files[0];
-  const p = f && (api.pathForFile?.(f) || f.path);
-  if (p) scanFolder(p); else toast('Type or paste the folder path, or use Browse.');
-});
+// Drop helpers beside the path boxes (src/renderer/path-drop.js). A drop elsewhere never changes a path.
+window.voiceToast = (m, k) => toast(m, k);
+window.PathDrop.attach($('#b-folder'), { kind: 'folder', accept: (p) => { window.PathDrop.fill($('#b-folder'), p); } });
+window.PathDrop.attach($('#b-command'), { kind: 'file', accept: (p) => {
+  const rel = relToPackage(p);
+  if (vb.folder && rel === p) return t('pdOutsideFolder');
+  window.PathDrop.fill($('#b-command'), rel);
+} });
+window.PathDrop.attach($('#s-work'), { kind: 'folder', accept: (p) => { window.PathDrop.fill($('#s-work'), p); } });
+$('#s-work-browse').addEventListener('click', async () => { const f = await call(api.pickFolder()); if (f) window.PathDrop.fill($('#s-work'), f); });
 
 
 // ---------- screenshots ----------
@@ -2115,6 +2117,23 @@ if (api.isCapture) {
         $('#vb-console').textContent = ['14:20:52  # npp.8.7.4.Installer.x64.exe /S /noUpdater  (as administrator)', '14:21:06  exit code 0 · 14 s', ''].join(String.fromCharCode(10));
         $('#vb').scrollIntoView({ block: 'center' });
       }
+    }
+    if (what === 'path-drop') {
+      // The drop helpers: the work folder refusing a file, and the Builder folder taking one.
+      show('settings');
+      const h = document.querySelector('.path-drop[data-for="s-work"]');
+      h.showState('bad', tf('pdRefused', { reason: t('pdNeedFolder') }));
+      h.closest('.setting').scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (what === 'path-drop-ok') {
+      show('builder');
+      const B = String.fromCharCode(92);
+      $('#b-folder').value = ['D:', 'Installers', 'Notepad++'].join(B);
+      const h = document.querySelector('.path-drop[data-for="b-folder"]');
+      h.showState('ok', tf('pdSet', { path: $('#b-folder').value }));
+      h.scrollIntoView({ block: 'center' });
+      return;
     }
     if (what === 'wizard-done') { openWizard(); wizStep = 2; renderWizard(); return; }
     if (what === 'signin') {

@@ -1451,6 +1451,20 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 .lbs[data-dialog-emoji="on"] #cl-h::before { content: "📜" / ""; }
 .wiz-funny-ctl { grid-template-columns: 1fr; width: 100%; margin-top: 10px; }
 .wiz-funny-ctl .funny-row { grid-template-columns: 8.5em minmax(0, 1fr) 3ch; } .wiz-funny-ctl .funny-row > span:first-child { white-space: nowrap; }
+/* Path drop helper: beside every folder and file box. Each state is also in words. */
+.path-drop { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; min-height: 40px; border: 2px dashed color-mix(in srgb, currentColor 35%, transparent); border-radius: 14px; font-size: .9rem; color: color-mix(in srgb, currentColor 80%, transparent); background: color-mix(in srgb, currentColor 4%, transparent); transition: border-color .2s, background .2s, transform .2s, color .2s; overflow-wrap: anywhere; }
+.path-drop .pd-ico { font-size: 1.1rem; }
+.path-drop[data-state="over"] { border-color: var(--md-primary, hsl(var(--hue) 80% 60%)); border-style: solid; background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 16%, transparent); transform: translateY(-2px); color: inherit; }
+.path-drop[data-state="ok"] { border-color: hsl(145 60% 45%); border-style: solid; background: hsl(145 60% 45% / .14); color: inherit; }
+.path-drop[data-state="bad"] { border-color: hsl(0 70% 55%); border-style: solid; background: hsl(0 70% 55% / .14); color: inherit; }
+.pd-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pd-row input { flex: 1 1 200px; min-width: 0; }
+.pd-stack { display: grid; gap: 0; }
+.lbs[data-motion="off"] .path-drop, .reduce-motion .path-drop { transition: none; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .path-drop { transition: none; transform: none !important; } }
+.setting > .pd-stack { width: min(420px, 100%); }
+.work-tile .pd-stack { width: min(640px, 100%); }
+.pd-row > .gi-wrap:has(input) { flex: 1 1 160px; min-width: 0; align-items: stretch; } .pd-row > .gi-wrap:has(input) > .gi-btn { align-self: flex-end; } .pd-row > .gi-wrap input { width: 100%; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1492,7 +1506,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
           
           <div id="mgr-body">
             <div class="toolbar">
-              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-r5oxt mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-r5oxt" data-guided="mgr-search">
+              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-kyejz mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-kyejz" data-guided="mgr-search">
                 <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
                 <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
               </div></span>
@@ -1569,6 +1583,8 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

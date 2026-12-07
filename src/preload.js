@@ -10,6 +10,7 @@ const on = (channel, fn) => {
 
 contextBridge.exposeInMainWorld('lockbox', {
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
+  pathCheck: (p) => invoke('path:check', p),
   isCapture: process.argv.includes('--lockbox-capture'),
   isE2E: process.argv.includes('--lockbox-e2e'),
   getSettings: () => invoke('settings:get'),

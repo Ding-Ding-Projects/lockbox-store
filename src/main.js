@@ -465,6 +465,12 @@ function registerIpc() {
     return { path: r.filePath, count: rows.length };
   });
 
+  // A dropped path: does it exist, and is it a folder? Nothing else is read.
+  handle('path:check', async (p) => {
+    if (typeof p !== 'string' || !p || p.length > 4096) return { exists: false, dir: false };
+    try { const st = await fsp.stat(p); return { exists: true, dir: st.isDirectory() }; } catch { return { exists: false, dir: false }; }
+  });
+
   handle('builder:pick-folder', async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
     return r.canceled ? null : r.filePaths[0];
@@ -999,6 +1005,9 @@ async function captureAll(dir) {
     ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['wizard-done', `window.__capture('wizard-done')`],
+    ['path-drop', `window.__capture('path-drop')`],
+    ['path-drop-ok', `window.__capture('path-drop-ok')`],
+    ['phone-path-drop', `window.__capture('path-drop')`, [390, 844]],
     ['phone-wizard-done', `window.__capture('wizard-done')`, [390, 844]],
     ['phone-settings', `window.__capture('settings'); setTimeout(() => document.querySelector('.funny-setting').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
