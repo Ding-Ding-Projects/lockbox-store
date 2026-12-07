@@ -1,0 +1,146 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 150.391px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder" aria-current=""><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 3 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">3</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      
+
+      <!-- BUILDER -->
+      <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
+        <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
+        <span class="gi-wrap gi-block"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
+          <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="false" data-tab="publish" data-i18n="tabPublish">Publish</button>
+          <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="false" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
+          <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="true" data-tab="web" data-i18n="tabWeb">Web store</button>
+        </div></span>
+        
+        
+        <section id="btab-web" role="tabpanel" aria-labelledby="bt-web">
+          <div class="wsb-bar">
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-templates" aria-expanded="false" aria-label="About Start from a template" title="About Start from a template"><span class="gi-ico" aria-hidden="true">i</span></button><div class="seg" role="group" aria-label="Template" id="wsb-templates" data-guided="wsb-templates">
+              <span class="muted wsb-seg-label" data-i18n="wsTemplate">Start from</span>
+              <button type="button" class="chip" data-template="storefront" data-i18n="wsTplStorefront">Storefront</button>
+              <button type="button" class="chip" data-template="minimal" data-i18n="wsTplMinimal">Minimal</button>
+              <button type="button" class="chip" data-template="showcase" data-i18n="wsTplShowcase">Showcase</button>
+            </div></span>
+            <span class="grow"></span>
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-undo" aria-expanded="false" aria-label="About Undo" title="About Undo"><span class="gi-ico" aria-hidden="true">i</span></button><button class="icon-btn" type="button" id="wsb-undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-guided="wsb-undo" disabled="">↶</button></span>
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-redo" aria-expanded="false" aria-label="About Redo" title="About Redo"><span class="gi-ico" aria-hidden="true">i</span></button><button class="icon-btn" type="button" id="wsb-redo" title="Redo (Ctrl+Y)" aria-label="Redo" data-guided="wsb-redo" disabled="">↷</button></span>
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-widths" aria-expanded="false" aria-label="About Preview width" title="About Preview width"><span class="gi-ico" aria-hidden="true">i</span></button><div class="seg" role="group" aria-label="Preview width" id="wsb-widths" data-guided="wsb-widths">
+              <button type="button" class="chip sel" data-w="100%" aria-pressed="true" title="Desktop">🖥 <span data-i18n="wsDesktop">Desktop</span></button>
+              <button type="button" class="chip" data-w="820px" aria-pressed="false" title="Tablet">▭ <span data-i18n="wsTablet">Tablet</span></button>
+              <button type="button" class="chip" data-w="390px" aria-pressed="false" title="Phone">▯ <span data-i18n="wsPhone">Phone</span></button>
+            </div></span>
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-import" aria-expanded="false" aria-label="About Import design" title="About Import design"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" type="button" id="wsb-import" data-i18n="wsImport" data-guided="wsb-import">Import design</button></span>
+            <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-export" aria-expanded="false" aria-label="About Export design" title="About Export design"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" type="button" id="wsb-export" data-i18n="wsExport" data-guided="wsb-export">Export design</button></span>
+          </div>
+          <div class="wsb">
+            <aside class="wsb-left card" aria-label="Pages and blocks">
+              <div class="wsb-h"><h3 data-i18n="wsPages">Pages</h3><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-add-page" aria-expanded="false" aria-label="About Add a page" title="About Add a page"><span class="gi-ico" aria-hidden="true">i</span></button><button class="icon-btn" type="button" id="wsb-add-page" title="Add a page" aria-label="Add a page" data-guided="wsb-add-page">＋</button></span></div>
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-pages" aria-expanded="false" aria-label="About Pages of the store" title="About Pages of the store"><span class="gi-ico" aria-hidden="true">i</span></button><ul class="wsb-pages" id="wsb-pages" data-guided="wsb-pages"><li><button type="button" class="sel" aria-current="page"><span>Home</span><small class="mono muted">/</small></button></li><li><button type="button" class=""><span>About</span><small class="mono muted">/about</small></button></li></ul></span>
+              <div class="wsb-h"><h3 data-i18n="wsLayers">Blocks on this page</h3></div>
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-layers" aria-expanded="false" aria-label="About Blocks on this page" title="About Blocks on this page"><span class="gi-ico" aria-hidden="true">i</span></button><ol class="wsb-layers" id="wsb-layers" aria-describedby="wsb-layers-help" data-guided="wsb-layers"><li draggable="true" data-id="hero-mxdmsxg407675" class="sel " style="--i: 0;"><span class="wsb-grip" aria-hidden="true">⋮⋮</span><button type="button" class="wsb-lname"><span class="wsb-bicon">✦</span><span>Hero<small class="muted"> · Demonstration catalog</small></span></button><button type="button" class="icon-btn" title="Hide" aria-label="Hide Hero" aria-pressed="false">👁</button><button type="button" class="icon-btn" aria-label="Move Hero up" disabled="">↑</button><button type="button" class="icon-btn" aria-label="Move Hero down">↓</button></li><li draggable="true" data-id="featured-mxdmsxg413885" class=" " style="--i: 1;"><span class="wsb-grip" aria-hidden="true">⋮⋮</span><button type="button" class="wsb-lname"><span class="wsb-bicon">★</span><span>Featured app<small class="muted"> · Featured</small></span></button><button type="button" class="icon-btn" title="Hide" aria-label="Hide Featured app" aria-pressed="false">👁</button><button type="button" class="icon-btn" aria-label="Move Featured app up">↑</button><button type="button" class="icon-btn" aria-label="Move Featured app down">↓</button></li><li draggable="true" data-id="apps-mxdmsxg42aa4a" class=" " style="--i: 2;"><span class="wsb-grip" aria-hidden="true">⋮⋮</span><button type="button" class="wsb-lname"><span class="wsb-bicon">▦</span><span>App grid<small class="muted"> · All apps</small></span></button><button type="button" class="icon-btn" title="Hide" aria-label="Hide App grid" aria-pressed="false">👁</button><button type="button" class="icon-btn" aria-label="Move App grid up">↑</button><button type="button" class="icon-btn" aria-label="Move App grid down">↓</button></li><li draggable="true" data-id="stats-mxdmsxg43b884" class=" " style="--i: 3;"><span class="wsb-grip" aria-hidden="true">⋮⋮</span><button type="button" class="wsb-lname"><span class="wsb-bicon">#</span><span>Numbers</span></button><button type="button" class="icon-btn" title="Hide" aria-label="Hide Numbers" aria-pressed="false">👁</button><button type="button" class="icon-btn" aria-label="Move Numbers up">↑</button><button type="button" class="icon-btn" aria-label="Move Numbers down">↓</button></li><li draggable="true" data-id="footer-mxdmsxg443532" class=" " style="--i: 4;"><span class="wsb-grip" aria-hidden="true">⋮⋮</span><button type="button" class="wsb-lname"><span class="wsb-bicon">▁</span><span>Footer</span></button><button type="button" class="icon-btn" title="Hide" aria-label="Hide Footer" aria-pressed="false">👁</button><button type="button" class="icon-btn" aria-label="Move Footer up">↑</button><button type="button" class="icon-btn" aria-label="Move Footer down" disabled="">↓</button></li></ol></span>
+              <p class="hint" id="wsb-layers-help" data-i18n="wsLayersHelp">Drag to reorder, or select a block and press Alt+Up or Alt+Down.</p>
+              <div class="wsb-h"><h3 data-i18n="wsAddBlock">Add a block</h3></div>
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-palette" aria-expanded="false" aria-label="About Add a block" title="About Add a block"><span class="gi-ico" aria-hidden="true">i</span></button><div class="wsb-palette" id="wsb-palette" data-guided="wsb-palette"><button type="button" class="wsb-pal" data-type="hero" title="Big title, subtitle and a button" style="--i: 0;"><span class="wsb-bicon">✦</span><span>Hero<small class="muted">Big title, subtitle and a button</small></span></button><button type="button" class="wsb-pal" data-type="apps" title="Every app, with search" style="--i: 1;"><span class="wsb-bicon">▦</span><span>App grid<small class="muted">Every app, with search</small></span></button><button type="button" class="wsb-pal" data-type="featured" title="One app with its screenshot" style="--i: 2;"><span class="wsb-bicon">★</span><span>Featured app<small class="muted">One app with its screenshot</small></span></button><button type="button" class="wsb-pal" data-type="text" title="Heading and paragraphs" style="--i: 3;"><span class="wsb-bicon">¶</span><span>Text<small class="muted">Heading and paragraphs</small></span></button><button type="button" class="wsb-pal" data-type="gallery" title="Screenshots of your apps" style="--i: 4;"><span class="wsb-bicon">🖼</span><span>Screenshot gallery<small class="muted">Screenshots of your apps</small></span></button><button type="button" class="wsb-pal" data-type="cta" title="A short message and a button" style="--i: 5;"><span class="wsb-bicon">➜</span><span>Call to action<small class="muted">A short message and a button</small></span></button><button type="button" class="wsb-pal" data-type="faq" title="Questions and answers" style="--i: 6;"><span class="wsb-bicon">?</span><span>Questions<small class="muted">Questions and answers</small></span></button><button type="button" class="wsb-pal" data-type="stats" title="App count, size and last update" style="--i: 7;"><span class="wsb-bicon">#</span><span>Numbers<small class="muted">App count, size and last update</small></span></button><button type="button" class="wsb-pal" data-type="spacer" title="Empty space" style="--i: 8;"><span class="wsb-bicon">↕</span><span>Spacer<small class="muted">Empty space</small></span></button><button type="button" class="wsb-pal" data-type="footer" title="Closing line at the bottom" style="--i: 9;"><span class="wsb-bicon">▁</span><span>Footer<small class="muted">Closing line at the bottom</small></span></button></div></span>
+            </aside>
+            <div class="wsb-stage">
+              <div class="wsb-frame-wrap" id="wsb-frame-wrap"><iframe id="wsb-frame" title="Live preview of the web store" src="webstore-preview.html"></iframe></div>
+              <p class="hint" data-i18n="wsPreviewHelp">Live preview with your real catalog. Select a block in the preview to edit it.</p>
+            </div>
+            <aside class="wsb-right card" aria-label="Inspector">
+              <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-itabs" aria-expanded="false" aria-label="About Inspector tabs" title="About Inspector tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs small" role="tablist" aria-label="Inspector" id="wsb-itabs" data-guided="wsb-itabs">
+                <button role="tab" aria-selected="true" data-itab="block" id="wsb-it-block" data-i18n="wsBlock">Block</button>
+                <button role="tab" aria-selected="false" data-itab="page" id="wsb-it-page" data-i18n="wsPage">Page</button>
+                <button role="tab" aria-selected="false" data-itab="site" id="wsb-it-site" data-i18n="wsSite">Site</button>
+                <button role="tab" aria-selected="false" data-itab="host" id="wsb-it-host" data-i18n="wsHost">Host</button>
+              </div></span>
+              <div id="wsb-inspector" class="wsb-inspector"><div class="wsb-ihead"><span class="wsb-bicon">✦</span><h3>Hero</h3><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-block-dup" aria-expanded="false" aria-label="About Duplicate this block" title="About Duplicate this block"><span class="gi-ico" aria-hidden="true">i</span></button><button type="button" class="btn text" data-gk="wsb-block-dup" data-guided="wsb-block-dup">Duplicate</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-block-del" aria-expanded="false" aria-label="About Delete this block" title="About Delete this block"><span class="gi-ico" aria-hidden="true">i</span></button><button type="button" class="btn text danger-text" data-gk="wsb-block-del" data-guided="wsb-block-del">Delete</button></span></div><label class="wsf"><span>Small line above the title</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="wsb-text" aria-expanded="false" aria-label="About Text field" title="About Text field"><span class="gi-ico" aria-hidden="true">i</span></button><input placeholder="For example: App store" maxlength="400" data-gk="wsb-text" data-guided="wsb-text"></span></label><label class="wsf"><span>Title</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="wsb-text" aria-expanded="false" aria-label="About Text field" title="About Text field"><span class="gi-ico" aria-hidden="true">i</span></button><input placeholder="Demonstration catalog" maxlength="400" data-gk="wsb-text" data-guided="wsb-text" value="Demonstration catalog"></span></label><label class="wsf"><span>Subtitle</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="wsb-textarea" aria-expanded="false" aria-label="About Paragraph field" title="About Paragraph field"><span class="gi-ico" aria-hidden="true">i</span></button><textarea placeholder="" maxlength="400" rows="4" data-gk="wsb-textarea" data-guided="wsb-textarea"></textarea></span></label><label class="wsf"><span>Background</span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-seg" aria-expanded="false" aria-label="About Choice buttons" title="About Choice buttons"><span class="gi-ico" aria-hidden="true">i</span></button><div class="seg wsb-seg" role="radiogroup" aria-label="Background" data-gk="wsb-seg" data-guided="wsb-seg"><button type="button" role="radio" aria-checked="true" class="sel">Gradient</button><button type="button" role="radio" aria-checked="false" class="">Accent</button><button type="button" role="radio" aria-checked="false" class="">Image</button><button type="button" role="radio" aria-checked="false" class="">Plain</button></div></span></label><label class="wsf"><span>Alignment</span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-seg" aria-expanded="false" aria-label="About Choice buttons" title="About Choice buttons"><span class="gi-ico" aria-hidden="true">i</span></button><div class="seg wsb-seg" role="radiogroup" aria-label="Alignment" data-gk="wsb-seg" data-guided="wsb-seg"><button type="button" role="radio" aria-checked="false" class="">Left</button><button type="button" role="radio" aria-checked="true" class="sel">Centre</button></div></span></label><label class="wsf"><span>Height</span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="wsb-seg" aria-expanded="false" aria-label="About Choice buttons" title="About Choice buttons"><span class="gi-ico" aria-hidden="true">i</span></button><div class="seg wsb-seg" role="radiogroup" aria-label="Height" data-gk="wsb-seg" data-guided="wsb-seg"><button type="button" role="radio" aria-checked="false" class="">Short</button><button type="button" role="radio" aria-checked="true" class="sel">Medium</button><button type="button" role="radio" aria-checked="false" class="">Tall</button></div></span></label><label class="wsf"><span>Button text</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="wsb-text" aria-expanded="false" aria-label="About Text field" title="About Text field"><span class="gi-ico" aria-hidden="true">i</span></button><input placeholder="Leave empty for no button" maxlength="400" data-gk="wsb-text" data-guided="wsb-text" value="Browse apps"></span></label><label class="wsf"><span>Button goes to</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="wsb-select" aria-expanded="false" aria-label="About Drop-down list" title="About Drop-down list"><span class="gi-ico" aria-hidden="true">i</span></button><select aria-label="Button goes to" data-gk="wsb-select" data-guided="wsb-select"><option value="apps" selected="">Scroll to the app grid</option><option value="home">Go to page: Home</option><option value="about">Go to page: About</option></select></span></label></div>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+
+  <!-- Command palette -->
+  
+
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  
+  
+  
+  <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

@@ -72,7 +72,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Info buttons above every Settings control, with explanation, steps, worked example and a sample-only playground
 - [x] Info buttons for Store, Builder, notification and changelog controls
 - [x] Info buttons inside the wizard, sign-in, create catalog, repository picker, editor and other dialogs
-- [ ] One shared info button per kind of repeated row control (catalog rows, installed rows, notifications, repositories, argument chips, screenshots, toasts, install option fields)
+- [x] One shared info button per run-time list (catalog, installed, notifications, repositories, runnable files, install options, argument chips, screenshots, web store lists) and per kind of web store inspector field; toast buttons explained by the notification list guide
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

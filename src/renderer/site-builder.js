@@ -56,7 +56,7 @@
   // ---------- small rich controls ----------
   const field = (label, control, hint) => el('label', { class: 'wsf' }, el('span', {}, label), control, hint ? el('small', { class: 'hint' }, hint) : null);
   function textInput(value, onchange, { multiline = false, placeholder = '', max = 400 } = {}) {
-    const i = el(multiline ? 'textarea' : 'input', { placeholder, maxlength: String(max), rows: multiline ? '4' : null });
+    const i = el(multiline ? 'textarea' : 'input', { placeholder, maxlength: String(max), rows: multiline ? '4' : null, 'data-gk': multiline ? 'wsb-textarea' : 'wsb-text' });
     i.value = value ?? '';
     // Typing updates the preview live; one history step per editing burst.
     let started = false;
@@ -68,14 +68,14 @@
     return i;
   }
   function seg(options, value, onchange, label) {
-    return el('div', { class: 'seg wsb-seg', role: 'radiogroup', 'aria-label': label },
+    return el('div', { class: 'seg wsb-seg', role: 'radiogroup', 'aria-label': label, 'data-gk': 'wsb-seg' },
       options.map(([v, text]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(v === value), class: v === value ? 'sel' : '', onclick: () => onchange(v) }, text)));
   }
   function sw(label, checked, onchange, hint) {
     const box = el('input', { type: 'checkbox', role: 'switch', class: 'switch' });
     box.checked = Boolean(checked);
     box.addEventListener('change', () => onchange(box.checked));
-    return el('label', { class: 'wsb-sw' }, box, el('span', {}, label, hint ? el('small', { class: 'hint' }, hint) : null));
+    return el('label', { class: 'wsb-sw', 'data-gk': 'wsb-switch' }, box, el('span', {}, label, hint ? el('small', { class: 'hint' }, hint) : null));
   }
   function slider(min, max, step, value, onchange, unit = '') {
     const out = el('output', {}, `${value}${unit}`);
@@ -84,17 +84,17 @@
     let started = false;
     r.addEventListener('input', () => { if (!started) { S.past.push(clone(S.design)); S.future = []; started = true; } out.textContent = `${r.value}${unit}`; onchange(Number(r.value)); scheduleSave(); pushPreview(); });
     r.addEventListener('change', () => { started = false; });
-    return el('div', { class: 'wsb-range' }, r, out);
+    return el('div', { class: 'wsb-range', 'data-gk': 'wsb-slider' }, r, out);
   }
   function stepper(value, min, max, onchange, label) {
     const i = el('input', { type: 'number', min: String(min), max: String(max), 'aria-label': label });
     i.value = String(value);
     const set = (v) => { const n = Math.max(min, Math.min(max, Number(v) || min)); i.value = String(n); onchange(n); };
     i.addEventListener('change', () => set(i.value));
-    return el('div', { class: 'wsb-stepper' }, el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Less ${label}`, onclick: () => set(Number(i.value) - 1) }, '−'), i, el('button', { type: 'button', class: 'icon-btn', 'aria-label': `More ${label}`, onclick: () => set(Number(i.value) + 1) }, '+'));
+    return el('div', { class: 'wsb-stepper', 'data-gk': 'wsb-stepper' }, el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Less ${label}`, onclick: () => set(Number(i.value) - 1) }, '−'), i, el('button', { type: 'button', class: 'icon-btn', 'aria-label': `More ${label}`, onclick: () => set(Number(i.value) + 1) }, '+'));
   }
   function selectField(options, value, onchange, label) {
-    const s = el('select', { 'aria-label': label }, options.map(([v, text]) => el('option', { value: v }, text)));
+    const s = el('select', { 'aria-label': label, 'data-gk': 'wsb-select' }, options.map(([v, text]) => el('option', { value: v }, text)));
     s.value = value;
     s.addEventListener('change', () => onchange(s.value));
     return s;
@@ -109,11 +109,11 @@
     for (const b of sw2.children) b.style.background = b.dataset.c;
     function renderSwatchSel() { for (const b of sw2.children) b.classList.toggle('sel', b.dataset.c.toLowerCase() === c.value.toLowerCase()); }
     renderSwatchSel();
-    return el('div', { class: 'wsb-color' }, c, sw2);
+    return el('div', { class: 'wsb-color', 'data-gk': 'wsb-colour' }, c, sw2);
   }
   function imageField(value, onchange, maxWidth) {
     const img = value ? el('img', { src: value, alt: '' }) : el('span', { class: 'muted' }, 'No image');
-    return el('div', { class: 'wsb-image' }, img,
+    return el('div', { class: 'wsb-image', 'data-gk': 'wsb-image' }, img,
       el('button', { type: 'button', class: 'btn tonal', onclick: async () => { try { const url = await call(web.pickImage({ maxWidth })); if (url) commit(() => onchange(url)); } catch (err) { toast(err.message, 'error'); } } }, value ? 'Replace…' : 'Choose image…'),
       value ? el('button', { type: 'button', class: 'btn text', onclick: () => commit(() => onchange('')) }, 'Remove') : null);
   }
@@ -170,7 +170,7 @@
       ];
       case 'faq': return [
         field('Heading', textInput(p.heading, set('heading'))),
-        el('div', { class: 'wsb-faq' }, p.items.map((it, i) => el('div', { class: 'wsb-faq-item' },
+        el('div', { class: 'wsb-faq', 'data-gk': 'wsb-faq' }, p.items.map((it, i) => el('div', { class: 'wsb-faq-item' },
           field(`Question ${i + 1}`, textInput(it.q, (v) => { it.q = v; })),
           field('Answer', textInput(it.a, (v) => { it.a = v; }, { multiline: true, max: 2000 })),
           el('div', { class: 'row' },
@@ -200,8 +200,8 @@
       if (!b) { box.replaceChildren(el('p', { class: 'muted' }, 'Select a block in the list or in the preview, or add one from the left.')); return; }
       const [icon, name] = BLOCK_INFO[b.type];
       box.replaceChildren(el('div', { class: 'wsb-ihead' }, el('span', { class: 'wsb-bicon' }, icon), el('h3', {}, name),
-        el('button', { type: 'button', class: 'btn text', onclick: () => duplicate(b.id) }, 'Duplicate'),
-        el('button', { type: 'button', class: 'btn text danger-text', onclick: () => removeBlock(b.id) }, 'Delete')), ...blockFields(b).filter(Boolean));
+        el('button', { type: 'button', class: 'btn text', 'data-gk': 'wsb-block-dup', onclick: () => duplicate(b.id) }, 'Duplicate'),
+        el('button', { type: 'button', class: 'btn text danger-text', 'data-gk': 'wsb-block-del', onclick: () => removeBlock(b.id) }, 'Delete')), ...blockFields(b).filter(Boolean));
     } else if (S.itab === 'page') {
       const p = curPage();
       const isHome = p.slug === 'home';
@@ -210,8 +210,8 @@
         field('Address', textInput(p.slug, (v) => { if (!isHome) p.slug = v.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '').slice(0, 40) || p.slug; S.page = p.slug; }), isHome ? 'The home page always has the address home.' : 'Lower-case letters, numbers and hyphens.'),
         sw('Show in the top menu', p.inNav, (v) => commit(() => { curPage().inNav = v; })),
         el('div', { class: 'row' },
-          el('button', { type: 'button', class: 'btn tonal', onclick: () => duplicatePage() }, 'Duplicate page'),
-          el('button', { type: 'button', class: 'btn text danger-text', disabled: isHome, title: isHome ? 'The home page cannot be deleted.' : '', onclick: () => removePage() }, 'Delete page')));
+          el('button', { type: 'button', class: 'btn tonal', 'data-gk': 'wsb-page-dup', onclick: () => duplicatePage() }, 'Duplicate page'),
+          el('button', { type: 'button', class: 'btn text danger-text', 'data-gk': 'wsb-page-del', disabled: isHome, title: isHome ? 'The home page cannot be deleted.' : '', onclick: () => removePage() }, 'Delete page')));
       if (isHome) box.querySelectorAll('input')[1].disabled = true;
     } else if (S.itab === 'site') {
       const s = site().site;
@@ -236,30 +236,30 @@
   function hostPanel() {
     const o = S.design.options;
     const setO = (k) => (v) => { S.design.options[k] = v; scheduleSave(); };
-    const folder = el('input', { 'aria-label': 'Web store folder', placeholder: 'Choose an empty folder' });
+    const folder = el('input', { 'aria-label': 'Web store folder', placeholder: 'Choose an empty folder', 'data-gk': 'wsb-folder' });
     folder.value = o.outDir || '';
     folder.addEventListener('change', () => setO('outDir')(folder.value.trim()));
-    const pass = el('input', { 'aria-label': 'Passcode', class: 'mono' });
+    const pass = el('input', { 'aria-label': 'Passcode', class: 'mono', 'data-gk': 'wsb-passcode' });
     pass.value = o.passcode || '';
     pass.addEventListener('change', () => setO('passcode')(pass.value.trim()));
     const out = el('div', { id: 'wsb-result', class: 'wsb-result' });
     renderResult(out);
     return [
       el('p', { class: 'hint' }, 'Writes a folder with the store, its Dockerfile and compose.yaml. Visitors on your network sign in with the passcode; the catalog password stays on the server.'),
-      field('Folder', el('div', { class: 'opt-pathrow' }, folder, el('button', { type: 'button', class: 'btn tonal', onclick: async () => { const r = await call(window.lockbox.pick({ mode: 'folder', title: 'Choose a folder for the web store' })); if (r) { folder.value = r; setO('outDir')(r); } } }, 'Browse…'))),
+      field('Folder', el('div', { class: 'opt-pathrow' }, folder, el('button', { type: 'button', class: 'btn tonal', 'data-gk': 'wsb-browse', onclick: async () => { const r = await call(window.lockbox.pick({ mode: 'folder', title: 'Choose a folder for the web store' })); if (r) { folder.value = r; setO('outDir')(r); } } }, 'Browse…'))),
       field('Port on this computer', stepper(o.port || 8080, 1024, 65535, setO('port'), 'port')),
       sw('Visitors can download installers', o.allowDownloads !== false, setO('allowDownloads')),
       sw('Show screenshots', o.showScreenshots !== false, setO('showScreenshots')),
       sw('Show install commands', Boolean(o.showCommands), setO('showCommands')),
       sw('Put the catalog password and pull token in .env for me', o.writeSecrets !== false, setO('writeSecrets'), 'Otherwise fill in .env yourself. Keep .env private either way.'),
       field('Passcode for visitors', el('div', { class: 'opt-pathrow' }, pass,
-        el('button', { type: 'button', class: 'btn text', onclick: () => { const w = ['amber', 'cedar', 'ember', 'grove', 'maple', 'nova', 'river', 'sage', 'tide', 'willow']; const v = `${w[Math.floor(Math.random() * w.length)]}-${w[Math.floor(Math.random() * w.length)]}-${100 + Math.floor(Math.random() * 900)}`; pass.value = v; setO('passcode')(v); } }, 'New'),
-        el('button', { type: 'button', class: 'btn text', onclick: () => { navigator.clipboard.writeText(pass.value); toast('Passcode copied.'); } }, 'Copy')), 'Leave empty to get a random one.'),
+        el('button', { type: 'button', class: 'btn text', 'data-gk': 'wsb-pass-new', onclick: () => { const w = ['amber', 'cedar', 'ember', 'grove', 'maple', 'nova', 'river', 'sage', 'tide', 'willow']; const v = `${w[Math.floor(Math.random() * w.length)]}-${w[Math.floor(Math.random() * w.length)]}-${100 + Math.floor(Math.random() * 900)}`; pass.value = v; setO('passcode')(v); } }, 'New'),
+        el('button', { type: 'button', class: 'btn text', 'data-gk': 'wsb-pass-copy', onclick: () => { navigator.clipboard.writeText(pass.value); toast('Passcode copied.'); } }, 'Copy')), 'Leave empty to get a random one.'),
       el('div', { class: 'row wsb-actions' },
         el('button', { type: 'button', class: 'btn filled', id: 'wsb-generate', onclick: generate }, S.generated ? 'Update web store' : 'Generate web store'),
         el('button', { type: 'button', class: 'btn tonal', id: 'wsb-test', disabled: !S.generated, onclick: testHere }, S.running?.kind === 'test' ? 'Restart test' : 'Test it here'),
         el('button', { type: 'button', class: 'btn tonal', id: 'wsb-docker', disabled: !S.generated, onclick: dockerUp }, 'Start with Docker'),
-        S.running?.kind === 'test' ? el('button', { type: 'button', class: 'btn text', id: 'wsb-stop', onclick: stopTest }, 'Stop test') : null),
+        S.running?.kind === 'test' ? el('button', { type: 'button', class: 'btn text', id: 'wsb-stop', 'data-gk': 'wsb-stop', onclick: stopTest }, 'Stop test') : null),
       el('div', { class: 'row wsb-actions wsb-docker-row', role: 'group', 'aria-label': 'Docker controls' },
         el('button', { type: 'button', class: 'btn tonal small', id: 'wsb-status', disabled: !S.generated, onclick: () => dockerAct('status') }, 'Check status'),
         el('button', { type: 'button', class: 'btn tonal small', id: 'wsb-restart', disabled: !S.generated, onclick: () => dockerAct('restart') }, 'Restart'),

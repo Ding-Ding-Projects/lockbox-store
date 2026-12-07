@@ -766,10 +766,35 @@ module.exports = async function runE2E(win, app) {
     await until(`document.querySelector('#install-btn')`, 'detail panel for its info buttons');
     await js(`document.querySelector('.rail-item[data-view=builder]').click(); document.querySelector('#bt-web').click(); document.querySelector('#wsb-it-host').click(); true`);
     await until(`document.querySelector('#wsb-stores-refresh')`, 'web store host tab for its info buttons');
+    // Every control the web store builder builds at run time gets an info button from a shared guide.
+    const wsbUncovered = `[...document.querySelectorAll('.wsb-left, #wsb-itabs, #wsb-inspector')].flatMap((box) => [...box.querySelectorAll('input, select, button, textarea')]).filter((c) => !c.closest('.gi-panel') && !c.matches('.gi-btn') && !c.closest('[data-guided]')).map((c) => (c.getAttribute('aria-label') || c.textContent || c.tagName).trim().slice(0, 30))`;
+    const wsbGaps = [];
+    wsbGaps.push(...await js(wsbUncovered));
+    await js(`document.querySelector('#wsb-palette [data-type="faq"]').click(); true`);
+    await until(`!!document.querySelector('#wsb-inspector .wsb-faq')`, 'FAQ block inspector');
+    await js(`[...document.querySelectorAll('#wsb-inspector .wsb-faq button')].find((b) => /Add a question/.test(b.textContent)).click(); true`);
+    await until(`[...document.querySelectorAll('#wsb-inspector .wsb-faq button')].filter((b) => b.textContent === 'Remove').length >= 2`, 'second FAQ question');
+    await sleep(200);
+    wsbGaps.push(...await js(wsbUncovered));
+    for (const [tab, block] of [['block', 'hero'], ['page', null], ['site', null]]) {
+      await js(`(() => { ${block ? `document.querySelector('#wsb-layers li[data-id^="${block}"] .wsb-lname').click();` : ''} document.querySelector('#wsb-it-${tab}').click(); return true; })()`);
+      await sleep(200);
+      wsbGaps.push(...await js(wsbUncovered));
+    }
+    check('every web store builder control, including the run-time fields and rows, has an info button', wsbGaps.length === 0, wsbGaps.join(', '));
+    await js(`(() => { const b = document.querySelectorAll('[data-guide-for="wsb-seg"]'); b[b.length - 1].click(); return true; })()`);
+    check('a shared guide opens its own panel for the second control of its kind', await js(`(() => { const p = [...document.querySelectorAll('.gi-panel[data-guide="wsb-seg"]')]; return p.length === 1 && /__[0-9]+$/.test(p[0].id) && p[0].querySelector('.gi-what').textContent.length > 20 && !!p[0].querySelector('.gi-play'); })()`), await js(`[...document.querySelectorAll('.gi-panel')].map((p) => p.id).join(',')`));
+    await js(`(() => { const p = document.querySelector('.gi-panel[data-guide="wsb-seg"]'); p.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; })()`);
+    check('Escape closes the shared panel', await js(`!document.querySelector('.gi-panel[data-guide="wsb-seg"]')`));
+    await js(`document.querySelector('#wsb-undo').click(); document.querySelector('#wsb-undo').click(); document.querySelector('#wsb-it-host').click(); true`);
+    await until(`document.querySelector('#wsb-stores-refresh')`, 'host tab again');
     await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
     await sleep(500);
-    const giMissing = await js(`Object.entries(window.GUIDES).filter(([id, g]) => { const t = document.querySelector(g.target); const b = document.querySelector('[data-guide-for="' + id + '"]'); return !t || !b || b.nextElementSibling !== t || b.parentElement !== t.parentElement; }).map(([id]) => id)`);
+    const giMissing = await js(`Object.entries(window.GUIDES).filter(([id, g]) => !g.each).filter(([id, g]) => { const t = document.querySelector(g.target); const b = document.querySelector('[data-guide-for="' + id + '"]'); return !t || !b || b.nextElementSibling !== t || b.parentElement !== t.parentElement; }).map(([id]) => id)`);
     check('every listed control has its own info button directly above it', giMissing.length === 0, giMissing.join(', '));
+    const giLists = await js(`['#mgr-rows', '#installed-rows', '#nc-list', '#rp-list', '#vb-files', '#vb-detect', '#vb-opts-body', '#vb-args', '#b-shots', '#e-shots'].flatMap((s) => [...document.querySelectorAll(s + ' input, ' + s + ' select, ' + s + ' button, ' + s + ' textarea')].filter((c) => !c.closest('.gi-panel') && !c.closest('[data-guided]')).map((c) => s + ': ' + (c.getAttribute('aria-label') || c.textContent).trim().slice(0, 24)))`);
+    check('every button on a run-time list row is explained by its list guide', giLists.length === 0, giLists.join(', '));
+    check('the run-time lists show their info button', await js(`['mgr-list', 'installed-list', 'nc-list-rows', 'rp-list-rows', 'vb-files', 'vb-args', 'b-shots', 'e-shots'].every((id) => !!document.querySelector('[data-guide-for="' + id + '"]'))`), await js(`['mgr-list', 'installed-list', 'nc-list-rows', 'rp-list-rows', 'vb-files', 'vb-args', 'b-shots', 'e-shots'].filter((id) => !document.querySelector('[data-guide-for="' + id + '"]')).join(',')`));
     const giUncovered = await js(`[...document.querySelectorAll('#view-settings .setting')].flatMap((tile) => [...tile.querySelectorAll('input, select, button, textarea')]).filter((c) => !c.closest('.gi-panel') && !c.matches('.gi-btn, .fold-btn, .fold-chip button, input[type=file]') && !c.closest('[data-guided]') && !c.closest('.ap-tile, #dn-hist')).map((c) => c.id || c.className || c.tagName)`);
     check('no settings control is left without an info button', giUncovered.length === 0, giUncovered.join(', '));
     const giViews = await js(`(() => { const html = ${JSON.stringify(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'index.html'), 'utf8'))}; const doc = new DOMParser().parseFromString(html, 'text/html'); const covered = new Set(Object.values(window.GUIDES).flatMap((g) => g.covers || [])); const exempt = window.GUIDE_EXEMPT || {}; const out = []; for (const area of ['#view-store', '#view-builder', '#nc-panel', '#cl-dlg', '#wizard', '#signin-dlg', '#lfs-dlg', '#create-dlg', '#repo-dlg', '#test-dlg', '#shot-dlg', '#edit-dlg', '#palette', '#takeover']) { for (const c of doc.querySelectorAll(area + ' input, ' + area + ' select, ' + area + ' button, ' + area + ' textarea')) { if (!c.id || c.type === 'file' || covered.has(c.id) || exempt[c.id] || c.getAttribute('role') === 'tab' || c.type === 'submit') continue; const live = document.getElementById(c.id); if (!live || !live.closest('[data-guided]')) out.push(c.id); } } return out; })()`);

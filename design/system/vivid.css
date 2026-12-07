@@ -832,3 +832,6 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 /* Running links: the address keeps a whole line in the narrow inspector, its buttons wrap below it. */
 .wsb-live .row, .wsb-store-link { flex-wrap: wrap; gap: 0 6px; align-items: center; }
 .wsb-live .wsb-url, .wsb-store-link code { flex: 1 1 100%; overflow-wrap: anywhere; }
+/* Lists that share one info button (web store lists, tables, notifications, repositories, installer files, options, argument chips, screenshots) keep their full width. */
+.gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) { display: flex; width: 100%; align-items: stretch; }
+.gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) > .gi-btn { align-self: flex-end; }

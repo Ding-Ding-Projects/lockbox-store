@@ -37,7 +37,11 @@
     return n;
   };
 
-  const entries = new Map(); // guide id -> { button, wrap, target, panel }
+  // Entry key -> { button, wrap, target, panel }. A guide marked each: true is shared by every
+  // control it matches (repeated rows, inspector fields); its first control uses the guide id as
+  // the key and later ones add __2, __3 and so on.
+  const entries = new Map();
+  const base = (key) => key.split('__')[0];
   let seq = 0;
 
   function buildPlayground(g, id) {
@@ -104,13 +108,13 @@
 
   function open(id) {
     const e = entries.get(id);
-    const g = GUIDES[id];
+    const g = GUIDES[base(id)];
     if (!e || !g) return;
     // One panel at a time keeps the page calm; another open panel closes without stealing focus.
     for (const k of entries.keys()) if (k !== id) close(k, false);
     const name = L(g.name);
     const headId = `gi-h-${id}`;
-    const panel = mk('section', { class: 'gi-panel', id: `gi-panel-${id}`, role: 'region', 'aria-labelledby': headId, 'data-guide': id });
+    const panel = mk('section', { class: 'gi-panel', id: `gi-panel-${id}`, role: 'region', 'aria-labelledby': headId, 'data-guide': base(id) });
     const head = mk('h4', { id: headId, tabindex: '-1', text: name });
     const closeBtn = mk('button', { type: 'button', class: 'icon-btn gi-close', 'aria-label': `${L(UI.close)}: ${name}`, title: L(UI.close), text: '✕' });
     closeBtn.addEventListener('click', () => close(id));
@@ -123,7 +127,7 @@
       mk('div', { class: 'gi-head' }, head, closeBtn),
       mk('p', { class: 'gi-what', text: L(g.what) }),
       mk('h5', { text: L(UI.steps) }), steps, ex,
-      g.play ? buildPlayground(g, id) : null);
+      g.play ? buildPlayground(g, base(id)) : null);
     panel.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(id); } });
     const tile = e.wrap.closest('.setting, .gi-host');
     if (tile) tile.append(panel); else blockAfter(e.wrap).after(panel);
@@ -134,7 +138,7 @@
   }
 
   function label(id) {
-    const g = GUIDES[id];
+    const g = GUIDES[base(id)];
     const name = L(g.name);
     const e = entries.get(id);
     const text = fill(L(UI.open), { name });
@@ -158,7 +162,7 @@
   }
 
   // Put the info button directly above the target by wrapping both in a small column.
-  function attach(id, target) {
+  function attach(id, target, key = id) {
     if (!target || target.dataset.guided || !GUIDES[id]) return;
     target.dataset.guided = id;
     const button = mk('button', { type: 'button', class: 'gi-btn', 'data-guide-for': id, 'aria-expanded': 'false' }, mk('span', { class: 'gi-ico', 'aria-hidden': 'true', text: 'i' }));
@@ -177,15 +181,27 @@
     if (target.classList.contains('push-end')) wrap.classList.add('gi-end');
     target.before(wrap);
     wrap.append(button, target);
-    const prev = entries.get(id);
+    const prev = entries.get(key);
     if (prev && prev.panel) prev.panel.remove();
-    entries.set(id, { button, wrap, target, panel: null });
-    label(id);
-    button.addEventListener('click', () => (entries.get(id).panel ? close(id) : open(id)));
+    entries.set(key, { button, wrap, target, panel: null });
+    label(key);
+    button.addEventListener('click', () => (entries.get(key)?.panel ? close(key) : open(key)));
+  }
+
+  // A free key for another control of a shared guide: the guide id itself when that is unused or
+  // its control has left the page, otherwise the next numbered one.
+  function freeKey(id) {
+    const live = (k) => entries.has(k) && document.contains(entries.get(k).button);
+    if (!live(id)) return id;
+    for (let n = 2; ; n++) if (!live(`${id}__${n}`)) return `${id}__${n}`;
   }
 
   function scan() {
     for (const [id, g] of Object.entries(GUIDES)) {
+      if (g.each) {
+        for (const target of document.querySelectorAll(g.target)) if (!target.dataset.guided && !target.closest('.gi-panel')) attach(id, target, freeKey(id));
+        continue;
+      }
       const target = document.querySelector(g.target);
       if (target && !target.dataset.guided) attach(id, target);
     }

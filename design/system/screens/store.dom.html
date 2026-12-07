@@ -1,0 +1,122 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 81px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store" aria-current="page"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 8 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">8</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      <section class="view" id="view-store" aria-labelledby="store-h">
+        <header class="topbar">
+          <div>
+            <h1 id="store-h" data-i18n="store">Store</h1>
+            <p class="sub" id="catalog-status" role="status" data-i18n="locked">Catalog locked</p>
+          </div>
+          <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="store-add" aria-expanded="false" aria-label="About Add an app" title="About Add an app"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog" data-guided="store-add"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button></span>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn folded" data-fold="store-search" aria-controls="fold-store-search-nb4l7 store-regex" aria-expanded="false" aria-label="Show the search" title="Show the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="store-search" aria-expanded="false" aria-label="About Search packages" title="About Search packages"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap fold-away" id="fold-store-search-nb4l7" data-guided="store-search">
+            <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
+            <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
+          </div></span>
+          <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="lock-btn" aria-expanded="false" aria-label="About Lock" title="About Lock"><span class="gi-ico" aria-hidden="true">i</span></button></span>
+        </header>
+        
+
+        <form class="unlock card" id="unlock-form" autocomplete="off">
+          <h2 data-i18n="connectCatalog">Connect a catalog</h2>
+          <div class="grid2">
+            <label><span data-i18n="registry">Registry</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-registry" aria-expanded="false" aria-label="About Registry" title="About Registry"><span class="gi-ico" aria-hidden="true">i</span></button><input id="u-registry" required="" data-guided="u-registry" value="registry-1.docker.io"></span></label>
+            <label><span data-i18n="repository">Repository</span><span class="repo-field"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-repo" aria-expanded="false" aria-label="About Repository" title="About Repository"><span class="gi-ico" aria-hidden="true">i</span></button><input id="u-repo" required="" placeholder="yourname/catalog" data-guided="u-repo"></span><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
+            <label><span data-i18n="pullUser">Username (private catalogs only)</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-user" aria-expanded="false" aria-label="About Username" title="About Username"><span class="gi-ico" aria-hidden="true">i</span></button><input id="u-user" data-guided="u-user"></span></label>
+            <label><span data-i18n="pullToken">Access token (private catalogs only)</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-token" aria-expanded="false" aria-label="About Access token" title="About Access token"><span class="gi-ico" aria-hidden="true">i</span></button><input id="u-token" type="password" data-guided="u-token"></span></label>
+          </div>
+          <label><span data-i18n="catalogPassword">Catalog password</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-password" aria-expanded="false" aria-label="About Catalog password" title="About Catalog password"><span class="gi-ico" aria-hidden="true">i</span></button><input id="u-password" type="password" required="" data-guided="u-password"></span></label>
+          <label class="check"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="u-remember" aria-expanded="false" aria-label="About Remember the password" title="About Remember the password"><span class="gi-ico" aria-hidden="true">i</span></button><input type="checkbox" id="u-remember" data-guided="u-remember"></span> <span data-i18n="rememberPassword">Remember the password on this computer</span></label>
+          <div class="row"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="unlock-submit" aria-expanded="false" aria-label="About Unlock catalog" title="About Unlock catalog"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" type="submit" data-i18n="unlock" data-guided="unlock-submit">Unlock catalog</button></span><span class="err" id="unlock-err" role="alert"></span></div>
+        </form>
+
+        
+      </section>
+
+      <!-- BUILDER -->
+      
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+
+  <!-- Command palette -->
+  
+
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  
+  
+  
+  <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

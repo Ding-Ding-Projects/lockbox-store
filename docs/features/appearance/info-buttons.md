@@ -44,7 +44,7 @@ Install, Download only, Edit app and New version), the Builder (tabs, catalog se
 write access, bulk bar, the whole Publish form and the web store builder toolbar), the notification
 centre, the changelog, and every dialog: first-run wizard, Docker sign-in, second destination,
 create catalog, repository picker, test install, screenshot viewer, package editor, command palette
-and the install result. That is 182 guides, including the web store Host tab buttons (Generate or Update, Test it here, Start with Docker, Check status, Restart, Stop, Watch logs, Remove container, Refresh). Dialog guides live in `src/renderer/guides-dialogs.js`.
+and the install result. That is 217 guides, including the web store Host tab buttons (Generate or Update, Test it here, Start with Docker, Check status, Restart, Stop, Watch logs, Remove container, Refresh). Dialog guides live in `src/renderer/guides-dialogs.js`.
 A search box and its regular expression button share one guide, and so do a row of related buttons
 (argument presets, templates, preview widths, wizard roles). Outside Settings a guide opens as a
 full-width section under its row, never inside a label, so clicking the panel cannot change the real
@@ -52,8 +52,42 @@ control; inside a dialog it opens inside that dialog. Ten close and cancel butto
 no info button and are listed with the reason in `window.GUIDE_EXEMPT`, because a guide would only
 repeat their name.
 
-Not built yet: controls repeated on every row of a list (a catalog row's Edit, Download and Remove,
-an installed row's Update, a notification's Mark read, a repository's Check, an argument chip's move
-and remove buttons, a screenshot's move and remove buttons, toast actions, the web store inspector's fields (block, page, site and the Host tab folder, port, switches and passcode, and Stop test) and the install option
-builder's per-option fields). They need one shared guide per kind of row rather than one per row;
-see the feature inventory.
+## Controls built at run time
+
+Two kinds of shared guide cover the controls that scripts build after the page loads.
+
+**One guide per list.** A list whose rows all carry the same buttons gets one info button on the
+list itself, and its guide explains every button a row has. This keeps a long list from growing an
+info button on every row. Lists covered (`src/renderer/guides-lists.js` and
+`src/renderer/guides-webstore.js`):
+
+| List | Row buttons it explains |
+| --- | --- |
+| Catalog table | Edit, New version, Download, Remove, row tick boxes |
+| Installed table | Update, Reinstall |
+| Notification list | Mark read, row tick boxes, and the same message's toast buttons |
+| Repository list | Pick, Check |
+| Runnable files | Each file (arrow keys move the choice) |
+| Detected installer | Use suggested, alternative arguments |
+| Install options | Every option field and quick-pick chip |
+| Argument chips | Move left, move right, remove |
+| Screenshots (Publish and editor) | View, caption, move earlier or later, remove, add |
+| Web store pages, blocks and palette | Open a page; select, hide, move or drag a block; add a block |
+| Your web stores | Open, Copy, Work on this one, Forget |
+| FAQ questions | Question, answer, Move up, Remove, Add a question |
+
+**One guide per kind of field.** The web store inspector builds its fields for the selected block,
+page or site and for hosting. Each kind of field carries a `data-gk` marker, and one guide marked
+`each: true` gives every field of that kind its own info button: text, paragraph, choice buttons,
+switch, slider, number with minus and plus, drop-down, accent colour, image, block Duplicate and
+Delete, page Duplicate and Delete, the folder, Browse, passcode, New and Copy, and Stop test. The
+first field uses the guide id as its key and the next ones `__2`, `__3` and so on, so each opens its
+own panel.
+
+Toast buttons have no info button of their own: a toast leaves after a few seconds, so a panel
+would close before it could be read. The notification list guide explains them, and the same
+message stays in the notification centre.
+
+The unit test holds a hand-written list of every `data-gk` kind and every list guide, and the
+end-to-end test opens each inspector tab, adds a FAQ block and checks that no control in the web
+store builder or on a list row is left without an info button.

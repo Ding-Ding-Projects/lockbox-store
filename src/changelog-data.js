@@ -5,13 +5,43 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "592a4859eba30d1629a110684868420f1c07652e",
+  "generatedFrom": "c9414c84dea6fa5ef6b80008c50c2849ce0e3540",
   "versions": [
     {
-      "version": "next",
-      "tag": "",
-      "released": "",
-      "dateSource": "none",
+      "version": "0.2.30",
+      "tag": "v0.2.30",
+      "released": "2026-12-07T18:29:12Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "c9414c84dea6fa5ef6b80008c50c2849ce0e3540",
+          "date": "2026-12-07T13:26:53-05:00",
+          "category": "changed",
+          "en": "Mark the web store host.sh as executable",
+          "yue": "host.sh 之前冇執行權限，喺 Linux 要人手叫 bash 先肯郁。而家自己識行喇。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.29",
+      "tag": "v0.2.29",
+      "released": "2026-12-07T18:26:38Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "fa74696da9a39863db880e46fcfc24265aa01b73",
+          "date": "2026-12-07T13:24:10-05:00",
+          "category": "added",
+          "en": "Give the web store host.bat, update in place, Docker controls and a store list",
+          "yue": "網上商店終於識自己顧自己：資料夾有 host.bat（背景啟動、即時紀錄畫面、選單、 狀態、停止、設定），再按「更新」唔會掉咗 .env 同通行碼，Host 分頁可以檢查狀態、 重新啟動、停止、睇紀錄同移除容器，「你嘅網上商店」列晒每間商店同佢嘅端口， 撞端口會即刻拒絕。開關掣都唔再係一粒迷路嘅剔格。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.28",
+      "tag": "v0.2.28",
+      "released": "2026-12-07T18:01:58Z",
+      "dateSource": "release",
       "entries": [
         {
           "sha": "592a4859eba30d1629a110684868420f1c07652e",

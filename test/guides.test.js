@@ -14,7 +14,7 @@ function loadGuides() {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/vocabulary.js'), 'utf8'), { window, module: undefined, globalThis: window });
   window.Vocabulary = window.Vocabulary || globalThis.Vocabulary;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/changelog.js'), 'utf8'), { window, module: undefined, globalThis: window });
-  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
+  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js', 'guides-webstore.js', 'guides-lists.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
   loadGuides.exempt = window.GUIDE_EXEMPT;
   return window.GUIDES;
 }
@@ -111,4 +111,39 @@ test('playground samples give the documented results', () => {
   assert.match(g['work-folder'].play.result('').text[0], /temporary folder/);
   assert.match(g['remind-hours'].play.result('6').text[0], /next 15:00/);
   assert.match(g['create-catalog'].play.result('Example/Catalog').text[0], /lower case/);
+});
+
+// The web store builder builds its fields and rows at run time, so they are not in index.html.
+// Every kind of script-built control carries data-gk, and each kind has one shared guide. The list
+// below is written by hand so a kind that loses its guide, or its marker, is noticed.
+test('every script-built web store control kind has a shared guide', () => {
+  const guides = loadGuides();
+  const src = fs.readFileSync(path.join(root, 'src/renderer/site-builder.js'), 'utf8');
+  const kinds = new Set([...src.matchAll(/'data-gk': (?:multiline \? 'wsb-textarea' : 'wsb-text'|'([\w-]+)')/g)].map((m) => m[1] || 'wsb-text'));
+  if (/multiline \? 'wsb-textarea'/.test(src)) kinds.add('wsb-textarea');
+  const expected = ['wsb-text', 'wsb-textarea', 'wsb-seg', 'wsb-switch', 'wsb-slider', 'wsb-stepper', 'wsb-select', 'wsb-colour', 'wsb-image',
+    'wsb-faq', 'wsb-block-dup', 'wsb-block-del', 'wsb-page-dup', 'wsb-page-del',
+    'wsb-folder', 'wsb-browse', 'wsb-passcode', 'wsb-pass-new', 'wsb-pass-copy', 'wsb-stop'];
+  assert.deepStrictEqual([...kinds].sort(), [...expected].sort(), 'the data-gk markers in site-builder.js changed; update this list and the guides');
+  for (const k of expected) {
+    const g = guides[k];
+    assert.ok(g, `no shared guide for ${k}`);
+    assert.strictEqual(g.target, `[data-gk="${k}"]`, `${k} guide targets the wrong controls`);
+    assert.strictEqual(g.each, true, `${k} guide must be shared by every control of its kind`);
+  }
+  // The lists built at run time share one guide each, on the list itself.
+  for (const id of ['wsb-itabs', 'wsb-pages', 'wsb-layers', 'wsb-palette', 'wsb-stores']) assert.strictEqual(guides[id].target, `#${id}`, `${id} guide sits on its list`);
+});
+
+// Lists whose rows are built at run time carry one guide on the list itself. Hand-written list.
+test('every run-time list has one guide on the list', () => {
+  const guides = loadGuides();
+  const lists = { 'mgr-list': '.tblwrap:has(> table > #mgr-rows)', 'installed-list': '.tblwrap:has(> table > #installed-rows)', 'nc-list-rows': '#nc-list', 'rp-list-rows': '#rp-list',
+    'vb-files': '#vb-files', 'vb-detect': '#vb-detect', 'vb-opts-body': '#vb-opts-body', 'vb-args': '#vb-args', 'b-shots': '#b-shots', 'e-shots': '#e-shots' };
+  for (const [id, target] of Object.entries(lists)) {
+    assert.ok(guides[id], `no guide for ${id}`);
+    assert.strictEqual(guides[id].target, target, `${id} guide is not on its list`);
+    const inner = target.match(/#([\w-]+)\)?$/)[1];
+    assert.ok(html.includes(`id="${inner}"`), `${inner} is not in the page`);
+  }
 });
