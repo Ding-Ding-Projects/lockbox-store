@@ -31,6 +31,9 @@ const GITIGNORE = [
   'TransportSecurity',
   'Network Persistent State',
   'Cookies*',
+  '# Remote backup status: rewritten after every send, so it would feed itself.',
+  'profile-sync.json',
+  'profile-location.json',
   '',
 ].join('\n');
 

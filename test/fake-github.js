@@ -13,7 +13,7 @@ function fakeGitHub({ login = 'alice', token = 'gh-token', reportDigest = true }
 
   const reply = (status, body, headers = {}) => new Response(body === undefined ? null : (Buffer.isBuffer(body) ? body : JSON.stringify(body)), { status, headers });
   function addRepo(fullName, { isPrivate = true, push = true, branch = 'main' } = {}) {
-    const r = { full_name: fullName, private: isPrivate, permissions: { push }, default_branch: branch, size: 1, releases: [] };
+    const r = { full_name: fullName, private: isPrivate, permissions: { push }, default_branch: branch, size: 1, releases: [], git: { objects: new Map(), refs: {} } };
     repos.set(fullName.toLowerCase(), r);
     return r;
   }
@@ -44,6 +44,26 @@ function fakeGitHub({ login = 'alice', token = 'gh-token', reportDigest = true }
         const rel = { id: nextId++, tag_name: d.tag_name, draft: d.draft, prerelease: d.prerelease, make_latest: d.make_latest, assets: [] };
         repo.releases.push(rel);
         return reply(201, { id: rel.id, tag_name: rel.tag_name });
+      }
+      // Git data API: blobs, trees, commits and refs, enough for the profile backup.
+      if (rest.startsWith('/git/')) {
+        const g = repo.git;
+        const put = (o) => { const sha = crypto.createHash('sha1').update(JSON.stringify(o)).digest('hex'); g.objects.set(sha, o); return sha; };
+        const d = body ? JSON.parse(body.toString()) : {};
+        if (rest === '/git/blobs' && method === 'POST') return reply(201, { sha: put({ type: 'blob', content: Buffer.from(d.content, 'base64').toString('base64') }) });
+        if (rest === '/git/trees' && method === 'POST') return reply(201, { sha: put({ type: 'tree', tree: d.tree.map((e) => ({ path: e.path, sha: e.sha })) }) });
+        if (rest === '/git/commits' && method === 'POST') return reply(201, { sha: put({ type: 'commit', message: d.message, tree: d.tree, parents: d.parents }) });
+        let c;
+        if ((c = /^\/git\/commits\/([0-9a-f]+)$/.exec(rest))) { const o = g.objects.get(c[1]); return o ? reply(200, { sha: c[1], tree: { sha: o.tree }, message: o.message, parents: o.parents.map((x) => ({ sha: x })) }) : reply(404, { message: 'Not Found' }); }
+        if ((c = /^\/git\/trees\/([0-9a-f]+)$/.exec(rest))) { const o = g.objects.get(c[1]); return o ? reply(200, { sha: c[1], tree: o.tree }) : reply(404, { message: 'Not Found' }); }
+        if ((c = /^\/git\/blobs\/([0-9a-f]+)$/.exec(rest))) { const o = g.objects.get(c[1]); return o ? reply(200, { content: o.content, encoding: 'base64' }) : reply(404, { message: 'Not Found' }); }
+        if ((c = /^\/git\/ref\/heads\/(.+)$/.exec(rest)) && method === 'GET') return g.refs[c[1]] ? reply(200, { object: { sha: g.refs[c[1]] } }) : reply(409, { message: 'Git Repository is empty.' });
+        if (rest === '/git/refs' && method === 'POST') { const b = d.ref.replace('refs/heads/', ''); if (g.refs[b]) return reply(422, { message: 'Reference already exists' }); g.refs[b] = d.sha; return reply(201, { object: { sha: d.sha } }); }
+        if ((c = /^\/git\/refs\/heads\/(.+)$/.exec(rest)) && method === 'PATCH') {
+          const cur = g.refs[c[1]]; const next = g.objects.get(d.sha);
+          if (!d.force && cur && !(next && next.parents.includes(cur))) return reply(422, { message: 'Update is not a fast forward' });
+          g.refs[c[1]] = d.sha; return reply(200, { object: { sha: d.sha } });
+        }
       }
       let a;
       if ((a = /^\/releases\/(\d+)\/assets$/.exec(rest))) {

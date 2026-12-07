@@ -5,8 +5,38 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "efe4e0627842ff5a8d99bf597f0ea884a36c24d8",
+  "generatedFrom": "7c11f4ad973ba3d813437dbf569050ffeb4f1ec8",
   "versions": [
+    {
+      "version": "0.2.35",
+      "tag": "v0.2.35",
+      "released": "2026-12-07T22:15:41Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "7c11f4ad973ba3d813437dbf569050ffeb4f1ec8",
+          "date": "2026-12-07T17:13:22-05:00",
+          "category": "added",
+          "en": "Add verified folder moves and a Git-backed profile folder core",
+          "yue": "搬資料夾而家逐個 byte 對過 hash 先至算數，搬到一半跌親就自己執返手尾， 舊資料夾繼續坐正，唔會半桶水。個人資料夾仲變咗真 Git repo，git status 乾乾淨淨，快取、鎖檔同 log 一律請出門口。密碼檔除非你點名，否則唔會 跟住去遠端。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.34",
+      "tag": "v0.2.34",
+      "released": "2026-12-07T22:06:04Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "9eb51ecad68f360655e2efd05b83fedd16bb4088",
+          "date": "2026-12-07T17:04:05-05:00",
+          "category": "added",
+          "en": "Add a drop helper beside every folder and file path box",
+          "yue": "以前要自己打 D:\\Installers\\Notepad++，打錯一個字母都唔知。而家每個資料夾 同檔案路徑格旁邊都有個拖放位：拖一個資料夾（或者啱類型嘅檔案）落去就 填好。拖錯就用紅色講原因，個格唔郁。「瀏覽」照用，工作資料夾終於都有 「瀏覽」掣。第一版拖過去嗰陣個框會縮細，跌咗落成個視窗嘅字眼拖放度， 端到端測試用真檔案拖放捉到咗。"
+        }
+      ]
+    },
     {
       "version": "0.2.33",
       "tag": "v0.2.33",
