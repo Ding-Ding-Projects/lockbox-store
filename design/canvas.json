@@ -225,6 +225,22 @@
       "h": 1000,
       "title": "Builder: screenshots in the publish form, and Add an app",
       "page": "builder"
+    },
+    "WebStoreBuilder.dc.html": {
+      "x": 2000,
+      "y": 4600,
+      "w": 1600,
+      "h": 1000,
+      "title": "Builder: web store builder with the Hero block selected",
+      "page": "builder"
+    },
+    "WebStoreHost.dc.html": {
+      "x": 0,
+      "y": 5800,
+      "w": 1600,
+      "h": 1000,
+      "title": "Builder: host the web store on your network",
+      "page": "builder"
     }
   },
   "createdOnFiles": {
@@ -271,7 +287,9 @@
     "note-1rrg6c",
     "sticky-storegallery",
     "sticky-storeviewer",
-    "sticky-buildershots"
+    "sticky-buildershots",
+    "sticky-webstorebuilder",
+    "sticky-webstorehost"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -557,6 +575,22 @@
       "fill": "orange",
       "page": "builder",
       "text": "Add screenshots or drop images onto the area. Each gets a caption, arrows to reorder and a remove button. Images are re-encoded (metadata removed), encrypted and padded before upload. The same editor is in the edit dialog. Below: the empty catalog offers Add an app.\nTry: the motion Tweak stops the drop area breathing."
+    },
+    "sticky-webstorebuilder": {
+      "x": 3680,
+      "y": 4600,
+      "w": 320,
+      "fill": "orange",
+      "page": "builder",
+      "text": "A page builder for the catalog website: pages, ten block types, drag-and-drop layers (shown mid-drag), a live preview with the real catalog and a rich inspector for the selected block. Undo, redo, templates, import and export across the top.\nTry: the motion Tweak stills the selection glow and the rise-in; the accent Tweak recolours the hero and the selection ring."
+    },
+    "sticky-webstorehost": {
+      "x": 1680,
+      "y": 5800,
+      "w": 320,
+      "fill": "orange",
+      "page": "builder",
+      "text": "The Host tab writes the server, Dockerfile, compose file and .env, shows the visitor passcode once, then runs the store here or with Docker and lists its network links with Open and Copy. Phone width shows the narrow preview.\nTry: the motion Tweak stops the live dot pulsing.\nNot built: Start with Docker verified on a real Docker Desktop install."
     }
   },
   "order": [
@@ -587,7 +621,9 @@
     "SecondDestination.dc.html",
     "StoreGallery.dc.html",
     "StoreViewer.dc.html",
-    "BuilderShots.dc.html"
+    "BuilderShots.dc.html",
+    "WebStoreBuilder.dc.html",
+    "WebStoreHost.dc.html"
   ],
   "pages": [
     {
