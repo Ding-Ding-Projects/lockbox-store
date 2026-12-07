@@ -19,6 +19,7 @@ const webstore = require('./core/webstore');
 const accent = require('./core/accent');
 const squirrel = require('./core/squirrel');
 const { createUpdater } = require('./core/updates');
+const reminder = require('./core/reminder');
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -27,6 +28,8 @@ const DEFAULTS = {
   motion: true,
   sounds: true,
   autoUpdate: true,
+  cleanReminder: true,
+  cleanReminderHours: 3,
   registry: 'registry-1.docker.io',
   repository: '',
   pullUser: '',
@@ -48,6 +51,8 @@ let win;
 let updater = null;
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 const secretsPath = () => path.join(app.getPath('userData'), 'secrets.bin');
+// First use and the time of the last clean-up reminder; written only by the main process.
+const reminderPath = () => path.join(app.getPath('userData'), 'reminder.json');
 
 function readJson(p, fallback) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
@@ -85,7 +90,8 @@ async function saveSettings(patch) {
     } else if (k === 'appearanceHistory') {
       // The window may only clear History; entries are written here, never taken from a message.
       next.appearanceHistory = [];
-    } else if (k === 'autoUpdate') next[k] = v !== false;
+    } else if (k === 'autoUpdate' || k === 'cleanReminder') next[k] = v !== false;
+    else if (k === 'cleanReminderHours') next[k] = reminder.cleanHours(v);
     else next[k] = v;
   }
   await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
@@ -236,8 +242,11 @@ function registerIpc() {
   handle('settings:set', async (patch) => {
     const next = await saveSettings(patch);
     if (updater && Object.prototype.hasOwnProperty.call(patch || {}, 'autoUpdate')) updater.schedule(next.autoUpdate !== false);
+    if (reminderOn && ['cleanReminder', 'cleanReminderHours'].some((k) => Object.prototype.hasOwnProperty.call(patch || {}, k))) scheduleReminder();
     return next;
   });
+  // The window tells the main process when it actually showed the reminder; only then is the time recorded.
+  handle('reminder:shown', async () => { const st = readJson(reminderPath(), {}); st.last = Date.now(); await fsp.writeFile(reminderPath(), JSON.stringify(st)); scheduleReminder(); return true; });
   const noUpdater = { state: 'unsupported', message: 'they are off in test and screenshot runs.' };
   handle('update:get', async () => (updater ? updater.get() : noUpdater));
   handle('update:check', async () => (updater ? updater.check() : noUpdater));
@@ -742,6 +751,8 @@ async function captureAll(dir) {
     ['create-catalog', `window.__capture('create')`],
     ['repo-picker', `window.__capture('repos')`],
     ['phone-builder', `window.__capture('builder')`, [390, 844]],
+    ['clean-reminder', `window.__capture('clean-reminder')`],
+    ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
   ];
@@ -757,7 +768,7 @@ async function captureAll(dir) {
     await fsp.writeFile(path.join(dir, `${name}-${theme}.png`), img.toPNG());
     // LOCKBOX_CAPTURE_DOM=1 also saves the rendered screen markup, which the design boards are built from.
     if (process.env.LOCKBOX_CAPTURE_DOM === '1') {
-      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll('.skip, .toasts').forEach((n) => n.remove()); return c.innerHTML; })()`);
+      const dom = await win.webContents.executeJavaScript(`(() => { const live = document.body; const c = live.cloneNode(true); const L = live.querySelectorAll('select, input'); c.querySelectorAll('select, input').forEach((n, k) => { const o = L[k]; if (n.tagName === 'SELECT') { [...n.options].forEach((op, m) => op.toggleAttribute('selected', m === o.selectedIndex)); } else if (o.type === 'checkbox' || o.type === 'radio') n.toggleAttribute('checked', o.checked); else if (o.value) n.setAttribute('value', o.value); }); c.querySelectorAll('[hidden], script, dialog:not([open]), template').forEach((n) => n.remove()); c.querySelectorAll(${JSON.stringify(name.includes('reminder') ? '.skip' : '.skip, .toasts')}).forEach((n) => n.remove()); return c.innerHTML; })()`);
       await fsp.writeFile(path.join(dir, `${name}.dom.html`), dom);
     }
   }
@@ -797,6 +808,37 @@ function startUpdates() {
   if (enabled) setTimeout(() => updater.check(), 8000).unref();
 }
 
+// The clean-up reminder clock. It asks the window to show a reminder when one is due; the window shows it
+// only when nothing important is on screen, and reports back so the time is recorded once.
+let reminderTimer = null;
+let reminderOn = false;
+function reminderState() {
+  const s = loadSettings();
+  const st = readJson(reminderPath(), {});
+  return { enabled: s.cleanReminder !== false, hours: s.cleanReminderHours, firstUse: st.firstUse, last: st.last };
+}
+function scheduleReminder() {
+  clearTimeout(reminderTimer);
+  const st = reminderState();
+  const now = Date.now();
+  const wait = reminder.isDue(st, now) ? 60 * 1000 : reminder.waitMs(st, now);
+  reminderTimer = setTimeout(() => {
+    if (reminder.isDue(reminderState(), Date.now())) send('reminder:due');
+    scheduleReminder();
+  }, wait);
+  reminderTimer.unref();
+}
+function startReminder() {
+  const st = readJson(reminderPath(), {});
+  if (!Number.isFinite(st.firstUse)) {
+    st.firstUse = Date.now();
+    fs.mkdirSync(path.dirname(reminderPath()), { recursive: true });
+    fs.writeFileSync(reminderPath(), JSON.stringify(st));
+  }
+  reminderOn = true;
+  scheduleReminder();
+}
+
 const isolated = process.env.LOCKBOX_CAPTURE || process.env.LOCKBOX_E2E;
 const squirrelEvent = squirrel.eventOf(process.argv);
 if (squirrelEvent && squirrelEvent !== 'firstrun') {
@@ -811,7 +853,7 @@ if (squirrelEvent && squirrelEvent !== 'firstrun') {
   if (!isolated && !app.requestSingleInstanceLock()) app.quit();
   else {
     app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-    app.whenReady().then(() => { registerIpc(); createWindow(); if (!isolated) startUpdates(); });
+    app.whenReady().then(() => { registerIpc(); createWindow(); if (!isolated) { startUpdates(); startReminder(); } });
     app.on('window-all-closed', () => app.quit());
   }
 }

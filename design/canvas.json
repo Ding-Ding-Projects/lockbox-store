@@ -393,6 +393,22 @@
       "w": 1360,
       "x": 600,
       "y": 0
+    },
+    "VividCleanReminder.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Clean-up reminder: a glass note with the whole reason, never a dialog",
+      "w": 1360,
+      "x": 4520,
+      "y": 0
+    },
+    "VividPhoneReminder.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Clean-up reminder on a narrow phone window",
+      "w": 390,
+      "x": 3570,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -460,7 +476,9 @@
     "sticky-vividphonestore",
     "sticky-vividphonebuilder",
     "sticky-vividphonecatalog",
-    "sticky-vividappicon"
+    "sticky-vividappicon",
+    "sticky-vividcleanreminder",
+    "sticky-vividphonereminder"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -914,6 +932,22 @@
       "w": 320,
       "x": 2000,
       "y": 0
+    },
+    "sticky-vividcleanreminder": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "The clean-up reminder: at most once every 3 hours (or a longer choice), a small glass note in the toast area asks \"Did you clean the mess yet?\" and always gives the whole reason. Cleaned, Remind me in 3 hours, Turn off. It never takes focus and waits while a result, a dialog, an install or a full-screen view is showing.\nTry: motion Tweak stops the turning grain.",
+      "w": 320,
+      "x": 5920,
+      "y": 0
+    },
+    "sticky-vividphonereminder": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "The reminder at 390 px: above the bottom bar and the demonstration banner, every button reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 4000,
+      "y": 0
     }
   },
   "order": [
@@ -965,7 +999,9 @@
     "VividPhoneStore.dc.html",
     "VividPhoneBuilder.dc.html",
     "VividPhoneCatalog.dc.html",
-    "VividAppIcon.dc.html"
+    "VividAppIcon.dc.html",
+    "VividCleanReminder.dc.html",
+    "VividPhoneReminder.dc.html"
   ],
   "pages": [
     {

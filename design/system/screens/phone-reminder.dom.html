@@ -1,0 +1,97 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(18.25px, 9px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store" aria-current=""><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      <section class="view view-enter" id="view-store" aria-labelledby="store-h">
+        <header class="topbar">
+          <div>
+            <h1 id="store-h" data-i18n="store">Store</h1>
+            <p class="sub" id="catalog-status" role="status" data-i18n="locked">Catalog locked</p>
+          </div>
+          <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
+          <div class="search-wrap">
+            <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
+            <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
+          </div>
+          
+        </header>
+        
+
+        <form class="unlock card" id="unlock-form" autocomplete="off">
+          <h2 data-i18n="connectCatalog">Connect a catalog</h2>
+          <div class="grid2">
+            <label><span data-i18n="registry">Registry</span><input id="u-registry" required="" value="registry-1.docker.io"></label>
+            <label><span data-i18n="repository">Repository</span><span class="repo-field"><input id="u-repo" required="" placeholder="yourname/catalog"><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
+            <label><span data-i18n="pullUser">Username (private catalogs only)</span><input id="u-user"></label>
+            <label><span data-i18n="pullToken">Access token (private catalogs only)</span><input id="u-token" type="password"></label>
+          </div>
+          <label><span data-i18n="catalogPassword">Catalog password</span><input id="u-password" type="password" required=""></label>
+          <label class="check"><input type="checkbox" id="u-remember"> <span data-i18n="rememberPassword">Remember the password on this computer</span></label>
+          <div class="row"><button class="btn filled" type="submit" data-i18n="unlock">Unlock catalog</button><span class="err" id="unlock-err" role="alert"></span></div>
+        </form>
+
+        
+      </section>
+
+      <!-- BUILDER -->
+      
+
+      <!-- SETTINGS -->
+      
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+  
+
+  <!-- Command palette -->
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  <div class="toasts" id="toasts" aria-live="polite"><div class="toast remind" role="status"><span class="remind-rice" aria-hidden="true"></span><div class="remind-text"><strong>Did you clean the mess yet?</strong><span>Your brother's expectations are sky high. Even an atom growing wrong will start a war!</span></div><div class="remind-actions"><button class="btn text" type="button">Cleaned</button><button class="btn text" type="button">Remind me in 3 hours</button><button class="btn text" type="button">Turn off</button></div></div></div>
+  
+  
+  
+  
+  
+  
+  
+  
+
+

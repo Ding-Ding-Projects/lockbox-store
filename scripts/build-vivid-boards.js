@@ -47,6 +47,10 @@ const BOARDS = [
     note: 'Builder at 390 px: every step and control stays reachable, stacked in one column.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividPhoneCatalog.dc.html', screen: 'phone-catalog', page: 'phone', w: 390, h: 844, title: 'Redesign: Builder catalog on a narrow phone window',
     note: 'Builder catalog at 390 px: the table scrolls sideways inside its card, nothing is hidden.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividCleanReminder.dc.html', screen: 'clean-reminder', page: 'settings', title: 'Clean-up reminder: a glass note with the whole reason, never a dialog',
+    note: 'The clean-up reminder: at most once every 3 hours (or a longer choice), a small glass note in the toast area asks "Did you clean the mess yet?" and always gives the whole reason. Cleaned, Remind me in 3 hours, Turn off. It never takes focus and waits while a result, a dialog, an install or a full-screen view is showing.\nTry: motion Tweak stops the turning grain.' },
+  { file: 'VividPhoneReminder.dc.html', screen: 'phone-reminder', page: 'phone', w: 390, h: 844, title: 'Clean-up reminder on a narrow phone window',
+    note: 'The reminder at 390 px: above the bottom bar and the demonstration banner, every button reachable.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

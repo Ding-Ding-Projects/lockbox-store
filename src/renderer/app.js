@@ -93,6 +93,8 @@ function applySettings() {
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
   $('#s-sounds').checked = s.sounds;
+  $('#s-remind').checked = s.cleanReminder !== false;
+  fillRemindHours(s.cleanReminderHours);
   $('#s-autoupdate').checked = s.autoUpdate !== false;
   $('#s-keep').checked = s.keepFiles;
   $('#s-work').value = s.workFolder;
@@ -119,6 +121,9 @@ $('#s-language').addEventListener('change', (e) => setSetting({ language: e.targ
 $('#s-theme').addEventListener('change', (e) => setSetting({ theme: e.target.value }));
 $('#s-motion').addEventListener('change', (e) => setSetting({ motion: e.target.checked }));
 $('#s-sounds').addEventListener('change', (e) => setSetting({ sounds: e.target.checked }));
+$('#s-remind').addEventListener('change', (e) => setSetting({ cleanReminder: e.target.checked }));
+$('#s-remind-hours').addEventListener('change', (e) => setSetting({ cleanReminderHours: Number(e.target.value) }));
+$('#s-remind-reset').addEventListener('click', () => setSetting({ cleanReminder: true, cleanReminderHours: 3 }));
 $('#s-autoupdate').addEventListener('change', (e) => setSetting({ autoUpdate: e.target.checked }));
 
 // Automatic updates: the main process reports each state; the restart only happens when the person asks.
@@ -337,6 +342,41 @@ async function doInstall(p) {
     if (btn) btn.disabled = false;
     await refreshInstalled();
   }
+}
+
+// ---------- clean-up reminder ----------
+// A small note in the toast area. It never takes focus, never covers the screen and waits while a result,
+// a dialog, an install or a full-screen view is showing. The main process decides when one is due.
+const REMIND_HOURS = [3, 4, 6, 8, 12, 24];
+function fillRemindHours(value) {
+  const sel = $('#s-remind-hours');
+  sel.replaceChildren(...REMIND_HOURS.map((h) => el('option', { value: String(h) }, tf('remindHours', { h }))));
+  sel.value = String(REMIND_HOURS.includes(Number(value)) ? Number(value) : 3);
+}
+function remindBusy() {
+  return !$('#takeover').hidden || !!document.querySelector('dialog[open]') || !!state.installing || !!(state.queue && !state.queue.finished) || !!document.fullscreenElement;
+}
+function showReminder() {
+  if ($('#toasts .remind')) return false;
+  const hours = Number(state.settings.cleanReminderHours) || 3;
+  let timer = null;
+  const close = () => { clearTimeout(timer); n.classList.add('leaving'); setTimeout(() => n.remove(), 250); };
+  const n = el('div', { class: 'toast remind', role: 'status' },
+    el('span', { class: 'remind-rice', 'aria-hidden': 'true' }),
+    el('div', { class: 'remind-text' }, el('strong', {}, t('remindTitle')), el('span', {}, t('remindWhy'))),
+    el('div', { class: 'remind-actions' },
+      el('button', { class: 'btn text', type: 'button', onclick: close }, t('remindCleaned')),
+      el('button', { class: 'btn text', type: 'button', onclick: close }, tf('remindLater', { h: hours })),
+      el('button', { class: 'btn text', type: 'button', onclick: () => { close(); setSetting({ cleanReminder: false }); toast(t('remindOffDone')); } }, t('remindOff'))));
+  $('#toasts').append(n);
+  timer = setTimeout(close, 30000);
+  return true;
+}
+if (api.reminder) {
+  api.reminder.onDue(() => {
+    if (state.settings.cleanReminder === false || remindBusy()) return;
+    if (showReminder()) api.reminder.shown();
+  });
 }
 
 // ---------- takeover ----------
@@ -1751,6 +1791,8 @@ if (api.isCapture) {
   };
   window.__capture = (what) => {
     closeTakeover();
+    $('#toasts').replaceChildren();
+    if (what === 'clean-reminder') { show('store'); showReminder(); return; }
     for (const d of ['#edit-dlg', '#remove-dlg', '#signin-dlg', '#create-dlg', '#test-dlg', '#repo-dlg']) if ($(d).open) $(d).close();
     state.queue = null;
     state.picked.clear();

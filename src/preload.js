@@ -18,6 +18,10 @@ contextBridge.exposeInMainWorld('lockbox', {
     restart: () => invoke('update:restart'),
     onState: (fn) => on('update:state', fn),
   },
+  reminder: {
+    onDue: (fn) => on('reminder:due', fn),
+    shown: () => invoke('reminder:shown'),
+  },
   setSettings: (patch) => invoke('settings:set', patch),
   resetSettings: () => invoke('settings:reset'),
   setSecret: (name, value) => invoke('secret:set', { name, value }),

@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 4. Partial: 29. Not applicable: 1. Not started: 99.
+Summary: 133 features. Finished: 4. Partial: 30. Not applicable: 1. Not started: 98.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Summary: 133 features. Finished: 4. Partial: 29. Not applicable: 1. Not started:
 | `workflow-navigation` | Partial | Navigation rail with Store, Builder and Settings workspaces |
 | `motion` | Partial | Page transitions, ripples, entry and stagger, progress and result animations, spring switches; motion switch and system reduced motion stop them; no per-element motion editor |
 | `live-charts` | Not started | |
-| `clean-mess-reminder` | Not started | |
+| `clean-mess-reminder` | Partial | Every 3 hours at most (longer choices), never blocking, full reason in English and Cantonese, Cleaned, Remind me later and Turn off, Settings switch, interval and reset; clock-driven test. Quiet hours, low stimulation and school mode do not exist in the app yet, so they cannot be obeyed |
 | `update-coming-soon` | Not started | |
 | `appearance-editor` | Not started | |
 | `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (including bounce), colour range (full, warm, cool or chosen), colourfulness, brightness, smooth or stepped, and reset; History of every accent change with Restore and Clear. Not yet: eyedropper, saved colours, other colour formats |

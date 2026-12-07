@@ -978,6 +978,28 @@ details > summary:hover::before { border-color: hsl(var(--hue) 90% 60% / .6); }
 @media (prefers-reduced-motion: reduce) { .demo-banner::before { animation: none; } input[type=checkbox]:not(.switch)::after, details > summary::before { transition: none; } }
 @media (max-width: 720px) { .demo-banner { top: auto; bottom: 88px; left: 12px; right: 12px; text-align: center; } }
 
+/* ---------- Toasts and the clean-up reminder: glass notes that never take focus ---------- */
+.toast { background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--on-surface); border: 1px solid var(--glass-line); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 12px 32px rgb(0 0 0 / .28); border-radius: 16px; }
+.toast.success { border-left: 4px solid hsl(145 60% 45%); }
+.toast.error { background: color-mix(in oklab, var(--error) 88%, black); color: #fff; }
+.toast.remind { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 14px 16px 10px; max-width: min(520px, 92vw); border-image: none; position: relative; overflow: hidden; }
+.toast.remind::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
+.toast.remind.leaving { opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+.remind-rice { width: 34px; height: 34px; border-radius: 12px; background: var(--grad); display: grid; place-items: center; }
+.remind-rice::after { content: ""; width: 9px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgb(255 255 255 / .6); animation: rice-turn 2.4s var(--spring) infinite; }
+@keyframes rice-turn { 0%, 30% { transform: rotate(0deg); } 55%, 100% { transform: rotate(180deg); } }
+.remind-text { display: grid; gap: 2px; }
+.remind-text strong { font-size: 15px; }
+.remind-text span { font-size: 13px; opacity: .85; }
+.remind-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+.remind-actions .btn { min-height: 40px; }
+.remind-why { font-size: 13px; opacity: .8; margin-top: 4px; }
+label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin: 0; color: var(--on-surface); }
+#s-remind-tile .row { align-items: center; gap: 12px; margin-top: 8px; }
+.lbs[data-motion="off"] .remind-rice::after { animation: none; transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .remind-rice::after { animation: none; transform: rotate(180deg); } .toast.remind.leaving { transition: none; } }
+@media (max-width: 720px) { .toasts { bottom: 96px; width: calc(100vw - 24px); } .lbs:has(.demo-banner:not([hidden])) .toasts { bottom: 150px; } }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
