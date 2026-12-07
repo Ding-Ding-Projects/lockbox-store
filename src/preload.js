@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('lockbox', {
   install: (input) => invoke('package:install', input),
   pickFolder: () => invoke('builder:pick-folder'),
   pickFile: (folder) => invoke('builder:pick-file', { folder }),
+  pick: (input) => invoke('dialog:pick', input),
   detect: (folder, rel) => invoke('builder:detect', { folder, rel }),
   testInstall: (input) => invoke('builder:test', input),
   stopTest: () => invoke('builder:test-stop'),

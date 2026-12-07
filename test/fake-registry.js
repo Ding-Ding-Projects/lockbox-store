@@ -43,6 +43,12 @@ function startFakeRegistry({ user = 'alice', token = 's3cret', publicRead = true
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ repositories: repos }));
     }
+    if ((m = /^\/v2\/(.+)\/tags\/list$/.exec(url.pathname))) {
+      const tags = [...manifests.keys()].filter((k) => k.startsWith(`${m[1]}@`)).map((k) => k.slice(m[1].length + 1)).filter((t) => !t.startsWith('sha256:')).sort();
+      if (!tags.length) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"errors":[{"code":"NAME_UNKNOWN"}]}'); }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ name: m[1], tags }));
+    }
     if ((m = /^\/v2\/(.+)\/blobs\/uploads\/$/.exec(url.pathname)) && req.method === 'POST') {
       const id = crypto.randomUUID();
       uploads.set(id, []);

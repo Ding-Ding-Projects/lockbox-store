@@ -17,8 +17,11 @@ const { MT, sha256File, readAll } = require('./registry');
 const { runInstaller } = require('./runner');
 const cheapLfs = require('./cheap-lfs');
 
+// Older releases stored the catalog under this tag. It is still read, and is
+// replaced by an empty "moved" marker the first time the catalog is written.
 const CATALOG_TAG = 'catalog';
-const LAYER_FILE = 'lockbox.bin';
+const TAG_RE = /^p-[0-9a-f]{20}$/;
+const LAYER_FILE = 'data'; // neutral name; readers use the size, not the name
 const PACKAGE_MANIFEST = 'lockbox-package.json';
 const FILES_PREFIX = 'files/';
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
@@ -39,25 +42,70 @@ function validateMeta(meta) {
     command: String(meta.command).trim(),
     args: String(meta.args || '').trim(),
     requiresAdmin: Boolean(meta.requiresAdmin),
+    noLaunch: Boolean(meta.noLaunch),
     successCodes: (Array.isArray(meta.successCodes) ? meta.successCodes : String(meta.successCodes ?? '0 3010').split(/[\s,]+/))
       .map(Number).filter(Number.isInteger),
   };
 }
 
-// The registry layer is an uncompressed tar holding one file, so any registry
-// that stores ordinary images will also store a Lockbox package.
+// Layer sizes are rounded up so the registry does not show exact sizes:
+// powers of two from 64 KiB to 1 MiB, then steps of an eighth of the next
+// power of two (at most 12.5% extra).
+function sizeBucket(n) {
+  let p = 64 * 1024;
+  while (p < n) p *= 2;
+  if (p <= 1024 * 1024) return p;
+  const step = p / 8;
+  return Math.ceil(n / step) * step;
+}
+
+// The registry layer is an uncompressed tar: the encrypted file, then a run of
+// zeros in a second entry to reach the size bucket. Any registry that stores
+// ordinary images also stores a Lockbox package; readers stop after the first entry.
+function layerPlan(encSize) {
+  const base = BLOCK + encSize + padding(encSize).length;
+  const total = sizeBucket(base + BLOCK + BLOCK * 2);
+  return { padBytes: total - base - BLOCK - BLOCK * 2, total };
+}
+function layerSizeFor(encSize) { return layerPlan(encSize).total; }
 function layerStream(encPath, encSize) {
+  const { padBytes } = layerPlan(encSize);
   async function* gen() {
     yield entryHeaders(LAYER_FILE, encSize, '0', 0);
     for await (const c of fs.createReadStream(encPath, { highWaterMark: 1024 * 1024 })) yield c;
     yield padding(encSize);
+    yield entryHeaders('pad', padBytes, '0', 0);
+    const zero = Buffer.alloc(Math.min(padBytes, 1024 * 1024) || 0, 0);
+    for (let left = padBytes; left > 0; left -= zero.length) yield left >= zero.length ? zero : zero.subarray(0, left);
     yield Buffer.alloc(BLOCK * 2, 0);
   }
   return Readable.from(gen());
 }
 
 function layerBuffer(enc) {
-  return Buffer.concat([entryHeaders(LAYER_FILE, enc.length, '0', 0), enc, padding(enc.length), Buffer.alloc(BLOCK * 2, 0)]);
+  const { padBytes } = layerPlan(enc.length);
+  return Buffer.concat([entryHeaders(LAYER_FILE, enc.length, '0', 0), enc, padding(enc.length), entryHeaders('pad', padBytes, '0', 0), Buffer.alloc(padBytes, 0), Buffer.alloc(BLOCK * 2, 0)]);
+}
+
+// The catalog's tag is derived from the catalog password and repository, and
+// looks exactly like a package tag, so the registry cannot tell which image is
+// the catalog. Cached per process because scrypt is deliberately slow.
+const tagCache = new Map();
+async function catalogTag(repo, password) {
+  const key = `${String(repo).toLowerCase()}\0${crypto.createHash('sha256').update(String(password)).digest('hex')}`;
+  if (tagCache.has(key)) return tagCache.get(key);
+  const bytes = await new Promise((resolve, reject) => crypto.scrypt(String(password).normalize('NFC'), `lockbox-catalog-tag/${String(repo).toLowerCase()}`, 10,
+    { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (err, out) => (err ? reject(err) : resolve(out))));
+  const tag = `p-${bytes.toString('hex')}`;
+  tagCache.set(key, tag);
+  return tag;
+}
+
+// Whether the repository already holds Lockbox data (any package-shaped tag,
+// or a catalog from an older release), without needing the password.
+async function hasLockboxData(client, repo) {
+  const tags = await client.listTags(repo).catch(() => []);
+  return tags.some((t) => TAG_RE.test(t) || t === CATALOG_TAG);
 }
 
 function digestOf(buf) { return `sha256:${crypto.createHash('sha256').update(buf).digest('hex')}`; }
@@ -66,9 +114,7 @@ async function uploadImage(client, repo, tag, kind, layer) {
   const config = Buffer.from(JSON.stringify({
     architecture: 'amd64',
     os: 'linux',
-    config: { Labels: { 'dev.lockbox.format': '1', 'dev.lockbox.kind': kind } },
     rootfs: { type: 'layers', diff_ids: [layer.digest] },
-    history: [{ created_by: 'Lockbox Store (encrypted payload)' }],
   }));
   const configDigest = digestOf(config);
   await client.uploadBlob(repo, { digest: configDigest, size: config.length, buffer: config });
@@ -78,8 +124,8 @@ async function uploadImage(client, repo, tag, kind, layer) {
     mediaType: MT.ociManifest,
     config: { mediaType: MT.ociConfig, digest: configDigest, size: config.length },
     layers: [{ mediaType: MT.ociLayerTar, digest: layer.digest, size: layer.size }],
-    annotations: { 'dev.lockbox.kind': kind },
   };
+  void kind; // catalogs and packages are stored identically on purpose
   return client.putManifest(repo, tag, manifest);
 }
 
@@ -110,7 +156,7 @@ function unwrapLayer() {
 
 const MAX_HISTORY = 20;
 const EDITABLE = ['name', 'publisher', 'description'];
-const INSTALL_FIELDS = ['command', 'args', 'requiresAdmin', 'successCodes'];
+const INSTALL_FIELDS = ['command', 'args', 'requiresAdmin', 'successCodes', 'noLaunch'];
 
 // A history item is the earlier catalog entry itself, without its own history,
 // so it can be restored later.
@@ -122,7 +168,7 @@ function snapshot(entry) {
 // The install settings that actually run: catalog edits override what the
 // package was published with.
 function effectiveInstall(entry) {
-  const base = { command: entry.command, args: entry.args, requiresAdmin: entry.requiresAdmin, successCodes: entry.successCodes };
+  const base = { command: entry.command, args: entry.args, requiresAdmin: entry.requiresAdmin, successCodes: entry.successCodes, noLaunch: Boolean(entry.noLaunch) };
   return { ...base, ...(entry.install || {}) };
 }
 
@@ -130,8 +176,13 @@ function emptyCatalog(name) {
   return { format: 1, name: name || 'Lockbox catalog', updatedAt: new Date().toISOString(), packages: [] };
 }
 
-async function readCatalog(client, repo, password) {
-  const found = await client.getManifest(repo, CATALOG_TAG);
+function wrongPassword() {
+  const e = new WrongPasswordError('No catalog opens with this password. The password is wrong, or this repository\'s catalog was made with a different one.');
+  return e;
+}
+
+async function readCatalogImage(client, repo, tag, password) {
+  const found = await client.getManifest(repo, tag);
   if (!found) return null;
   const layer = found.manifest.layers?.[0];
   if (!layer) throw new Error('The catalog in this repository has no data layer.');
@@ -146,11 +197,32 @@ async function readCatalog(client, repo, password) {
   return catalog;
 }
 
+// Reads the catalog from its password-derived tag, then from the older fixed
+// tag. Returns null only for a repository with no Lockbox data at all; data
+// that no catalog opens for this password is a wrong-password error.
+async function readCatalog(client, repo, password) {
+  const hidden = await readCatalogImage(client, repo, await catalogTag(repo, password), password);
+  if (hidden) return hidden;
+  const legacy = await readCatalogImage(client, repo, CATALOG_TAG, password);
+  if (legacy && !legacy.moved) return legacy;
+  if (legacy && legacy.moved) throw wrongPassword();
+  if (await hasLockboxData(client, repo)) throw wrongPassword();
+  return null;
+}
+
 async function writeCatalog(client, repo, password, catalog) {
-  const next = { ...catalog, updatedAt: new Date().toISOString() };
+  const { moved, ...rest } = catalog;
+  void moved;
+  const next = { ...rest, updatedAt: new Date().toISOString() };
   const enc = await encryptBuffer(password, Buffer.from(JSON.stringify(next), 'utf8'));
   const buf = layerBuffer(enc);
-  await uploadImage(client, repo, CATALOG_TAG, 'catalog', { digest: digestOf(buf), size: buf.length, buffer: buf });
+  await uploadImage(client, repo, await catalogTag(repo, password), 'catalog', { digest: digestOf(buf), size: buf.length, buffer: buf });
+  // Retire a catalog left under the older fixed tag by an earlier release.
+  if (await client.getManifest(repo, CATALOG_TAG)) {
+    const marker = await encryptBuffer(password, Buffer.from(JSON.stringify({ format: 1, moved: true, packages: [] }), 'utf8'));
+    const mb = layerBuffer(marker);
+    await uploadImage(client, repo, CATALOG_TAG, 'catalog', { digest: digestOf(mb), size: mb.length, buffer: mb });
+  }
   return next;
 }
 
@@ -158,9 +230,8 @@ async function writeCatalog(client, repo, password, catalog) {
 // Refuses to overwrite a catalog that is already there.
 async function createCatalog({ client, repo, password, name }) {
   if (!password || String(password).length < 12) throw new Error('Choose a catalog password of at least 12 characters.');
-  const existing = await client.getManifest(repo, CATALOG_TAG);
-  if (existing) {
-    const err = new Error('This repository already holds a catalog. Unlock it in the Store instead of creating a new one.');
+  if (await hasLockboxData(client, repo)) {
+    const err = new Error('This repository already holds Lockbox data. Unlock its catalog in the Store instead of creating a new one.');
     err.code = 'LBX_EXISTS';
     throw err;
   }
@@ -192,7 +263,7 @@ async function publishPackage({ client, repo, password, sourceDir, meta, catalog
     onProgress({ stage: 'encrypt' });
     await pipeline(packed.stream, createEncryptStream(password), fs.createWriteStream(encPath));
     const encSize = (await fsp.stat(encPath)).size;
-    const layerSize = BLOCK + encSize + padding(encSize).length + BLOCK * 2;
+    const layerSize = layerSizeFor(encSize);
     onProgress({ stage: 'digest' });
     const crypt = crypto.createHash('sha256');
     for await (const c of layerStream(encPath, encSize)) crypt.update(c);
@@ -356,11 +427,11 @@ async function installPackage({ client, repo, password, entry, mirror = null, wo
     onProgress({ stage: 'download', done: 0, total: entry.size });
     const pkg = await downloadPackage({ client, repo, password, entry, destDir, mirror, onProgress });
     // Catalog edits (inside the same encrypted catalog) override the published settings.
-    const run = { ...{ command: pkg.manifest.command, args: pkg.manifest.args, requiresAdmin: pkg.manifest.requiresAdmin, successCodes: pkg.manifest.successCodes }, ...(entry.install || {}) };
+    const run = { ...{ command: pkg.manifest.command, args: pkg.manifest.args, requiresAdmin: pkg.manifest.requiresAdmin, successCodes: pkg.manifest.successCodes, noLaunch: Boolean(pkg.manifest.noLaunch) }, ...(entry.install || {}) };
     onProgress({ stage: 'run', command: `${run.command} ${run.args}`.trim() });
     const result = await runner({
       filesDir: pkg.filesDir, command: run.command, args: run.args,
-      requiresAdmin: run.requiresAdmin, successCodes: run.successCodes,
+      requiresAdmin: run.requiresAdmin, successCodes: run.successCodes, noLaunch: run.noLaunch,
       onOutput: (text) => onProgress({ stage: 'output', text }),
     });
     return { ...result, totalMs: Date.now() - started, keptAt: keepFiles ? destDir : null, source: pkg.source };
@@ -404,15 +475,16 @@ async function mirrorExisting({ client, repo, password, lfs, partBytes, onProgre
 }
 
 // The encrypted catalog for the second destination (a fresh encryption of the same JSON).
-async function syncCatalogMirror({ lfs, password, catalog }) {
+async function syncCatalogMirror({ lfs, password, catalog, repo }) {
   const enc = await encryptBuffer(password, Buffer.from(JSON.stringify(catalog), 'utf8'));
-  return cheapLfs.mirrorCatalog({ lfs, encrypted: enc });
+  return cheapLfs.mirrorCatalog({ lfs, encrypted: layerBuffer(enc), name: `${await catalogTag(repo, password)}.001.lbx` });
 }
 
-async function readCatalogMirror({ lfs, password }) {
-  const enc = await cheapLfs.readMirroredCatalog({ lfs });
-  if (!enc) return null;
-  const catalog = JSON.parse((await decryptBuffer(password, enc)).toString('utf8'));
+async function readCatalogMirror({ lfs, password, repo }) {
+  const blob = await cheapLfs.readMirroredCatalog({ lfs, name: `${await catalogTag(repo, password)}.001.lbx` });
+  if (!blob) return null;
+  const size = parseInt(blob.subarray(124, 136).toString('ascii').replace(/\0.*$/, '').trim(), 8);
+  const catalog = JSON.parse((await decryptBuffer(password, blob.subarray(BLOCK, BLOCK + size))).toString('utf8'));
   if (catalog.format !== 1 || !Array.isArray(catalog.packages)) throw new Error('The catalog format is not recognised.');
   return catalog;
 }
@@ -420,5 +492,5 @@ async function readCatalogMirror({ lfs, password }) {
 module.exports = {
   syncCatalogMirror, readCatalogMirror, mirrorExisting,
   publishPackage, createCatalog, removePackage, editPackage, rollbackPackage, savePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
-  validateMeta, emptyCatalog, effectiveInstall, WrongPasswordError, CATALOG_TAG,
+  validateMeta, emptyCatalog, effectiveInstall, WrongPasswordError, CATALOG_TAG, catalogTag, hasLockboxData, sizeBucket, layerSizeFor,
 };

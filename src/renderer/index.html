@@ -168,7 +168,7 @@
               <div class="grid3">
                 <label><span data-i18n="vbStyle">Style</span><select id="vx-style"><option value="slash">/Name or /Name=value</option><option value="slashspace">/Name value</option><option value="dash">-Name value</option><option value="dashdash">--name=value</option><option value="property">NAME=value (MSI property)</option></select></label>
                 <label><span data-i18n="vbName">Name</span><input id="vx-name" spellcheck="false" placeholder="NoPrereqs"></label>
-                <label><span data-i18n="vbValue">Value (optional)</span><input id="vx-value" spellcheck="false"></label>
+                <label><span data-i18n="vbValue">Value (optional)</span><span class="opt-pathrow"><input id="vx-value" spellcheck="false"><button class="btn text small" type="button" id="vx-value-folder" data-i18n="optFolder">Folder…</button><button class="btn text small" type="button" id="vx-value-file" data-i18n="optFile">File…</button></span></label>
               </div>
               <div class="row"><code class="mono" id="vx-preview" aria-live="polite"></code><button class="btn tonal push-end" type="button" id="vx-add" data-i18n="vbAddSwitch">Add switch</button></div>
               <div class="presets" role="group" aria-label="Common vendor switches" id="vx-common"></div>
@@ -191,6 +191,7 @@
             <p class="cmdline mono" id="b-preview" aria-live="polite"></p>
             <div class="grid2">
               <label class="check"><input type="checkbox" id="b-admin"> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
+              <label class="check" title=""><input type="checkbox" id="b-nolaunch"> <span><span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span> <small class="hint" data-i18n="noLaunchHelp">Works for every installer type, including Inno Setup and NSIS installers that open the app at the end.</small></span></label>
               <label><span data-i18n="successCodes">Success exit codes</span><input id="b-codes" value="0 3010"></label>
             </div>
             <section class="vb-test" aria-labelledby="vb-test-h">
@@ -399,6 +400,7 @@
         <label><span data-i18n="args">Arguments</span><input id="e-args"></label>
         <label><span data-i18n="successCodes">Success exit codes</span><input id="e-codes"></label>
         <label class="check"><input type="checkbox" id="e-admin"> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
+        <label class="check"><input type="checkbox" id="e-nolaunch"> <span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span></label>
       </div>
       <p class="hint mono" id="e-published"></p>
       <h3 data-i18n="earlierVersions">Earlier versions</h3>

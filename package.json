@@ -8,7 +8,7 @@
   "author": "Ding Ding Projects",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/core.test.js test/docker-auth.test.js test/detect.test.js test/install-options.test.js test/cheap-lfs.test.js",
+    "test": "node --test test/core.test.js test/docker-auth.test.js test/detect.test.js test/install-options.test.js test/cheap-lfs.test.js test/hidden-catalog.test.js",
     "e2e": "node scripts/run-e2e.js",
     "make": "electron-forge make"
   },

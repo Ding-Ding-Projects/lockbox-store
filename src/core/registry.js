@@ -177,6 +177,23 @@ class RegistryClient {
     return { manifest, digest };
   }
 
+  // Every tag in a repository, following the Link header for further pages.
+  async listTags(repoName, maxPages = 50) {
+    const repo = this.repo(repoName);
+    const tags = [];
+    let next = `/v2/${repo}/tags/list?n=1000`;
+    for (let page = 0; next && page < maxPages; page++) {
+      const res = await this.request('GET', next, { scope: this.scope(repo, false), okStatus: [200, 404] });
+      if (res.statusCode === 404) { res.resume(); return tags; }
+      const link = String(res.headers.link || '');
+      const body = JSON.parse((await readAll(res, 16 * 1024 * 1024)).toString('utf8'));
+      tags.push(...(body.tags || []));
+      const m = /<([^>]+)>;\s*rel="next"/.exec(link);
+      next = m ? m[1] : null;
+    }
+    return tags;
+  }
+
   async putManifest(repoName, reference, manifest) {
     const repo = this.repo(repoName);
     const body = Buffer.from(JSON.stringify(manifest));

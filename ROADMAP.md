@@ -32,6 +32,9 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Docker quick sign-in, assisted catalog creation and a repository picker
 - [x] Second destination: encrypted copies of packages and the catalog as release files in a verified private GitHub repository, with install fallback (unit and end-to-end tests against a local stand-in)
 - [ ] Second destination verified against the real GitHub service
+- [x] Full catalog encryption: password-derived catalog tag that looks like a package tag, no labels or annotations, padded layer sizes, wrong-password detection, migration from the older fixed tag
+- [x] Install only: close anything the installer starts when it finishes (all installer types, also when elevated)
+- [x] Rich option controls: folder and file browsers with common locations, token editors with on/off toggles and suggestions
 
 ## Phase 3: delivery
 

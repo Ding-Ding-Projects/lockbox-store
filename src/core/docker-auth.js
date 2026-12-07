@@ -93,6 +93,11 @@ async function checkAccess(client, repoName) {
     out.read = true;
     out.catalogExists = res.statusCode === 200;
     res.resume?.();
+    // Catalogs written by this release hide among package-shaped tags.
+    if (!out.catalogExists && typeof client.listTags === 'function') {
+      const tags = await client.listTags(repoName).catch(() => []);
+      out.catalogExists = tags.some((t) => /^p-[0-9a-f]{20}$/.test(t));
+    }
   } catch (err) { out.message = err.message; return out; }
   try {
     const res = await client.request('POST', `/v2/${repo}/blobs/uploads/`, { scope: client.scope(repo, true), headers: { 'Content-Length': 0 }, okStatus: [202] });

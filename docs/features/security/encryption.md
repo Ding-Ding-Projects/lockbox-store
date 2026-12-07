@@ -4,7 +4,17 @@
 
 ## What is encrypted
 
-Everything Lockbox writes to the registry: each package and the catalog. The registry sees an image config with two labels (`dev.lockbox.format` and `dev.lockbox.kind`), a random tag, and an opaque layer.
+Everything Lockbox writes to the registry: each package and the catalog. The registry sees only images that all look alike:
+
+- **Tags** are `p-` plus 20 hexadecimal characters. Package tags are random. The catalog's tag is derived from the catalog password and the repository name with scrypt (N = 2^15), so it is indistinguishable from a package tag and can only be found with the password.
+- **No labels, annotations or history.** Image configs hold only the architecture, operating system and layer digest. The layer's single file has a neutral name.
+- **Padded sizes.** Every layer is padded with zeros to a size bucket: powers of two from 64 KiB to 1 MiB, then steps of an eighth of the next power of two, so at most 12.5% extra. Exact package and catalog sizes are not visible.
+
+Because the catalog cannot be told apart, a wrong password is detected differently: if the repository holds Lockbox data but no catalog opens with the password, Lockbox reports a wrong password instead of showing an empty catalog. Publishing with a different password is refused for the same reason, so a second catalog is never started by accident.
+
+Catalogs written by releases before 0.2 used the fixed tag `catalog`. They are still read; the first write moves the catalog to its hidden tag and replaces the old tag with an encrypted, padded "moved" marker. The old tag name itself stays visible, because registries such as Docker Hub do not let a client delete a tag.
+
+What remains visible: the number of images, when each was pushed, and approximate sizes (to the bucket).
 
 ## Format
 

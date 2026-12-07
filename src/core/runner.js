@@ -25,13 +25,33 @@ function resolveCommand(filesDir, command, args = '') {
   return { file: target, args: String(args || ''), display: `${cmd} ${args}`.trim() };
 }
 
+// "Install only": after the installer exits, close every program it started
+// (its descendants, created after the run began). Runs in PowerShell so it can
+// share the elevated process when the install needs administrator rights.
+const STOP_LAUNCHED_PS = [
+  'function Stop-Launched([int]$rootId, [datetime]$since) {',
+  '  Start-Sleep -Seconds 2',
+  '  $all = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, CreationDate, Name)',
+  '  $set = @{}; $set[$rootId] = $true; $found = @()',
+  '  do { $added = $false',
+  '    foreach ($p in $all) { $id = [int]$p.ProcessId; if (-not $set.ContainsKey($id) -and $set.ContainsKey([int]$p.ParentProcessId) -and $p.CreationDate -ge $since) { $set[$id] = $true; $found += $p; $added = $true } }',
+  '  } while ($added)',
+  '  foreach ($p in $found) { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; [Console]::Out.WriteLine("LOCKBOX-CLOSED " + $p.Name) } catch { } }',
+  '}',
+].join('\n');
+const psDate = (ms) => `([datetime]::FromFileTimeUtc(${BigInt(ms) * 10000n + 116444736000000000n}).ToLocalTime())`;
+
+function runPowerShell(script, spawnImpl) {
+  return spawnImpl('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true });
+}
+
 function parseSuccessCodes(value) {
   const list = Array.isArray(value) ? value : String(value ?? '0').split(/[\s,]+/);
   const codes = list.map((x) => Number(x)).filter((n) => Number.isInteger(n));
   return codes.length ? codes : [0];
 }
 
-function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], timeoutMs = 60 * 60 * 1000, onOutput, signal, spawnImpl = spawn }) {
+function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], noLaunch = false, timeoutMs = 60 * 60 * 1000, onOutput, signal, spawnImpl = spawn }) {
   const plan = resolveCommand(filesDir, command, args);
   const codes = parseSuccessCodes(successCodes);
   const started = Date.now();
@@ -39,14 +59,35 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
   if (requiresAdmin) {
     // The native elevation prompt is shown to the person at the computer; it is never answered for them.
     const argList = plan.args ? ` -ArgumentList ${psQuote(plan.args)}` : '';
-    const script = [
-      '$ErrorActionPreference = "Stop"',
-      '$ProgressPreference = "SilentlyContinue"',
-      'try {',
-      `  $p = Start-Process -FilePath ${psQuote(plan.file)}${argList} -WorkingDirectory ${psQuote(filesDir)} -Verb RunAs -Wait -PassThru -WindowStyle Hidden`,
-      '  exit $p.ExitCode',
-      `} catch { [Console]::Error.WriteLine($_.Exception.Message); exit ${ERROR_CANCELLED} }`,
-    ].join('\n');
+    let script;
+    if (noLaunch) {
+      // One elevated PowerShell runs the installer and then closes what it started.
+      const inner = [
+        '$ProgressPreference = "SilentlyContinue"',
+        STOP_LAUNCHED_PS,
+        `$p = Start-Process -FilePath ${psQuote(plan.file)}${argList} -WorkingDirectory ${psQuote(filesDir)} -Wait -PassThru -WindowStyle Hidden`,
+        `Stop-Launched $p.Id ${psDate(started)} *> $null`,
+        'exit $p.ExitCode',
+      ].join('\n');
+      const innerArgs = `-NoProfile -NonInteractive -EncodedCommand ${Buffer.from(inner, 'utf16le').toString('base64')}`;
+      script = [
+        '$ErrorActionPreference = "Stop"',
+        '$ProgressPreference = "SilentlyContinue"',
+        'try {',
+        `  $p = Start-Process -FilePath 'powershell.exe' -ArgumentList ${psQuote(innerArgs)} -WorkingDirectory ${psQuote(filesDir)} -Verb RunAs -Wait -PassThru -WindowStyle Hidden`,
+        '  exit $p.ExitCode',
+        `} catch { [Console]::Error.WriteLine($_.Exception.Message); exit ${ERROR_CANCELLED} }`,
+      ].join('\n');
+    } else {
+      script = [
+        '$ErrorActionPreference = "Stop"',
+        '$ProgressPreference = "SilentlyContinue"',
+        'try {',
+        `  $p = Start-Process -FilePath ${psQuote(plan.file)}${argList} -WorkingDirectory ${psQuote(filesDir)} -Verb RunAs -Wait -PassThru -WindowStyle Hidden`,
+        '  exit $p.ExitCode',
+        `} catch { [Console]::Error.WriteLine($_.Exception.Message); exit ${ERROR_CANCELLED} }`,
+      ].join('\n');
+    }
     const encoded = Buffer.from(script, 'utf16le').toString('base64');
     child = spawnImpl('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], { cwd: filesDir, windowsHide: true });
   } else {
@@ -68,8 +109,20 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
     const onAbort = () => { stopped = true; child.kill(); };
     if (signal) { if (signal.aborted) onAbort(); else signal.addEventListener('abort', onAbort, { once: true }); }
-    const finish = (exitCode, error) => {
+    const finish = async (exitCode, error) => {
       clearTimeout(timer);
+      // Install only, not elevated: close what the installer started, from here.
+      let closed = [];
+      if (noLaunch && !requiresAdmin && child.pid && !stopped && !timedOut) {
+        closed = await new Promise((res) => {
+          const ps = runPowerShell(`${STOP_LAUNCHED_PS}\nStop-Launched ${child.pid} ${psDate(started)}`, spawnImpl);
+          let out = '';
+          ps.stdout?.on('data', (c) => { out += c.toString('utf8'); });
+          ps.on('error', () => res([]));
+          ps.on('close', () => res(out.split(/\r?\n/).filter((l) => l.startsWith('LOCKBOX-CLOSED ')).map((l) => l.slice(15).trim())));
+        });
+        if (closed.length && onOutput) onOutput(`Closed after install (install only): ${closed.join(', ')}\n`, 'stdout');
+      }
       signal?.removeEventListener('abort', onAbort);
       const ok = !error && !timedOut && !stopped && codes.includes(exitCode);
       resolve({
@@ -82,11 +135,19 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
         elapsedMs: Date.now() - started,
         command: plan.display,
         outputTail: tail.slice(),
+        noLaunch: Boolean(noLaunch),
+        closedAfter: closed,
         error: error ? error.message : stopped ? 'The test was stopped before the installer finished.' : timedOut ? `The installer did not finish within ${Math.round(timeoutMs / 60000)} minutes and was stopped.` : null,
       });
     };
-    child.on('error', (err) => finish(-1, err));
-    child.on('close', (code) => finish(code ?? -1, null));
+    // Finish when the installer itself exits. A program it leaves running can
+    // hold the output pipes open for hours, so 'close' alone would hang; give
+    // the last output a moment to arrive instead.
+    let done = false;
+    const once = (code, err) => { if (!done) { done = true; finish(code, err); } };
+    child.on('error', (err) => once(-1, err));
+    child.on('exit', (code) => setTimeout(() => once(code ?? -1, null), 750));
+    child.on('close', (code) => once(code ?? -1, null));
   });
 }
 

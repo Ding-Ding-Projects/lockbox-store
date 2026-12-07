@@ -221,3 +221,23 @@ test('catalog edits change the install command, rollback restores, and download-
     await assert.rejects(lockbox.savePackage({ client: reader, repo, password: pw, entry: again.entry, destDir: dest }), /already exist/);
   } finally { await reg.close(); }
 });
+
+test('install only closes what the installer started, and leaves it running otherwise', { skip: process.platform !== 'win32' }, async () => {
+  const { runInstaller } = require('../src/core/runner');
+  const dir = await tmp('lbx-nolaunch-');
+  // An installer that starts a long-running program at the end, then exits.
+  await fsp.writeFile(path.join(dir, 'setup.cmd'), '@echo off\r\nstart "" /b PING.EXE -n 60 127.0.0.1 >nul\r\nexit /b 0\r\n');
+  const running = () => new Promise((resolve) => require('node:child_process').execFile('powershell.exe', ['-NoProfile', '-Command',
+    `@(Get-CimInstance Win32_Process -Filter "Name='PING.EXE'" | Where-Object { $_.CommandLine -like '*-n 60 127.0.0.1*' }).Count`], (e, out) => resolve(Number(String(out).trim()) || 0)));
+  const before = await running();
+  const off = await runInstaller({ filesDir: dir, command: 'setup.cmd', args: '', successCodes: [0] });
+  assert.equal(off.ok, true, JSON.stringify(off));
+  assert.deepEqual(off.closedAfter, []);
+  assert.ok(await running() > before, 'without the flag, the started program keeps running');
+  const on = await runInstaller({ filesDir: dir, command: 'setup.cmd', args: '', successCodes: [0], noLaunch: true });
+  assert.equal(on.ok, true);
+  assert.ok(on.closedAfter.some((n) => /ping/i.test(n)), JSON.stringify(on.closedAfter));
+  // Clean up the copy started by the first run.
+  await new Promise((resolve) => require('node:child_process').execFile('powershell.exe', ['-NoProfile', '-Command',
+    `Get-CimInstance Win32_Process -Filter "Name='PING.EXE'" | Where-Object { $_.CommandLine -like '*-n 60 127.0.0.1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], resolve));
+});

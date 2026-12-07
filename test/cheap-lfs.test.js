@@ -95,14 +95,18 @@ test('publish copies the encrypted layer in parts; installs fall back to it, ver
       assert.match(a.name, /^p-[0-9a-f]{20}\.\d{3}\.lbx$/);
     }
 
-    // The catalog copy round trips and is encrypted.
+    // The catalog copy round trips, is encrypted, padded, and named like a package part.
     const catalog = await lockbox.readCatalog(writer, 'alice/catalog', 'catalog pw');
-    await lockbox.syncCatalogMirror({ lfs, password: 'catalog pw', catalog });
-    assert.ok(!(await lfs.download((await lfs.find('catalog.lbx')).asset)).includes(Buffer.from('Demo Secret Name')));
-    const fromMirror = await lockbox.readCatalogMirror({ lfs, password: 'catalog pw' });
+    const copyName = `${await lockbox.catalogTag('alice/catalog', 'catalog pw')}.001.lbx`;
+    await lockbox.syncCatalogMirror({ lfs, password: 'catalog pw', catalog, repo: 'alice/catalog' });
+    const copy = await lfs.download((await lfs.find(copyName)).asset);
+    assert.ok(!copy.includes(Buffer.from('Demo Secret Name')));
+    assert.equal(copy.length, lockbox.sizeBucket(copy.length), 'the catalog copy is padded to a size bucket');
+    const fromMirror = await lockbox.readCatalogMirror({ lfs, password: 'catalog pw', repo: 'alice/catalog' });
     assert.equal(fromMirror.packages[0].tag, entry.tag);
-    assert.equal((await lockbox.syncCatalogMirror({ lfs, password: 'catalog pw', catalog })).unchanged, false);
-    assert.equal((await lfs.names()).filter((n) => n.startsWith('catalog')).length, 1, 'the staged copy was swapped in');
+    assert.equal((await lockbox.syncCatalogMirror({ lfs, password: 'catalog pw', catalog, repo: 'alice/catalog' })).unchanged, false);
+    assert.ok((await lfs.names()).every((n) => /^p-[0-9a-f]{20}\.\d{3}\.lbx$/.test(n)), 'every stored name looks like a package part');
+    assert.equal((await lfs.names()).filter((n) => n === copyName).length, 1, 'the staged copy was swapped in');
 
     // Registry copy gone: the install comes from the second destination.
     assert.ok(reg.manifests.delete(`alice/catalog@${entry.tag}`));

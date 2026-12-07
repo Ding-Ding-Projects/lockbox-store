@@ -233,17 +233,17 @@ function openMirror({ lfs, mirror, signal }) {
 }
 
 /** Stores the encrypted catalog: uploaded under a temporary name, then swapped in, so a failure leaves the last copy readable. */
-async function mirrorCatalog({ lfs, encrypted }) {
-  const current = await lfs.find(CATALOG_ASSET);
+async function mirrorCatalog({ lfs, encrypted, name = CATALOG_ASSET }) {
+  const current = await lfs.find(name);
   if (current && current.asset.size === encrypted.length && current.asset.digest === sha256(encrypted)) return { unchanged: true };
-  const staged = await lfs.upload(`catalog.${sha256(encrypted).slice(0, 16)}.next`, encrypted);
+  const staged = await lfs.upload(`p-${crypto.randomBytes(10).toString('hex')}.001.lbx`, encrypted);
   if (current) await lfs.remove(current.asset);
-  await lfs.rename(staged, CATALOG_ASSET);
+  await lfs.rename(staged, name);
   return { unchanged: false, size: encrypted.length };
 }
 
-async function readMirroredCatalog({ lfs }) {
-  const found = await lfs.find(CATALOG_ASSET);
+async function readMirroredCatalog({ lfs, name = CATALOG_ASSET }) {
+  const found = await lfs.find(name);
   return found ? lfs.download(found.asset) : null;
 }
 

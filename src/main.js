@@ -158,7 +158,7 @@ function mirrorOption() {
 async function syncMirrorCatalog(password, catalog) {
   const m = mirrorOption();
   if (!m || !catalog) return null;
-  try { await lockbox.syncCatalogMirror({ lfs: m.lfs, password, catalog }); return null; } catch (err) { return err.message; }
+  try { await lockbox.syncCatalogMirror({ lfs: m.lfs, password, catalog, repo: loadSettings().repository }); return null; } catch (err) { return err.message; }
 }
 
 function errorShape(err) {
@@ -194,7 +194,7 @@ function registerIpc() {
     } catch (err) {
       const m = mirrorOption();
       if (!m || err.code === 'LBX_WRONG_PASSWORD' || err.status === 401 || err.status === 403) throw err;
-      catalog = await lockbox.readCatalogMirror({ lfs: m.lfs, password: pw });
+      catalog = await lockbox.readCatalogMirror({ lfs: m.lfs, password: pw, repo });
       if (!catalog) throw err;
       catalog = { ...catalog, source: 'cheaplfs', registryError: err.message };
     }
@@ -258,6 +258,16 @@ function registerIpc() {
   });
 
   // Visual builder: choose the file to run from inside the installer folder.
+  // Rich option controls: folder, file and save-file browsers for argument values.
+  handle('dialog:pick', async ({ mode = 'folder', title = '', defaultPath = '', filters = [] }) => {
+    if (mode === 'save') {
+      const r = await dialog.showSaveDialog(win, { title, defaultPath: defaultPath || undefined, filters: filters.length ? filters : undefined });
+      return r.canceled ? null : r.filePath;
+    }
+    const r = await dialog.showOpenDialog(win, { title, defaultPath: defaultPath || undefined, filters: filters.length ? filters : undefined,
+      properties: mode === 'file' ? ['openFile'] : ['openDirectory', 'createDirectory'] });
+    return r.canceled ? null : r.filePaths[0];
+  });
   handle('builder:pick-file', async ({ folder }) => {
     const r = await dialog.showOpenDialog(win, {
       defaultPath: folder, properties: ['openFile'],
@@ -285,7 +295,7 @@ function registerIpc() {
     try {
       return await runInstaller({
         filesDir: input.folder, command: input.command, args: input.args, requiresAdmin: Boolean(input.requiresAdmin),
-        successCodes: input.successCodes, timeoutMs: 30 * 60 * 1000, signal: testAbort.signal,
+        successCodes: input.successCodes, noLaunch: Boolean(input.noLaunch), timeoutMs: 30 * 60 * 1000, signal: testAbort.signal,
         onOutput: (text, stream) => send('test:output', { text: text.slice(0, 20000), stream }),
       });
     } finally { testAbort = null; }

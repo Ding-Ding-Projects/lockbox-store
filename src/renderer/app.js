@@ -277,6 +277,7 @@ async function doInstall(p) {
       ['Exit code', String(r.exitCode)],
       ['Time taken', fmtMs(r.totalMs ?? r.elapsedMs)],
       ['Finished', clock()],
+      r.closedAfter && r.closedAfter.length ? [t('closedAfter'), r.closedAfter.join(', ')] : null,
       r.source === 'cheaplfs' ? ['Downloaded from', 'Second destination (the registry copy was missing or unreachable, or you chose this copy first)'] : null,
       r.rebootRequired ? ['Note', 'The installer says a restart is needed to finish. Restart when you are ready.'] : null,
       r.keptAt ? ['Installer files kept at', r.keptAt] : null,
@@ -479,24 +480,111 @@ function renderOptions() {
   box.hidden = false;
   $('#vb-opts-h').textContent = tf('vbOptsFor', { kind: schema.title.replace(/ options$/, '') });
   const { values, extras } = InstallOptions.parseArgs(vb.kind, $('#b-args').value);
-  const apply = () => setArgs(InstallOptions.buildArgs(vb.kind, values, extras));
+  // Each change starts from the arguments as they are now, so switches added
+  // elsewhere since this panel was drawn are never dropped.
+  const update = (key, v) => {
+    const cur = InstallOptions.parseArgs(vb.kind, $('#b-args').value);
+    cur.values[key] = v;
+    values[key] = v;
+    setArgs(InstallOptions.buildArgs(vb.kind, cur.values, cur.extras));
+  };
+  void extras;
   $('#vb-opts-body').replaceChildren(...schema.options.map((o) => {
     const id = `opt-${o.id}`;
     if (o.kind === 'toggle') {
       return el('label', { class: 'opt opt-toggle', for: id },
-        el('input', { type: 'checkbox', class: 'switch', id, checked: Boolean(values[o.id]), onchange: (e) => { values[o.id] = e.target.checked; apply(); } }),
+        el('input', { type: 'checkbox', class: 'switch', id, checked: Boolean(values[o.id]), onchange: (e) => update(o.id, e.target.checked) }),
         el('span', {}, el('b', {}, o.label), o.help ? el('small', {}, o.help) : '', el('code', { class: 'mono' }, o.on)));
     }
     if (o.kind === 'choice') {
       return el('div', { class: 'opt opt-choice', role: 'radiogroup', 'aria-label': o.label }, el('b', {}, o.label),
         el('div', { class: 'seg' }, ...o.choices.map(([val, arg, label]) => el('button', {
           type: 'button', role: 'radio', 'aria-checked': String((values[o.id] ?? '') === val), class: (values[o.id] ?? '') === val ? 'sel' : '', title: arg || t('vbNoSwitch'),
-          onclick: () => { values[o.id] = val; apply(); renderOptions(); },
+          onclick: () => { update(o.id, val); renderOptions(); },
         }, label))));
     }
-    return el('label', { class: 'opt opt-value', for: id }, el('b', {}, o.label), o.help ? el('small', {}, o.help) : '',
-      el('input', { id, value: values[o.id] || '', placeholder: o.placeholder || '', spellcheck: 'false', onchange: (e) => { values[o.id] = e.target.value; apply(); } }));
+    return richValue(o, id, values, update);
   }));
+}
+
+// ---------- rich value controls ----------
+// Every value option gets a control suited to what it holds: folders and files
+// get browsers and one-tap locations, lists get token editors with on/off
+// toggles and suggestions. Typing stays possible everywhere.
+const BSL = String.fromCharCode(92);
+const KIND_OF = { dir: 'folder', log: 'save', transforms: 'file', tasks: 'tokens', components: 'tokens', addlocal: 'tokens', group: 'name' };
+const TOKEN_SUGGEST = {
+  tasks: ['desktopicon', 'quicklaunchicon', 'associate', 'addtopath', 'startup'],
+  components: ['main', 'help', 'plugins', 'languages'],
+  addlocal: ['ALL'],
+};
+function appName() { return ($('#b-name').value.trim() || 'App').replace(/[<>:"/|?*]/g, ''); }
+function relToPackage(p) {
+  const root = (vb.folder || '').replace(/[\\/]+$/, '');
+  if (root && p.toLowerCase().startsWith(root.toLowerCase() + BSL)) return p.slice(root.length + 1);
+  return p;
+}
+function richValue(o, id, values, update) {
+  const kind = KIND_OF[o.id] || 'text';
+  const set = (v) => { update(o.id, v); renderOptions(); };
+  const input = el('input', { id, value: values[o.id] || '', placeholder: o.placeholder || '', spellcheck: 'false', autocomplete: 'off',
+    onchange: (e) => set(e.target.value.trim()), 'aria-describedby': `${id}-help` });
+  const head = [el('b', {}, o.label), el('small', { id: `${id}-help` }, o.help || t(`optHelp_${kind}`))];
+  const clear = values[o.id] ? el('button', { type: 'button', class: 'btn text small', 'aria-label': tf('optClear', { what: o.label }), onclick: () => set('') }, t('clear')) : '';
+  if (kind === 'folder' || kind === 'save' || kind === 'file') {
+    const browse = el('button', { type: 'button', class: 'btn tonal small', onclick: async () => {
+      try {
+        const picked = await call(api.pick({
+          mode: kind, title: o.label,
+          defaultPath: kind === 'save' ? (values[o.id] || `${appName()}-setup.log`) : kind === 'file' ? (vb.folder || '') : (values[o.id] || ''),
+          filters: kind === 'file' ? [{ name: 'Transforms', extensions: ['mst'] }, { name: 'All files', extensions: ['*'] }] : kind === 'save' ? [{ name: 'Log files', extensions: ['log', 'txt'] }] : [],
+        }));
+        if (picked) set(kind === 'file' ? relToPackage(picked) : picked);
+      } catch (err) { toast(err.message, 'error'); }
+    } }, kind === 'folder' ? t('optBrowseFolder') : t('optBrowseFile'));
+    const places = kind === 'folder' ? [
+      ['Program Files', `%ProgramFiles%${BSL}${appName()}`],
+      ['Program Files (x86)', `%ProgramFiles(x86)%${BSL}${appName()}`],
+      [t('optPerUser'), `%LOCALAPPDATA%${BSL}Programs${BSL}${appName()}`],
+      ['C:' + BSL + 'Apps', `C:${BSL}Apps${BSL}${appName()}`],
+    ] : kind === 'save' ? [
+      [t('optTempLog'), `%TEMP%${BSL}${appName()}-setup.log`],
+      [t('optPublicLog'), `%PUBLIC%${BSL}Documents${BSL}${appName()}-setup.log`],
+    ] : [];
+    const chips = places.map(([label, value]) => el('button', { type: 'button', class: `chip${values[o.id] === value ? ' sel' : ''}`, title: value, onclick: () => set(value) }, label));
+    const note = kind === 'folder' && values[o.id] && !/^([a-z]:\\|%[a-z()0-9_]+%|\\\\)/i.test(values[o.id])
+      ? el('p', { class: 'opt-warn', role: 'status' }, t('optNotAbsolute')) : '';
+    return el('div', { class: `opt opt-value opt-${kind}` }, ...head,
+      el('div', { class: 'opt-pathrow' }, el('span', { class: 'opt-ico', 'aria-hidden': 'true' }, kind === 'folder' ? '📁' : '📄'), input, browse, clear),
+      chips.length ? el('div', { class: 'chips opt-places', role: 'group', 'aria-label': t('optQuick') }, ...chips) : '', note,
+      kind !== 'file' ? el('p', { class: 'hint' }, t('optTargetNote')) : '');
+  }
+  if (kind === 'tokens') {
+    const negatable = o.id === 'tasks';
+    const tokens = String(values[o.id] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const write = (list) => set(list.join(','));
+    const list = el('div', { class: 'tokens', role: 'list', 'aria-label': o.label }, ...tokens.map((tok, i) => {
+      const off = negatable && tok.startsWith('!');
+      const name = off ? tok.slice(1) : tok;
+      return el('span', { class: `token${off ? ' off' : ''}`, role: 'listitem' },
+        negatable ? el('button', { type: 'button', class: 'tk-toggle', role: 'switch', 'aria-checked': String(!off), 'aria-label': tf(off ? 'optTurnOn' : 'optTurnOff', { name }),
+          onclick: () => { const l = tokens.slice(); l[i] = off ? name : `!${name}`; write(l); } }, off ? '○' : '●') : '',
+        el('code', {}, name), negatable ? el('small', {}, off ? t('optOff') : t('optOn')) : '',
+        el('button', { type: 'button', class: 'x', 'aria-label': tf('vbRemoveArg', { arg: tok }), onclick: () => { const l = tokens.slice(); l.splice(i, 1); write(l); } }, '✕'));
+    }), tokens.length ? '' : el('span', { class: 'hint' }, t('optNoTokens')));
+    const add = el('input', { placeholder: t('optAddToken'), spellcheck: 'false', 'aria-label': tf('optAddTo', { what: o.label }),
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = e.target.value.trim().replace(/,/g, ''); if (v) write([...tokens, v]); } } });
+    const sugg = (TOKEN_SUGGEST[o.id] || []).filter((s) => !tokens.some((tk) => tk.replace(/^!/, '').toLowerCase() === s.toLowerCase()));
+    return el('div', { class: 'opt opt-value opt-tokens' }, ...head, list,
+      el('div', { class: 'opt-pathrow' }, add, el('button', { type: 'button', class: 'btn tonal small', onclick: () => { const v = add.value.trim().replace(/,/g, ''); if (v) write([...tokens, v]); } }, t('add')), clear),
+      sugg.length ? el('div', { class: 'chips opt-places', role: 'group', 'aria-label': t('optSuggestions') }, el('span', { class: 'hint' }, t('optSuggestions')),
+        ...sugg.map((s) => el('button', { type: 'button', class: 'chip', onclick: () => write([...tokens, negatable ? `!${s}` : s]) }, negatable ? `${t('optSkip')} ${s}` : s))) : '');
+  }
+  if (kind === 'name') {
+    return el('div', { class: 'opt opt-value' }, ...head, el('div', { class: 'opt-pathrow' }, input,
+      el('button', { type: 'button', class: 'chip', onclick: () => set(appName()) }, tf('optUseName', { name: appName() })), clear));
+  }
+  return el('div', { class: 'opt opt-value' }, ...head, el('div', { class: 'opt-pathrow' }, input, clear));
 }
 const VX_EXAMPLES = [
   ['vbExSkipPrereq', 'slash', 'NoPrereqs', ''],
@@ -509,6 +597,14 @@ function vxPreview() {
   catch (err) { $('#vx-preview').textContent = err.message; }
 }
 ['#vx-style', '#vx-name', '#vx-value'].forEach((x) => $(x).addEventListener('input', vxPreview));
+for (const [btn, mode] of [['#vx-value-folder', 'folder'], ['#vx-value-file', 'file']]) {
+  $(btn).addEventListener('click', async () => {
+    try {
+      const picked = await call(api.pick({ mode, title: $('#vx-name').value.trim() || t('optValue'), defaultPath: vb.folder || '' }));
+      if (picked) { $('#vx-value').value = mode === 'file' ? relToPackage(picked) : picked; vxPreview(); }
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
 $('#vx-add').addEventListener('click', () => {
   try {
     const sw = InstallOptions.formatSwitch($('#vx-style').value, $('#vx-name').value, $('#vx-value').value);
@@ -525,7 +621,7 @@ $('#vx-common').append(el('span', { class: 'hint' }, t('vbExamples')), ...VX_EXA
 
 // Test: runs the chosen command on this computer, as the Store will.
 function testInput() {
-  return { folder: $('#b-folder').value.trim(), command: $('#b-command').value.trim(), args: $('#b-args').value.trim(), requiresAdmin: $('#b-admin').checked, successCodes: $('#b-codes').value };
+  return { folder: $('#b-folder').value.trim(), command: $('#b-command').value.trim(), args: $('#b-args').value.trim(), requiresAdmin: $('#b-admin').checked, noLaunch: $('#b-nolaunch').checked, successCodes: $('#b-codes').value };
 }
 $('#vb-test').addEventListener('click', () => {
   const inp = testInput();
@@ -647,7 +743,7 @@ $('#builder-form').addEventListener('submit', async (e) => {
       id: $('#b-id').value.trim(), name: $('#b-name').value.trim(), version: $('#b-version').value.trim(),
       publisher: $('#b-publisher').value.trim(), description: $('#b-desc').value.trim(),
       command: $('#b-command').value.trim(), args: $('#b-args').value.trim(),
-      requiresAdmin: $('#b-admin').checked, successCodes: $('#b-codes').value,
+      requiresAdmin: $('#b-admin').checked, noLaunch: $('#b-nolaunch').checked, successCodes: $('#b-codes').value,
     },
   };
   try {
@@ -935,6 +1031,7 @@ function newVersion(p) {
   $('#b-command').value = r.command;
   setArgs(r.args);
   $('#b-admin').checked = r.requiresAdmin;
+  $('#b-nolaunch').checked = Boolean(r.noLaunch);
   $('#b-codes').value = r.successCodes.join(' ');
   $('#b-version').value = '';
   $('#b-folder').value = '';
@@ -955,6 +1052,7 @@ function openEdit(p) {
   $('#e-args').value = r.args;
   $('#e-codes').value = r.successCodes.join(' ');
   $('#e-admin').checked = r.requiresAdmin;
+  $('#e-nolaunch').checked = Boolean(r.noLaunch);
   $('#e-published').textContent = `Published with: ${p.command} ${p.args}`.trim() + (p.requiresAdmin ? ' (as administrator)' : '');
   $('#e-err').textContent = '';
   $('#e-history').replaceChildren(...(p.history?.length ? p.history.map((h) => el('li', {},
@@ -973,7 +1071,7 @@ $('#edit-form').addEventListener('submit', async (e) => {
   try {
     const out = await call(api.edit({
       ...writeCreds(), id: editing.id,
-      changes: { name: $('#e-name').value, publisher: $('#e-publisher').value, description: $('#e-desc').value, command: $('#e-command').value.trim(), args: $('#e-args').value.trim(), successCodes: $('#e-codes').value, requiresAdmin: $('#e-admin').checked },
+      changes: { name: $('#e-name').value, publisher: $('#e-publisher').value, description: $('#e-desc').value, command: $('#e-command').value.trim(), args: $('#e-args').value.trim(), successCodes: $('#e-codes').value, requiresAdmin: $('#e-admin').checked, noLaunch: $('#e-nolaunch').checked },
     }));
     $('#edit-dlg').close();
     afterChange(out.catalog);

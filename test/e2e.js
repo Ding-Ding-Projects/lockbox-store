@@ -128,6 +128,12 @@ module.exports = async function runE2E(win, app) {
     await sleep(100);
     await js(`(() => { document.querySelector('#vb-extra').open = true; document.querySelector('#vx-style').value = 'slash'; const n = document.querySelector('#vx-name'); n.value = 'NoPrereqs'; n.dispatchEvent(new Event('input')); document.querySelector('#vx-add').click(); return true; })()`);
     check('options builder writes NSIS switches with /D= last', await js(`document.querySelector('#b-args').value === '/S /NCRC /NoPrereqs /D=C:/Apps/Npp Test'`), await js(`document.querySelector('#b-args').value`));
+    check('install folder has a folder browser and common locations', await js(`!!document.querySelector('.opt-folder .opt-pathrow button.tonal') && document.querySelectorAll('.opt-folder .opt-places .chip').length >= 3`));
+    await js(`[...document.querySelectorAll('.opt-folder .opt-places .chip')].find((c) => c.textContent === 'Program Files').click(); true`);
+    await sleep(100);
+    check('a location chip sets the install folder, keeps other switches, /D= still last', await js(`(() => { const a = document.querySelector('#b-args').value; return a.endsWith('/D=%ProgramFiles%' + String.fromCharCode(92) + 'visual') && a.includes('/NoPrereqs') && document.querySelector('.opt-folder .chip.sel') !== null; })()`), await js(`document.querySelector('#b-args').value`));
+    await js(`document.querySelector('#b-nolaunch').click(); true`);
+    check('install only can be switched on for the package', await js(`document.querySelector('#b-nolaunch').checked`));
     await js(`[...document.querySelectorAll('#vb-files .vb-file')].find((b) => /tool\\.cmd/.test(b.textContent)).click(); true`);
     await until(`document.querySelector('#b-command').value === 'tool.cmd'`, 'tool.cmd chosen');
     await js(`(() => { const b = document.querySelector('#b-args'); b.value = ''; b.dispatchEvent(new Event('input')); const a = document.querySelector('#vb-add'); a.value = '/quiet /log'; document.querySelector('#vb-add-btn').click(); return true; })()`);
@@ -172,7 +178,7 @@ module.exports = async function runE2E(win, app) {
     await until(`document.querySelector('#repo-dlg').open && document.querySelectorAll('#rp-list .rp-item:not(.skeleton)').length >= 2`, 'repository list');
     check('repository picker lists the registry repositories', await js(`/alice\\/catalog/.test(document.querySelector('#rp-list').textContent) && /alice\\/created/.test(document.querySelector('#rp-list').textContent)`), await js(`document.querySelector('#rp-list').textContent.slice(0, 200)`));
     await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).querySelector('button').click(); true`);
-    await until(`/Catalog found/.test(document.querySelector('#rp-list').textContent)`, 'access check');
+    await until(`/Lockbox data found/.test(document.querySelector('#rp-list').textContent)`, 'access check');
     check('access check shows read and write and the catalog', await js(`/Read and write/.test([...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).textContent)`));
     await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).click(); document.querySelector('#rp-ok').click(); true`);
     check('choosing fills the repository field', await js(`!document.querySelector('#repo-dlg').open && document.querySelector('#u-repo').value === 'alice/created'`));
