@@ -7,9 +7,10 @@ The visual layer covers every screen, the remaining plain controls were redesign
 ### Done and verified
 
 - Visual layer (`design/system/vivid.css`, identical copy in `src/renderer/vivid.css`) on every screen, now including fields, dropdowns, checkboxes, expandable sections, tags, notes and the demonstration banner. See `docs/features/appearance/visual-layer.md`.
-- 18 design boards generated from real screen markup by `node scripts/build-vivid-boards.js`; older boards on the canvas page "Earlier design". The private hosted copy of the canvas was republished.
+- 19 design boards generated from real screen markup by `node scripts/build-vivid-boards.js`; older boards on the canvas page "Earlier design". The private hosted copy of the canvas was republished.
 - Installer lifecycle (`src/core/squirrel.js`): on install and update the app creates Start menu and desktop shortcuts and a `lockbox-store` command in the per-user WindowsApps folder, without opening a window; on uninstall it removes them. Verified on a fresh Windows 11 virtual machine: install 0.2.98, update to 0.2.99, uninstall (`docs/evidence/installer-lifecycle-2026-12-07.json`).
 - Automatic updates (`src/core/updates.js`): Settings switch, Check now and Restart to update, fed from the GitHub releases. The release workflow now gives every build its own version (`0.2.<run number>`, tag `v0.2.<run number>`); the first one is v0.2.12 from commit f45c327.
+- App icon: a white lock on the accent gradient (`design/system/app-icon.svg`, rendered by `scripts/build-app-icon.js` into `src/assets`), used for the window, the executable and the installer. Checked in a packaged build: the executable carries the icon. Board on the canvas page "App icon".
 - Accent colour history in Settings with restore.
 - "Install only" no longer hangs when Windows stops answering the process list (WMI): it gives up after 45 seconds, closes nothing and says so in the install output.
 - `npm test`: 50 of 50 pass with the one WMI-based test skipped (see below). `npm run e2e`: 59 of 59.
@@ -18,7 +19,7 @@ The visual layer covers every screen, the remaining plain controls were redesign
 ### Not verified yet
 
 - Applying a downloaded update on restart (v0.2.12 downloaded and staged v0.2.13 on a fresh machine, see docs/evidence/self-update-2026-12-07.json; the app launch was verified in the same run).
-- The window and taskbar still use the default Electron icon.
+- The app icon on the desktop shortcut and Start menu of an installed copy.
 - After uninstall, the `app-0.2.99` folder was still present 20 seconds later; Squirrel normally removes it once its processes exit. Not re-checked.
 - Publishing to and installing from real Docker Hub; the second destination against the real GitHub service; Start with Docker on Docker Desktop; a real vendor installer that needs administrator consent.
 - One unit test that counts processes through WMI hung on the development machine because its WMI service stopped answering; every other test passed.
@@ -27,7 +28,7 @@ The visual layer covers every screen, the remaining plain controls were redesign
 
 ### Next steps
 
-1. Give the app its own icon, and exercise Restart to update on a fresh machine.
+1. Exercise Restart to update on a fresh machine and check the icon on the installed shortcuts.
 2. Run a real publish and install against a Docker Hub repository.
 3. Work through `docs/FEATURE_INVENTORY.md`.
 

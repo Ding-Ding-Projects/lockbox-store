@@ -56,7 +56,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Installer verified: the app launches after install on a fresh machine (docs/evidence/self-update-2026-12-07.json)
 - [x] Automatic updates built: Settings switch, Check now, Restart to update; each build gets its own version (0.2.<build>)
 - [x] Automatic update from one published release to the next: v0.2.12 downloaded and staged v0.2.13 on a fresh machine within a minute (applying it on restart not yet exercised)
-- [ ] App icon: the window and taskbar still show the default Electron icon
+- [x] App icon: a white lock on the accent gradient for the window, the executable and the installer
+- [ ] App icon: check it on the desktop shortcut and Start menu of an installed copy
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

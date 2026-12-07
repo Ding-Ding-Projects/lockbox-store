@@ -385,6 +385,14 @@
       "w": 390,
       "x": 2580,
       "y": 0
+    },
+    "VividAppIcon.dc.html": {
+      "h": 880,
+      "page": "icon",
+      "title": "App icon: white lock on the accent gradient, every size",
+      "w": 1360,
+      "x": 600,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -451,7 +459,8 @@
     "sticky-vividaccenthistory",
     "sticky-vividphonestore",
     "sticky-vividphonebuilder",
-    "sticky-vividphonecatalog"
+    "sticky-vividphonecatalog",
+    "sticky-vividappicon"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -897,6 +906,14 @@
       "w": 320,
       "x": 3010,
       "y": 0
+    },
+    "sticky-vividappicon": {
+      "fill": "yellow",
+      "page": "icon",
+      "text": "The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
     }
   },
   "order": [
@@ -947,7 +964,8 @@
     "VividAccentHistory.dc.html",
     "VividPhoneStore.dc.html",
     "VividPhoneBuilder.dc.html",
-    "VividPhoneCatalog.dc.html"
+    "VividPhoneCatalog.dc.html",
+    "VividAppIcon.dc.html"
   ],
   "pages": [
     {
@@ -973,6 +991,10 @@
     {
       "id": "phone",
       "name": "Narrow phone"
+    },
+    {
+      "id": "icon",
+      "name": "App icon"
     },
     {
       "id": "earlier",

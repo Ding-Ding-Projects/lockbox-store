@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 132 features. Finished: 4. Partial: 28. Not applicable: 1. Not started: 99.
+Summary: 132 features. Finished: 4. Partial: 29. Not applicable: 1. Not started: 98.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Summary: 132 features. Finished: 4. Partial: 28. Not applicable: 1. Not started:
 | `local-installer-release` | Not started | |
 | `self-signing` | Not started | |
 | `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update. Verified on a fresh machine: v0.2.12 downloaded and staged v0.2.13. Applying on restart not yet exercised |
-| `app-icon` | Not started | The window and taskbar show the default Electron icon |
+| `app-icon` | Partial | Lock icon from design/system/app-icon.svg on the window, the executable and the installer; not yet seen on an installed copy |
 | `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |
 | `release-timing` | Not started | |
 | `release-line-counts` | Not started | |

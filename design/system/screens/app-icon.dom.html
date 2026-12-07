@@ -1,0 +1,285 @@
+<main class="ai-board">
+<style>
+.ai-board { position: relative; z-index: 1; padding: 48px 56px; display: grid; gap: 28px; height: 100%; box-sizing: border-box; }
+.ai-board h1 { margin: 0; font-size: 30px; } .ai-board p { margin: 0; opacity: .8; max-width: 760px; }
+.ai-row { display: flex; align-items: flex-end; gap: 28px; padding: 28px; border-radius: 28px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid color-mix(in oklab, var(--on-surface) 14%, transparent); backdrop-filter: blur(18px); }
+.ai-row.light { background: #f4f2f8; color: #1b1b1f; }
+.ai-size { margin: 0; display: grid; justify-items: center; gap: 10px; font-size: 12px; }
+.ai-size figcaption { opacity: .75; }
+.ai-size svg { display: block; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .25)); }
+.ai-board:not(.still) .ai-size:first-child svg { animation: ai-float 4s ease-in-out infinite; }
+@keyframes ai-float { 50% { transform: translateY(-8px) rotate(-2deg); } }
+.ai-task { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 16px; background: rgb(32 32 36 / .85); color: #fff; width: fit-content; font-size: 13px; }
+.ai-task .ai-dot { width: 6px; height: 6px; border-radius: 3px; background: #fff; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .ai-size svg { animation: none !important; } }
+</style>
+<h1>App icon</h1>
+<p>A white lock on the accent gradient, the same mark as the brand tile in the app. It is used for the window, the taskbar, the Start menu, the desktop shortcut and the installer. Source: design/system/app-icon.svg, rendered by scripts/build-app-icon.js.</p>
+<div class="ai-row"><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="256" height="256" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>256 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="128" height="128" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>128 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>64 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="48" height="48">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="48" height="48" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>48 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="32" height="32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="32" height="32" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>32 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="24" height="24">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="24" height="24" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>24 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="16" height="16" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>16 px</figcaption></figure></div>
+<div class="ai-row light"><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="128" height="128" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>128 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="48" height="48">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="48" height="48" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>48 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="32" height="32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="32" height="32" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>32 px</figcaption></figure><figure class="ai-size"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="16" height="16" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<figcaption>16 px</figcaption></figure></div>
+<div class="ai-task"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="24" height="24">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" style="stop-color: hsl(var(--hue) 85% 55%)"/>
+      <stop offset="0.55" style="stop-color: hsl(calc(var(--hue) + 55) 85% 58%)"/>
+      <stop offset="1" style="stop-color: hsl(calc(var(--hue) + 120) 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="24" height="24" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>
+<span>Lockbox Store</span><span class="ai-dot"></span></div>
+</main>

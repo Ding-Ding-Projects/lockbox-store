@@ -773,6 +773,7 @@ function createWindow() {
     height: 880,
     minWidth: 360,
     minHeight: 560,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     title: 'Lockbox Store',
     backgroundColor: '#1b1b1f',
     autoHideMenuBar: true,

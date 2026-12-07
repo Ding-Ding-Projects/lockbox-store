@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Lockbox Store</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="hsl(218 85% 55%)"/>
+      <stop offset="0.55" stop-color="hsl(273 85% 58%)"/>
+      <stop offset="1" stop-color="hsl(338 80% 60%)"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="hole">
+      <rect width="256" height="256" fill="#fff"/>
+      <circle cx="128" cy="150" r="15" fill="#000"/>
+      <rect x="120" y="156" width="16" height="30" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#g)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#shine)"/>
+  <path d="M90 112 V86 a38 38 0 0 1 76 0 V112" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <rect x="66" y="106" width="124" height="98" rx="22" fill="#fff" mask="url(#hole)"/>
+</svg>

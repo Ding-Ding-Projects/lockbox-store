@@ -47,6 +47,8 @@ const BOARDS = [
     note: 'Builder at 390 px: every step and control stays reachable, stacked in one column.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividPhoneCatalog.dc.html', screen: 'phone-catalog', page: 'phone', w: 390, h: 844, title: 'Redesign: Builder catalog on a narrow phone window',
     note: 'Builder catalog at 390 px: the table scrolls sideways inside its card, nothing is hidden.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
+    note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];
 
 // The board is its own document, so the app styles apply as they are once :root means the board wrapper.
