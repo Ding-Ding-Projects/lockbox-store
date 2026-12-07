@@ -82,3 +82,17 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 The full list, with the state of each item, is in [docs/FEATURE_INVENTORY.md](docs/FEATURE_INVENTORY.md).
 
 - [ ] Installer builder: build Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extractor and zip installers from one project, convert existing installers, and prove each output with an install test (blocked on a public way to reuse the shared implementation)
+
+## Web store hosting
+
+- [x] `host.bat`, `host.ps1` and `host.sh` in the store folder: detached mode, live log view, keyboard menu, status, stop and setup
+- [x] Update web store keeps the folder's `.env`
+- [x] Docker controls: status, restart, stop, logs and remove container
+- [x] Your web stores: every generated store with its port, state and links; refused port clashes
+- [ ] Arrow-key menus and live validation in the store's setup
+- [ ] Published container image from the release workflow
+- [ ] Host a store on another computer over SSH
+- [ ] Tailscale sign-in page beside the store
+- [ ] Appliance OS image with VirtualBox, VMware, USB and Raspberry Pi targets
+- [ ] AWS hosting behind a load balancer
+- [ ] Portable setup wizard for the store

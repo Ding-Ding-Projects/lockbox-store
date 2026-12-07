@@ -147,11 +147,19 @@ catalog password stays on the server.
 
 ## Start it
 
-${wroteSecrets ? 'The settings are already in `.env`.' : 'Fill in `.env` first: `REGISTRY`, `REPOSITORY`, `CATALOG_PASSWORD`, `STORE_PASSCODE`, and `PULL_USER` and `PULL_TOKEN` for a private repository.'}
+On Windows, double-click \`host.bat\` and pick a mode with the keyboard, or run one directly:
 
-    docker compose up -d --build
+    host.bat --detached   start in the background, wait until it answers, show the links
+    host.bat --logs       start if needed, then watch live status and logs (F, R, S, Q)
+    host.bat --status     show whether it is running and answering
+    host.bat --stop       stop it (the container and cache are kept)
+    host.bat --setup      change the settings in .env
 
-Then open \`http://<this computer's address>:${port}/\` from another device on the network.
+On Linux or macOS use \`./host.sh\` with the same options.
+
+${wroteSecrets ? 'The settings are already in `.env`.' : 'The first start asks for any missing settings (registry, repository, catalog password, passcode) and writes `.env` for you. Without a console it reads them from environment variables of the same names.'}
+
+Or by hand: \`docker compose up -d --build\`, then open \`http://<this computer's address>:${port}/\` from another device on the network.
 
 Without Docker, with Node.js 20 or later: \`node server.js\`.
 
@@ -191,25 +199,42 @@ async function generateWebStore({ outDir, siteDef, options = {}, secrets = null,
   await put('package.json', `${JSON.stringify({ name: 'lockbox-web-store', private: true, version: '1.0.0', main: 'server.js', scripts: { start: 'node server.js' }, engines: { node: '>=20' } }, null, 2)}\n`);
   const name = (site.site.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lockbox-store').slice(0, 40);
   await put('Dockerfile', dockerfile());
-  await put('compose.yaml', compose(`${name}-web`, port));
-  await put('.dockerignore', '.env.example\nREADME.md\n');
+  // A short tag from the folder keeps two stores with the same title from sharing a container.
+  const tag = crypto.createHash('sha256').update(path.resolve(outDir).toLowerCase()).digest('hex').slice(0, 6);
+  await put('compose.yaml', compose(`${name}-web-${tag}`, port));
+  await put('.dockerignore', '.env.example\nREADME.md\nhost.bat\nhost.ps1\nhost.sh\n');
+  const tpl = async (f) => fsp.readFile(path.join(templateDir, f), 'utf8');
+  await put('host.bat', (await tpl('host.bat')).replace(/\r?\n/g, '\r\n'));
+  await put('host.ps1', (await tpl('host.ps1')).replace(/\r?\n/g, '\r\n'));
+  await put('host.sh', (await tpl('host.sh')).replace(/\r\n/g, '\n'), 0o755);
   await put('.gitignore', '.env\n');
-  const passcode = secrets?.passcode || randomPasscode();
-  const env = [
-    '# Settings for the web store. Keep this file private.',
-    envLine('REGISTRY', secrets?.registry || ''),
-    envLine('REPOSITORY', secrets?.repository || ''),
-    envLine('PULL_USER', secrets?.pullUser || ''),
-    envLine('PULL_TOKEN', secrets?.pullToken || ''),
-    envLine('CATALOG_PASSWORD', secrets?.catalogPassword || ''),
-    envLine('STORE_PASSCODE', passcode),
-    envLine('SESSION_SECRET', crypto.randomBytes(32).toString('hex')),
-  ].join('\n');
-  const wroteSecrets = Boolean(secrets?.catalogPassword);
+  // Updating a store keeps its .env: saved values stay, empty ones are filled, nothing is thrown away.
+  const old = {};
+  const updated = existing.includes('server.js') && existing.includes('site.json');
+  try {
+    for (const line of (await fsp.readFile(path.join(outDir, '.env'), 'utf8')).split(/\r?\n/)) {
+      const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
+      if (m) old[m[1]] = m[2];
+    }
+  } catch { /* a new store */ }
+  const pick = (key, fresh) => (fresh ? String(fresh) : old[key] || '');
+  const passcode = secrets?.passcode || old.STORE_PASSCODE || randomPasscode();
+  const vals = {
+    REGISTRY: pick('REGISTRY', secrets?.registry),
+    REPOSITORY: pick('REPOSITORY', secrets?.repository),
+    PULL_USER: pick('PULL_USER', secrets?.pullUser),
+    PULL_TOKEN: pick('PULL_TOKEN', secrets?.pullToken),
+    CATALOG_PASSWORD: pick('CATALOG_PASSWORD', secrets?.catalogPassword),
+    STORE_PASSCODE: passcode,
+    SESSION_SECRET: old.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+  };
+  const extra = Object.keys(old).filter((k) => !(k in vals));
+  const env = ['# Settings for the web store. Keep this file private.', ...Object.entries(vals).map(([k, v]) => envLine(k, v)), ...extra.map((k) => envLine(k, old[k]))].join('\n');
+  const wroteSecrets = Boolean(vals.CATALOG_PASSWORD);
   await put('.env', `${env}\n`, 0o600);
   await put('.env.example', 'REGISTRY=registry-1.docker.io\nREPOSITORY=yourname/catalog\nPULL_USER=\nPULL_TOKEN=\nCATALOG_PASSWORD=\nSTORE_PASSCODE=\nSESSION_SECRET=\n');
   await put('README.md', readme(site.site.title, port, wroteSecrets));
-  return { outDir, files: written, port, passcode, wroteSecrets, site };
+  return { outDir, files: written, port, passcode, wroteSecrets, updated, site };
 }
 
 module.exports = { BLOCK_DEFAULTS, BLOCK_TYPES, FONTS, TEMPLATES, block, templateSite, validateSite, generateWebStore, randomPasscode };

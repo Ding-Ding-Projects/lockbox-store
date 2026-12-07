@@ -77,3 +77,11 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 1. Run a real publish and install against a Docker Hub repository.
 2. Verify the installer lifecycle.
 3. Work through `docs/FEATURE_INVENTORY.md`.
+
+## Web store hosting
+
+- `src/webstore/host.bat`, `host.ps1` and `host.sh` are templates copied into every generated store by `generateWebStore` in `src/core/webstore.js`; `host.bat` only forwards to `host.ps1`. PowerShell eats a bare `--option` when it binds parameters, so `host.ps1` reads `$args` instead of a `param` block, and native tools write progress to stderr, so it runs with `$ErrorActionPreference = 'Continue'` and checks exit codes.
+- Regenerating into a folder that already holds a store keeps its `.env` (values kept, empty ones filled, extra lines preserved).
+- The list of generated stores lives in `webstores.json` in the app's user data folder (`readStores`, `recordStore` in `src/main.js`). Docker actions are `webstore:docker-stop`, `docker-restart`, `docker-down`, `status`, `logs`, `logs-stop`, `stores` and `forget`.
+- The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
+- Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.

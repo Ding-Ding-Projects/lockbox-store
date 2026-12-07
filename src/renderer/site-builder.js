@@ -72,7 +72,7 @@
       options.map(([v, text]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(v === value), class: v === value ? 'sel' : '', onclick: () => onchange(v) }, text)));
   }
   function sw(label, checked, onchange, hint) {
-    const box = el('input', { type: 'checkbox', role: 'switch' });
+    const box = el('input', { type: 'checkbox', role: 'switch', class: 'switch' });
     box.checked = Boolean(checked);
     box.addEventListener('change', () => onchange(box.checked));
     return el('label', { class: 'wsb-sw' }, box, el('span', {}, label, hint ? el('small', { class: 'hint' }, hint) : null));
@@ -228,6 +228,7 @@
         sw('Animations', s.motion, setC('motion'), 'Visitors who ask their device for reduced motion never see them.'));
     } else {
       box.replaceChildren(...hostPanel());
+      if (!S.storesLoaded) { S.storesLoaded = true; loadStores(false); }
     }
   }
 
@@ -255,27 +256,109 @@
         el('button', { type: 'button', class: 'btn text', onclick: () => { const w = ['amber', 'cedar', 'ember', 'grove', 'maple', 'nova', 'river', 'sage', 'tide', 'willow']; const v = `${w[Math.floor(Math.random() * w.length)]}-${w[Math.floor(Math.random() * w.length)]}-${100 + Math.floor(Math.random() * 900)}`; pass.value = v; setO('passcode')(v); } }, 'New'),
         el('button', { type: 'button', class: 'btn text', onclick: () => { navigator.clipboard.writeText(pass.value); toast('Passcode copied.'); } }, 'Copy')), 'Leave empty to get a random one.'),
       el('div', { class: 'row wsb-actions' },
-        el('button', { type: 'button', class: 'btn filled', id: 'wsb-generate', onclick: generate }, 'Generate web store'),
+        el('button', { type: 'button', class: 'btn filled', id: 'wsb-generate', onclick: generate }, S.generated ? 'Update web store' : 'Generate web store'),
         el('button', { type: 'button', class: 'btn tonal', id: 'wsb-test', disabled: !S.generated, onclick: testHere }, S.running?.kind === 'test' ? 'Restart test' : 'Test it here'),
         el('button', { type: 'button', class: 'btn tonal', id: 'wsb-docker', disabled: !S.generated, onclick: dockerUp }, 'Start with Docker'),
         S.running?.kind === 'test' ? el('button', { type: 'button', class: 'btn text', id: 'wsb-stop', onclick: stopTest }, 'Stop test') : null),
+      el('div', { class: 'row wsb-actions wsb-docker-row', role: 'group', 'aria-label': 'Docker controls' },
+        el('button', { type: 'button', class: 'btn tonal small', id: 'wsb-status', disabled: !S.generated, onclick: () => dockerAct('status') }, 'Check status'),
+        el('button', { type: 'button', class: 'btn tonal small', id: 'wsb-restart', disabled: !S.generated, onclick: () => dockerAct('restart') }, 'Restart'),
+        el('button', { type: 'button', class: 'btn tonal small', id: 'wsb-docker-stop', disabled: !S.generated, onclick: () => dockerAct('stop') }, 'Stop'),
+        el('button', { type: 'button', class: 'btn text small', id: 'wsb-logs', disabled: !S.generated, 'aria-pressed': String(Boolean(S.following)), onclick: toggleLogs }, S.following ? 'Stop watching logs' : 'Watch logs'),
+        el('button', { type: 'button', class: 'btn text small danger-text', id: 'wsb-down', disabled: !S.generated, onclick: (ev) => removeContainer(ev) }, 'Remove container…')),
       out,
       el('pre', { class: 'term wsb-log', id: 'wsb-log', 'aria-label': 'Web store log', hidden: !S.log }, S.log || ''),
+      el('div', { class: 'wsb-stores-head row between' },
+        el('h3', {}, 'Your web stores'),
+        el('button', { type: 'button', class: 'btn text small', id: 'wsb-stores-refresh', onclick: () => loadStores(true) }, 'Refresh')),
+      el('p', { class: 'hint' }, 'Every store you generated, each on its own port. Status is checked when this tab first opens, after each action, and when you press Refresh.'),
+      el('ul', { class: 'wsb-stores', id: 'wsb-stores', 'aria-label': 'Your web stores' }, ...storeRows()),
     ];
+  }
+  // ---------- Docker controls and the list of stores ----------
+  const dir = () => S.generated?.outDir;
+  async function dockerAct(kind) {
+    if (!dir()) return;
+    setBusy(true);
+    try {
+      const fn = { status: web.status, restart: web.dockerRestart, stop: web.dockerStop }[kind];
+      const st = await call(fn({ dir: dir() }));
+      S.status = st;
+      S.running = st.healthy ? { kind: 'docker', ...st } : (S.running?.kind === 'test' ? S.running : null);
+      toast(kind === 'status' ? statusLine(st) : kind === 'restart' ? 'The web store restarted and is answering.' : 'The web store stopped. Its container and cache are kept.');
+    } catch (err) { toast(err.message, 'error'); }
+    inspector();
+    loadStores(false); // the list refreshes in the background so the buttons are usable at once
+  }
+  function statusLine(st) { return `Container: ${st.state}. ${st.healthy ? 'Answering on port ' + st.port + '.' : 'Not answering.'}`; }
+  async function toggleLogs() {
+    if (!dir()) return;
+    if (S.following) { await call(web.logsStop()); S.following = false; inspector(); return; }
+    S.log = '';
+    try { await call(web.logs({ dir: dir() })); S.following = true; } catch (err) { toast(err.message, 'error'); }
+    inspector();
+  }
+  web.onLogsEnded(() => { S.following = false; const b = $('#wsb-logs'); if (b) { b.textContent = 'Watch logs'; b.setAttribute('aria-pressed', 'false'); } });
+  async function removeContainer(ev) {
+    if (!dir()) return;
+    const ok = await window.superConfirm({ anchor: ev.currentTarget, action: 'Remove the web store container', items: [S.generated.outDir], details: 'Stops the store and removes its container and network with docker compose down. The folder, .env, design and cache volume are kept, so Start with Docker brings it back.', verb: 'Remove' });
+    if (!ok) return;
+    setBusy(true);
+    try { S.status = await call(web.dockerDown({ dir: dir() })); if (S.running?.kind === 'docker') S.running = null; S.following = false; toast('Container removed. The folder and settings are kept.'); } catch (err) { toast(err.message, 'error'); }
+    inspector();
+    loadStores(false);
+  }
+  async function loadStores(announce) {
+    try { S.stores = await call(web.stores()); } catch (err) { S.stores = S.stores || []; if (announce) toast(err.message, 'error'); return; }
+    if (announce) toast(`${S.stores.length} web store${S.stores.length === 1 ? '' : 's'} checked.`);
+    const ul = $('#wsb-stores');
+    if (ul) ul.replaceChildren(...storeRows());
+  }
+  function storeRows() {
+    const list = S.stores || [];
+    if (!list.length) return [el('li', { class: 'wsb-store empty muted' }, 'No web stores yet. Generate one above and it appears here.')];
+    return list.map((x) => {
+      const cur = dir() && x.dir.toLowerCase() === dir().toLowerCase();
+      const chip = x.missing ? ['missing', 'Folder missing'] : x.healthy ? ['ok', 'Answering'] : /running/i.test(x.state) ? ['warn', 'Starting or not answering'] : ['off', ({ exited: 'Stopped', created: 'Created, not started', 'not created': 'Not created', paused: 'Paused' })[x.state] || x.state || 'Stopped'];
+      const links = x.healthy ? [x.local, ...(x.lan || [])] : [];
+      return el('li', { class: `wsb-store${cur ? ' current' : ''}` },
+        el('div', { class: 'wsb-store-top' },
+          el('b', {}, x.title),
+          el('span', { class: `wsb-chip ${chip[0]}` }, chip[1]),
+          el('span', { class: 'wsb-chip port' }, `Port ${x.port}`)),
+        el('small', { class: 'mono wsb-store-dir' }, x.dir),
+        ...links.map((u) => el('div', { class: 'row wsb-store-link' }, el('code', {}, u),
+          el('button', { type: 'button', class: 'btn text small', 'aria-label': `Open ${u}`, onclick: () => call(web.open({ url: u })) }, 'Open'),
+          el('button', { type: 'button', class: 'btn text small', 'aria-label': `Copy ${u}`, onclick: () => { navigator.clipboard.writeText(u); toast('Link copied.'); } }, 'Copy'))),
+        el('div', { class: 'row wsb-store-acts' },
+          x.missing ? null : el('button', { type: 'button', class: 'btn tonal small', disabled: cur, 'aria-label': `Work on ${x.title}`, onclick: () => useStore(x) }, cur ? 'Selected' : 'Work on this one'),
+          el('button', { type: 'button', class: 'btn text small', 'aria-label': `Forget ${x.title}`, title: 'Removes it from this list only. The folder and any running container are left alone.', onclick: async () => { await call(web.forget({ dir: x.dir })); toast(`${x.title} removed from the list. Its folder was left alone.`); await loadStores(false); } }, 'Forget')));
+    });
+  }
+  function useStore(x) {
+    S.design.options.outDir = x.dir;
+    S.design.options.port = x.port;
+    scheduleSave();
+    S.generated = { outDir: x.dir, files: [], passcode: 'saved in .env', wroteSecrets: true, existing: true };
+    S.running = x.healthy ? { kind: 'docker', port: x.port, local: x.local, lan: x.lan || [] } : null;
+    S.log = '';
+    toast(`Working on ${x.title}. Update web store writes your design into it and keeps its .env.`);
+    inspector();
   }
   function renderResult(box = $('#wsb-result')) {
     if (!box) return;
     const g = S.generated;
     const r = S.running;
     box.replaceChildren(...[
-      g ? el('div', { class: 'wsb-ok' }, el('b', {}, `✓ ${g.files.length} files written`), el('small', { class: 'mono' }, g.outDir),
+      g ? el('div', { class: 'wsb-ok' }, el('b', {}, g.existing ? '✓ Existing web store selected' : g.updated ? `✓ Updated: ${g.files.length} files written, .env kept` : `✓ ${g.files.length} files written`), el('small', { class: 'mono' }, g.outDir),
         el('span', {}, 'Passcode: ', el('code', { id: 'wsb-passcode' }, g.passcode)),
-        g.wroteSecrets ? null : el('span', { class: 'hint' }, 'Fill in .env before starting it with Docker.'),
+        g.wroteSecrets ? null : el('span', { class: 'hint' }, 'Some settings are missing: host.bat in the folder asks for them on its first start, or fill in .env.'),
+        el('span', { class: 'hint' }, 'host.bat in the folder starts it in the background (--detached) or with a live log view (--logs).'),
         el('button', { type: 'button', class: 'btn text', onclick: () => call(web.open({ dir: g.outDir })) }, 'Open folder')) : null,
       r ? el('div', { class: 'wsb-live', role: 'status' }, el('b', {}, r.kind === 'test' ? '● Test store running' : '● Running in Docker'),
         [r.local, ...r.lan].map((u) => el('div', { class: 'row' }, el('code', { class: 'wsb-url' }, u), el('button', { type: 'button', class: 'btn text', onclick: () => call(web.open({ url: u })) }, 'Open'), el('button', { type: 'button', class: 'btn text', onclick: () => { navigator.clipboard.writeText(u); toast('Link copied.'); } }, 'Copy')))) : null].filter(Boolean));
   }
-  function setBusy(busy) { for (const id of ['#wsb-generate', '#wsb-test', '#wsb-docker']) { const b = $(id); if (b) b.disabled = busy || (id !== '#wsb-generate' && !S.generated); } }
+  function setBusy(busy) { for (const id of ['#wsb-generate', '#wsb-test', '#wsb-docker', '#wsb-status', '#wsb-restart', '#wsb-docker-stop', '#wsb-logs', '#wsb-down']) { const b = $(id); if (b) b.disabled = busy || (id !== '#wsb-generate' && !S.generated); } }
   async function generate() {
     const o = S.design.options;
     if (!o.outDir) { toast('Choose a folder for the web store first.', 'error'); return; }
@@ -283,7 +366,8 @@
     try {
       S.generated = await call(web.generate({ outDir: o.outDir, siteDef: site(), options: o, writeSecrets: o.writeSecrets !== false, passcode: o.passcode || '' }));
       if (!o.passcode) { o.passcode = S.generated.passcode; scheduleSave(); }
-      toast(`Web store written to ${S.generated.outDir}.`);
+      toast(S.generated.updated ? `Web store updated in ${S.generated.outDir}. Its .env and passcode were kept; restart it to serve the new design.` : `Web store written to ${S.generated.outDir}.`);
+      loadStores(false);
       if (typeof beep === 'function') beep(true);
     } catch (err) { toast(err.message, 'error'); if (typeof beep === 'function') beep(false); }
     inspector();
@@ -299,6 +383,7 @@
     setBusy(true);
     S.log = '';
     try { S.running = { kind: 'docker', ...(await call(web.dockerUp({ dir: S.generated.outDir }))) }; toast('The web store is running in Docker.'); } catch (err) { toast(err.message, 'error'); }
+    loadStores(false);
     inspector();
   }
   web.onLog((line) => {

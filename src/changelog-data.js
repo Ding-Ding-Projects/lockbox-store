@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "e507fda9c05cfd6e951d66ac86c161f02236bf07",
+  "generatedFrom": "592a4859eba30d1629a110684868420f1c07652e",
   "versions": [
+    {
+      "version": "next",
+      "tag": "",
+      "released": "",
+      "dateSource": "none",
+      "entries": [
+        {
+          "sha": "592a4859eba30d1629a110684868420f1c07652e",
+          "date": "2026-12-07T12:59:44-05:00",
+          "category": "added",
+          "en": "Add info buttons to every dialog, the detail panel and Settings search",
+          "yue": "每個對話框而家每個控制項上面都有資訊掣：首次設定、Docker 登入、第二個存放位置、 建立目錄、揀儲存庫、測試、截圖檢視器、套件編輯器、指令面板同安裝結果。設定搜尋 同套件詳情嘅四個掣都有埋，總共 173 個指南。順手修好：通知面板搜尋下面大個空位、 手機上儲存庫名一個字一行，同埋背景視窗等緊一格永遠唔會畫嘅動畫，等到天荒地老。"
+        }
+      ]
+    },
     {
       "version": "0.2.27",
       "tag": "v0.2.27",

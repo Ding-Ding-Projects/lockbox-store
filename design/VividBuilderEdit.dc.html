@@ -1392,6 +1392,39 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 .rp-item .rp-text { flex: 1 1 160px; }
 .rp-item .rp-acc { flex: 1 1 auto; }
 
+/* Web store host: Docker controls and the list of stores. */
+.wsb-docker-row { gap: 6px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--glass-line); }
+.wsb-stores-head { margin-top: 14px; align-items: center; }
+.wsb-stores-head h3 { margin: 0; font-size: 15px; }
+.wsb-stores { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wsb-store { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--glass-line); animation: enter .3s var(--spring) both; }
+.wsb-store.current { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.wsb-store.empty { text-align: center; padding: 18px; }
+.wsb-store-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wsb-store-top b { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.wsb-store-dir { opacity: .75; overflow-wrap: anywhere; }
+.wsb-store-link code { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.wsb-store-acts { gap: 6px; flex-wrap: wrap; }
+.wsb-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); white-space: nowrap; }
+.wsb-chip.ok { background: hsl(145 60% 40% / .22); border-color: hsl(145 70% 45% / .6); color: hsl(145 70% 62%); }
+.wsb-chip.warn { background: hsl(40 90% 50% / .2); border-color: hsl(40 90% 55% / .6); color: hsl(40 95% 65%); }
+.wsb-chip.off, .wsb-chip.missing { opacity: .85; }
+.wsb-chip.missing { border-color: var(--error); color: var(--error); }
+.lbs[data-theme="light"] .wsb-chip.ok { color: hsl(145 70% 28%); }
+.lbs[data-theme="light"] .wsb-chip.warn { color: hsl(35 90% 32%); }
+@media (prefers-color-scheme: light) { .lbs:not([data-theme="dark"]) .wsb-chip.ok { color: hsl(145 70% 28%); } .lbs:not([data-theme="dark"]) .wsb-chip.warn { color: hsl(35 90% 32%); } }
+.lbs[data-motion="off"] .wsb-store { animation: none; }
+@media (prefers-reduced-motion: reduce) { .wsb-store { animation: none; } }
+
+/* Web store builder switches: the app's switch beside its label, not a stray checkbox above it. */
+.wsb-sw { flex-direction: row; align-items: center; gap: 12px; color: var(--on-surface); margin-bottom: 8px; }
+.wsb-sw > span { flex: 1 1 auto; min-width: 0; }
+.wsb-sw input.switch::after { content: none; }
+.wsb-sw input.switch { box-shadow: none; }
+/* Running links: the address keeps a whole line in the narrow inspector, its buttons wrap below it. */
+.wsb-live .row, .wsb-store-link { flex-wrap: wrap; gap: 0 6px; align-items: center; }
+.wsb-live .wsb-url, .wsb-store-link code { flex: 1 1 100%; overflow-wrap: anywhere; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1423,7 +1456,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
       <!-- BUILDER -->
       <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
         <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
-        <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
+        <span class="gi-wrap gi-block"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
           <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="false" data-tab="publish" data-i18n="tabPublish">Publish</button>
           <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="true" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
           <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
@@ -1432,7 +1465,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
           
           <div id="mgr-body">
             <div class="toolbar">
-              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-p3deu mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-p3deu" data-guided="mgr-search">
+              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-o3kqo mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-o3kqo" data-guided="mgr-search">
                 <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
                 <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
               </div></span>
@@ -1494,26 +1527,26 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
       <h2 id="edit-h">Edit Notepad++ 8.7.4</h2>
       <p class="hint" data-i18n="editHelp">Saved into the encrypted catalog list. Nothing is uploaded again.</p>
       <div class="grid2">
-        <label><span data-i18n="pkgName">Name</span><input id="e-name" required="" value="Notepad++"></label>
-        <label><span data-i18n="publisher">Publisher</span><input id="e-publisher" value="Don Ho"></label>
+        <label><span data-i18n="pkgName">Name</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-name" aria-expanded="false" aria-label="About Package name" title="About Package name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-name" required="" data-guided="e-name" value="Notepad++"></span></label>
+        <label><span data-i18n="publisher">Publisher</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-publisher" aria-expanded="false" aria-label="About Publisher" title="About Publisher"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-publisher" data-guided="e-publisher" value="Don Ho"></span></label>
       </div>
-      <label><span data-i18n="description">Description</span><textarea id="e-desc" rows="2"></textarea></label>
+      <label><span data-i18n="description">Description</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-desc" aria-expanded="false" aria-label="About Description" title="About Description"><span class="gi-ico" aria-hidden="true">i</span></button><textarea id="e-desc" rows="2" data-guided="e-desc"></textarea></span></label>
       <div class="shots-field">
         <div class="shots-head"><span data-i18n="shotsH">Screenshots</span></div>
         <div class="shots" id="e-shots"><button class="shot-drop" type="button"><span class="big" aria-hidden="true">＋</span><span>Add screenshots</span><small class="muted">or drop images here</small></button></div>
       </div>
       <div class="grid2">
-        <label><span data-i18n="command">Command to run</span><input id="e-command" required="" value="npp.8.7.4.Installer.x64.exe"></label>
-        <label><span data-i18n="args">Arguments</span><input id="e-args" value="/S /noUpdater"></label>
-        <label><span data-i18n="successCodes">Success exit codes</span><input id="e-codes" value="0"></label>
-        <label class="check"><input type="checkbox" id="e-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
-        <label class="check"><input type="checkbox" id="e-nolaunch"> <span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span></label>
+        <label><span data-i18n="command">Command to run</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-command" aria-expanded="false" aria-label="About Command to run" title="About Command to run"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-command" required="" data-guided="e-command" value="npp.8.7.4.Installer.x64.exe"></span></label>
+        <label><span data-i18n="args">Arguments</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-args" aria-expanded="false" aria-label="About Arguments" title="About Arguments"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-args" data-guided="e-args" value="/S /noUpdater"></span></label>
+        <label><span data-i18n="successCodes">Success exit codes</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-codes" aria-expanded="false" aria-label="About Success exit codes" title="About Success exit codes"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-codes" data-guided="e-codes" value="0"></span></label>
+        <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-admin" aria-expanded="false" aria-label="About Requires administrator" title="About Requires administrator"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="e-admin"><input type="checkbox" id="e-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label></span>
+        <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-nolaunch" aria-expanded="false" aria-label="About Install only" title="About Install only"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="e-nolaunch"><input type="checkbox" id="e-nolaunch"> <span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span></label></span>
       </div>
       <p class="hint mono" id="e-published">Published with: npp.8.7.4.Installer.x64.exe /S (as administrator)</p>
       <h3 data-i18n="earlierVersions">Earlier versions</h3>
       <ul class="hist" id="e-history"><li><span><strong>8.7.1</strong> <small>20/11/2026, 04:00</small></span><button class="btn text" type="button" title="">Roll back → 8.7.1</button></li><li><span><strong>8.6.9</strong> <small>02/10/2026, 05:00</small></span><button class="btn text" type="button" title="">Roll back → 8.6.9</button></li></ul>
       <p class="err" id="e-err" role="alert"></p>
-      <div class="row end"><button class="btn text" value="cancel" formnovalidate="" data-i18n="cancel">Cancel</button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges">Save changes</button></div>
+      <div class="row end"><button class="btn text" id="edit-cancel" value="cancel" formnovalidate="" data-i18n="cancel">Cancel</button><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="e-save" aria-expanded="false" aria-label="About Save changes" title="About Save changes"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges" data-guided="e-save">Save changes</button></span></div>
     </form>
   </dialog>
 
@@ -1531,6 +1564,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
   
   
   

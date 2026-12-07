@@ -286,6 +286,27 @@ module.exports = async function runE2E(win, app) {
     check('the running store lists its LAN links', await js(`document.querySelectorAll('.wsb-live .wsb-url').length >= 1`), await js(`document.querySelector('.wsb-live').textContent.slice(0, 160)`));
     await js(`document.querySelector('#wsb-stop').click(); true`);
     await until(`!document.querySelector('.wsb-live')`, 'test store stopped', 15000);
+    // Hosting tools: host.bat in the folder, update in place, Docker controls, the list of stores and port clashes.
+    check('the store folder gets host.bat, host.ps1 and host.sh, and its README explains them', ['host.bat', 'host.ps1', 'host.sh'].every((f) => fs.existsSync(path.join(wsDir, f))) && /host\.bat --detached/.test(fs.readFileSync(path.join(wsDir, 'README.md'), 'utf8')) && /--logs/.test(fs.readFileSync(path.join(wsDir, 'host.ps1'), 'utf8')));
+    const envBefore = fs.readFileSync(path.join(wsDir, '.env'), 'utf8');
+    await js(`document.querySelector('#wsb-generate').textContent === 'Update web store' && document.querySelector('#wsb-generate').click(); true`);
+    await until(`/Updated/.test(document.querySelector('#wsb-result').textContent)`, 'web store updated', 30000);
+    const envAfter = fs.readFileSync(path.join(wsDir, '.env'), 'utf8');
+    const secretOf = (t) => (/^SESSION_SECRET=(.*)$/m.exec(t) || [])[1];
+    check('Update web store keeps the passcode and session secret in .env', /STORE_PASSCODE=e2e-passcode-42/.test(envAfter) && secretOf(envAfter) && secretOf(envAfter) === secretOf(envBefore), await js(`document.querySelector('#wsb-result').textContent.slice(0, 160)`));
+    await until(`[...document.querySelectorAll('#wsb-stores .wsb-store')].some((li) => li.textContent.includes(${JSON.stringify(path.basename(wsDir))}))`, 'store listed', 15000);
+    check('Your web stores lists the generated store with its port', await js(`[...document.querySelectorAll('#wsb-stores .wsb-store')].some((li) => li.textContent.includes(${JSON.stringify(path.basename(wsDir))}) && li.textContent.includes('Port ${wsPort}') && li.classList.contains('current'))`), await js(`document.querySelector('#wsb-stores').textContent.slice(0, 200)`));
+    check('the Docker controls are there and enabled for a generated store', await js(`['#wsb-status', '#wsb-restart', '#wsb-docker-stop', '#wsb-logs', '#wsb-down'].every((s) => document.querySelector(s) && !document.querySelector(s).disabled)`));
+    await js(`document.querySelector('#wsb-status').click(); true`);
+    await until(`[...document.querySelectorAll('.toast')].some((t) => /Container: /.test(t.textContent) || /Docker/.test(t.textContent))`, 'status answer', 30000);
+    check('Check status answers with the container state, with or without Docker running', true, await js(`[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ').slice(-200)`));
+    const otherDir = path.join(work, 'webstore-two');
+    await until(`!document.querySelector('#wsb-generate').disabled`, 'Generate usable again', 15000);
+    await js(`(() => { const f = document.querySelector('#wsb-inspector input[aria-label="Web store folder"]'); f.value = ${JSON.stringify(otherDir)}; f.dispatchEvent(new Event('change')); document.querySelector('#wsb-generate').click(); return true; })()`);
+    await until(`[...document.querySelectorAll('.toast')].some((t) => /already used by your web store/.test(t.textContent))`, 'port clash refused', 15000);
+    check('a second store on the same port is refused and nothing is written', !fs.existsSync(path.join(otherDir, 'server.js')));
+    await js(`(() => { const li = [...document.querySelectorAll('#wsb-stores .wsb-store')].find((x) => x.textContent.includes(${JSON.stringify(path.basename(wsDir))})); const b = [...li.querySelectorAll('button')].find((x) => /Work on this one|Selected/.test(x.textContent)); if (!b.disabled) b.click(); const f = document.querySelector('#wsb-inspector input[aria-label="Web store folder"]'); f.value = ${JSON.stringify(wsDir)}; f.dispatchEvent(new Event('change')); return true; })()`);
+    check('the folder points back at the first store', await js(`document.querySelector('#wsb-inspector input[aria-label="Web store folder"]').value === ${JSON.stringify(wsDir)}`));
     // Opt-in: Start with Docker against a real Docker engine (LOCKBOX_E2E_DOCKER=1).
     // The test registry listens on this computer's loopback, so the container reaches it through host.docker.internal.
     if (process.env.LOCKBOX_E2E_DOCKER === '1') {
@@ -743,6 +764,8 @@ module.exports = async function runE2E(win, app) {
     // Info buttons above every settings control.
     await js(`if (document.querySelector('#wizard').open) document.querySelector('#wizard').close(); document.querySelector('.rail-item[data-view=store]').click(); document.querySelector('[data-stab=all]').click(); document.querySelector('#pkg-list .pkg').click(); true`);
     await until(`document.querySelector('#install-btn')`, 'detail panel for its info buttons');
+    await js(`document.querySelector('.rail-item[data-view=builder]').click(); document.querySelector('#bt-web').click(); document.querySelector('#wsb-it-host').click(); true`);
+    await until(`document.querySelector('#wsb-stores-refresh')`, 'web store host tab for its info buttons');
     await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
     await sleep(500);
     const giMissing = await js(`Object.entries(window.GUIDES).filter(([id, g]) => { const t = document.querySelector(g.target); const b = document.querySelector('[data-guide-for="' + id + '"]'); return !t || !b || b.nextElementSibling !== t || b.parentElement !== t.parentElement; }).map(([id]) => id)`);

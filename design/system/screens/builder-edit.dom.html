@@ -18,7 +18,7 @@
       <!-- BUILDER -->
       <section class="view view-enter" id="view-builder" aria-labelledby="builder-h">
         <header class="topbar"><div><h1 id="builder-h" data-i18n="builder">Builder</h1><p class="sub" data-i18n="builderSub">Package an installer folder, encrypt it and publish it to the catalog.</p></div></header>
-        <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
+        <span class="gi-wrap gi-block"><button type="button" class="gi-btn" data-guide-for="builder-tabs" aria-expanded="false" aria-label="About Builder tabs" title="About Builder tabs"><span class="gi-ico" aria-hidden="true">i</span></button><div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs" data-guided="builder-tabs">
           <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="false" data-tab="publish" data-i18n="tabPublish">Publish</button>
           <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="true" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count">5</span></button>
           <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
@@ -27,7 +27,7 @@
           
           <div id="mgr-body">
             <div class="toolbar">
-              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-p3deu mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-p3deu" data-guided="mgr-search">
+              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-o3kqo mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-o3kqo" data-guided="mgr-search">
                 <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
                 <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
               </div></span>
@@ -89,26 +89,26 @@
       <h2 id="edit-h">Edit Notepad++ 8.7.4</h2>
       <p class="hint" data-i18n="editHelp">Saved into the encrypted catalog list. Nothing is uploaded again.</p>
       <div class="grid2">
-        <label><span data-i18n="pkgName">Name</span><input id="e-name" required="" value="Notepad++"></label>
-        <label><span data-i18n="publisher">Publisher</span><input id="e-publisher" value="Don Ho"></label>
+        <label><span data-i18n="pkgName">Name</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-name" aria-expanded="false" aria-label="About Package name" title="About Package name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-name" required="" data-guided="e-name" value="Notepad++"></span></label>
+        <label><span data-i18n="publisher">Publisher</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-publisher" aria-expanded="false" aria-label="About Publisher" title="About Publisher"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-publisher" data-guided="e-publisher" value="Don Ho"></span></label>
       </div>
-      <label><span data-i18n="description">Description</span><textarea id="e-desc" rows="2"></textarea></label>
+      <label><span data-i18n="description">Description</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-desc" aria-expanded="false" aria-label="About Description" title="About Description"><span class="gi-ico" aria-hidden="true">i</span></button><textarea id="e-desc" rows="2" data-guided="e-desc"></textarea></span></label>
       <div class="shots-field">
         <div class="shots-head"><span data-i18n="shotsH">Screenshots</span></div>
         <div class="shots" id="e-shots"><button class="shot-drop" type="button"><span class="big" aria-hidden="true">＋</span><span>Add screenshots</span><small class="muted">or drop images here</small></button></div>
       </div>
       <div class="grid2">
-        <label><span data-i18n="command">Command to run</span><input id="e-command" required="" value="npp.8.7.4.Installer.x64.exe"></label>
-        <label><span data-i18n="args">Arguments</span><input id="e-args" value="/S /noUpdater"></label>
-        <label><span data-i18n="successCodes">Success exit codes</span><input id="e-codes" value="0"></label>
-        <label class="check"><input type="checkbox" id="e-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label>
-        <label class="check"><input type="checkbox" id="e-nolaunch"> <span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span></label>
+        <label><span data-i18n="command">Command to run</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-command" aria-expanded="false" aria-label="About Command to run" title="About Command to run"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-command" required="" data-guided="e-command" value="npp.8.7.4.Installer.x64.exe"></span></label>
+        <label><span data-i18n="args">Arguments</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-args" aria-expanded="false" aria-label="About Arguments" title="About Arguments"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-args" data-guided="e-args" value="/S /noUpdater"></span></label>
+        <label><span data-i18n="successCodes">Success exit codes</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-codes" aria-expanded="false" aria-label="About Success exit codes" title="About Success exit codes"><span class="gi-ico" aria-hidden="true">i</span></button><input id="e-codes" data-guided="e-codes" value="0"></span></label>
+        <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-admin" aria-expanded="false" aria-label="About Requires administrator" title="About Requires administrator"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="e-admin"><input type="checkbox" id="e-admin" checked=""> <span data-i18n="requiresAdmin">Requires administrator (Windows asks for consent)</span></label></span>
+        <span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="e-nolaunch" aria-expanded="false" aria-label="About Install only" title="About Install only"><span class="gi-ico" aria-hidden="true">i</span></button><label class="check" data-guided="e-nolaunch"><input type="checkbox" id="e-nolaunch"> <span data-i18n="noLaunch">Install only: close anything the installer starts when it finishes</span></label></span>
       </div>
       <p class="hint mono" id="e-published">Published with: npp.8.7.4.Installer.x64.exe /S (as administrator)</p>
       <h3 data-i18n="earlierVersions">Earlier versions</h3>
       <ul class="hist" id="e-history"><li><span><strong>8.7.1</strong> <small>20/11/2026, 04:00</small></span><button class="btn text" type="button" title="">Roll back → 8.7.1</button></li><li><span><strong>8.6.9</strong> <small>02/10/2026, 05:00</small></span><button class="btn text" type="button" title="">Roll back → 8.6.9</button></li></ul>
       <p class="err" id="e-err" role="alert"></p>
-      <div class="row end"><button class="btn text" value="cancel" formnovalidate="" data-i18n="cancel">Cancel</button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges">Save changes</button></div>
+      <div class="row end"><button class="btn text" id="edit-cancel" value="cancel" formnovalidate="" data-i18n="cancel">Cancel</button><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="e-save" aria-expanded="false" aria-label="About Save changes" title="About Save changes"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges" data-guided="e-save">Save changes</button></span></div>
     </form>
   </dialog>
 
@@ -126,6 +126,7 @@
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
   
   
   

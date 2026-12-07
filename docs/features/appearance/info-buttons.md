@@ -44,7 +44,7 @@ Install, Download only, Edit app and New version), the Builder (tabs, catalog se
 write access, bulk bar, the whole Publish form and the web store builder toolbar), the notification
 centre, the changelog, and every dialog: first-run wizard, Docker sign-in, second destination,
 create catalog, repository picker, test install, screenshot viewer, package editor, command palette
-and the install result. That is 173 guides. Dialog guides live in `src/renderer/guides-dialogs.js`.
+and the install result. That is 182 guides, including the web store Host tab buttons (Generate or Update, Test it here, Start with Docker, Check status, Restart, Stop, Watch logs, Remove container, Refresh). Dialog guides live in `src/renderer/guides-dialogs.js`.
 A search box and its regular expression button share one guide, and so do a row of related buttons
 (argument presets, templates, preview widths, wizard roles). Outside Settings a guide opens as a
 full-width section under its row, never inside a label, so clicking the panel cannot change the real
@@ -54,6 +54,6 @@ repeat their name.
 
 Not built yet: controls repeated on every row of a list (a catalog row's Edit, Download and Remove,
 an installed row's Update, a notification's Mark read, a repository's Check, an argument chip's move
-and remove buttons, a screenshot's move and remove buttons, toast actions and the install option
+and remove buttons, a screenshot's move and remove buttons, toast actions, the web store inspector's fields (block, page, site and the Host tab folder, port, switches and passcode, and Stop test) and the install option
 builder's per-option fields). They need one shared guide per kind of row rather than one per row;
 see the feature inventory.

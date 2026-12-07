@@ -21,7 +21,7 @@
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-oaxtz settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-oaxtz"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-g386n settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="settings-search" aria-expanded="false" aria-label="About Search settings" title="About Search settings"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap" id="fold-settings-search-g386n" data-guided="settings-search"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div></span>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -63,17 +63,17 @@
         <span class="avatar" id="si-av" aria-hidden="true">E</span>
         <div><strong id="si-who">Signed in as example in Docker Desktop</strong><p class="hint" id="si-src">The token stays on this computer and is never shown here.</p><p class="hint" id="si-access" aria-live="polite">example can read and write example/catalog.</p></div>
       </div>
-      <div class="row end"><button class="btn filled" type="button" id="si-use" data-i18n="useSignIn">Use this sign-in</button></div>
+      <div class="row end"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="si-use" aria-expanded="false" aria-label="About Use this sign-in" title="About Use this sign-in"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn filled" type="button" id="si-use" data-i18n="useSignIn" data-guided="si-use">Use this sign-in</button></span></div>
     </section>
     <section class="card" aria-labelledby="si-tok-h">
       <h3 id="si-tok-h" data-i18n="orToken">Or sign in with an access token</h3>
       <p class="hint" data-i18n="tokenHelp">Docker Hub uses personal access tokens instead of your password. Read and write for publishing, read-only for installing.</p>
       <div class="grid2">
-        <label><span data-i18n="dockerId">Docker ID</span><input id="si-user" autocomplete="username" spellcheck="false" value="example"></label>
-        <label><span data-i18n="pat">Personal access token</span><input id="si-token" type="password" autocomplete="off" spellcheck="false"></label>
+        <label><span data-i18n="dockerId">Docker ID</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="si-user" aria-expanded="false" aria-label="About Docker ID" title="About Docker ID"><span class="gi-ico" aria-hidden="true">i</span></button><input id="si-user" autocomplete="username" spellcheck="false" data-guided="si-user" value="example"></span></label>
+        <label><span data-i18n="pat">Personal access token</span><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="si-token" aria-expanded="false" aria-label="About Personal access token" title="About Personal access token"><span class="gi-ico" aria-hidden="true">i</span></button><input id="si-token" type="password" autocomplete="off" spellcheck="false" data-guided="si-token"></span></label>
       </div>
-      <label><span data-i18n="repository">Repository</span><span class="repo-field"><input id="si-repo" placeholder="yourname/catalog" spellcheck="false" value="example/catalog"><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
-      <div class="row"><button class="btn text" type="button" id="si-make-token" data-i18n="makeToken">Create a token on Docker Hub</button><button class="btn tonal push-end" type="button" id="si-check" data-i18n="checkSave">Check and save</button></div>
+      <label><span data-i18n="repository">Repository</span><span class="repo-field"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="si-repo" aria-expanded="false" aria-label="About Repository" title="About Repository"><span class="gi-ico" aria-hidden="true">i</span></button><input id="si-repo" placeholder="yourname/catalog" spellcheck="false" data-guided="si-repo" value="example/catalog"></span><button type="button" class="btn tonal small" aria-label="Browse repositories">Browse</button></span></label>
+      <div class="row"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="si-make-token" aria-expanded="false" aria-label="About Create a token on Docker Hub" title="About Create a token on Docker Hub"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" type="button" id="si-make-token" data-i18n="makeToken" data-guided="si-make-token">Create a token on Docker Hub</button></span><span class="gi-wrap gi-end"><button type="button" class="gi-btn" data-guide-for="si-check" aria-expanded="false" aria-label="About Check and save" title="About Check and save"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal push-end" type="button" id="si-check" data-i18n="checkSave" data-guided="si-check">Check and save</button></span></div>
     </section>
     <p class="hint" data-i18n="signInSafety">Saved tokens use Windows protected storage. Lockbox Store never sees or stores your Docker password.</p>
     <div class="row end"><button class="btn text" type="button" id="si-close" data-i18n="close">Close</button></div>
@@ -111,6 +111,7 @@
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
   
   
   

@@ -2091,7 +2091,7 @@ if (api.isCapture) {
       $('#rp-who').textContent = tf('rpSignedIn', { user: 'example', source: 'Docker Desktop', registry: 'registry-1.docker.io' });
       $('#repo-dlg').showModal(); renderRepos();
     }
-    if (what === 'web' || what === 'web-host') {
+    if (what === 'web' || what === 'web-host' || what === 'web-stores') {
       state.settings.repository = 'example/catalog';
       state.catalog = DEMO;
       onUnlocked();
@@ -2101,7 +2101,22 @@ if (api.isCapture) {
         if (!sb?.state.ready) { if (tries > 0) setTimeout(() => pick(tries - 1), 100); return; }
         const first = sb.state.design.siteDef.pages[0].blocks[0];
         if (what === 'web') sb.select(first.id, true);
-        else { sb.state.itab = 'host'; document.querySelector('#wsb-it-host').click(); }
+        else {
+          // Demonstration hosting state: one store answering in Docker, one stopped, one whose folder is gone.
+          const shop = 'C:/Users/example/WebStores/shop';
+          sb.state.design.options.outDir = shop; sb.state.design.options.port = 8080;
+          sb.state.generated = { outDir: shop, files: new Array(26).fill(''), updated: true, passcode: 'amber-nova-tide-512', wroteSecrets: true };
+          sb.state.running = { kind: 'docker', port: 8080, local: 'http://127.0.0.1:8080/', lan: ['http://office-pc.local:8080/'] };
+          sb.state.storesLoaded = true;
+          sb.state.stores = [
+            { dir: shop, title: 'Demonstration store', port: 8080, state: 'running', healthy: true, local: 'http://127.0.0.1:8080/', lan: ['http://office-pc.local:8080/'] },
+            { dir: 'C:/Users/example/WebStores/team', title: 'Team store', port: 8081, state: 'exited', healthy: false, lan: [] },
+            { dir: 'D:/old-store', title: 'Old store', port: 8082, state: 'folder missing', missing: true, healthy: false, lan: [] },
+          ];
+          sb.state.log = ['store-web-1  | Lockbox web store "Demonstration store" listening on port 8080', 'store-web-1  | GET /healthz 200', ''].join(String.fromCharCode(10));
+          sb.state.itab = 'host'; document.querySelector('#wsb-it-host').click();
+          if (what === 'web-stores') setTimeout(() => document.querySelector('#wsb-stores')?.scrollIntoView({ block: 'end' }), 300);
+        }
       };
       pick(50);
     }

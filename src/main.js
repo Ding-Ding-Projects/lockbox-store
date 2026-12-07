@@ -482,6 +482,51 @@ function registerIpc() {
     }
     return false;
   }
+  // Every web store this app generated, so several can run side by side on their own ports.
+  const storesPath = () => path.join(app.getPath('userData'), 'webstores.json');
+  const sameDir = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+  function readStores() { const l = readJson(storesPath(), []); return Array.isArray(l) ? l.filter((x) => x && typeof x.dir === 'string') : []; }
+  async function writeStores(list) { await fsp.writeFile(storesPath(), JSON.stringify(list, null, 2)); }
+  async function recordStore({ dir, title, port }) {
+    const list = readStores().filter((x) => !sameDir(x.dir, dir));
+    const prev = readStores().find((x) => sameDir(x.dir, dir));
+    list.unshift({ dir: path.resolve(dir), title: String(title || 'Web store').slice(0, 120), port: Number(port), created: prev?.created || new Date().toISOString(), updated: new Date().toISOString() });
+    await writeStores(list.slice(0, 50));
+  }
+  function storeConfig(dir) {
+    const cfg = readJson(path.join(dir, 'config.json'), null);
+    if (!cfg || !fs.existsSync(path.join(dir, 'compose.yaml'))) throw new Error('That folder does not hold a generated web store. Generate it first.');
+    return cfg;
+  }
+  // Runs docker compose in a store folder, streaming its output to the log; resolves to the exit code (-1: Docker missing).
+  function compose(dir, args, { quiet = false } = {}) {
+    return new Promise((resolve) => {
+      let out = '';
+      const child = spawn('docker', ['compose', ...args], { cwd: dir, windowsHide: true });
+      const on = (d) => { out += d; if (!quiet) send('webstore:log', String(d)); };
+      child.stdout.on('data', on); child.stderr.on('data', on);
+      child.on('error', (err) => { if (!quiet) send('webstore:log', `${err.message}\n`); resolve({ code: -1, out }); });
+      child.on('close', (code) => resolve({ code, out }));
+    });
+  }
+  function composeError(code, what) {
+    if (code === -1) return new Error('Docker was not found. Install Docker Desktop, start it, and try again.');
+    return new Error(`docker compose ${what} exited with code ${code}. See the log.`);
+  }
+  async function probe(port) { try { const r = await fetch(`http://127.0.0.1:${port}/healthz`, { signal: AbortSignal.timeout(1500) }); return r.ok; } catch { return false; } }
+  async function storeStatus(dir) {
+    const cfg = storeConfig(dir);
+    const ps = await compose(dir, ['ps', '-a', '--format', '{{.State}}', 'store'], { quiet: true });
+    let state = 'not created';
+    if (ps.code === -1) state = 'Docker not found';
+    else if (ps.code !== 0) state = 'Docker not running';
+    else if (ps.out.trim()) state = ps.out.trim().split(/\r?\n/)[0];
+    const healthy = await probe(cfg.port);
+    return { dir, port: cfg.port, state, healthy, local: `http://127.0.0.1:${cfg.port}/`, lan: lanUrls(cfg.port) };
+  }
+  let webLogs = null;
+  function stopWebLogs() { if (webLogs) { try { webLogs.kill(); } catch { /* already gone */ } webLogs = null; } }
+  app.on('before-quit', stopWebLogs);
   handle('webstore:defaults', async () => ({ blocks: webstore.BLOCK_DEFAULTS, fonts: webstore.FONTS, templates: Object.keys(webstore.TEMPLATES) }));
   handle('webstore:template', async ({ name, title }) => webstore.templateSite(name, title));
   handle('webstore:load', async () => readJson(webDesignPath(), null));
@@ -522,8 +567,12 @@ function registerIpc() {
       registry: st.registry, repository: st.repository, pullUser: st.pullUser || '', pullToken: sec.pullToken || '',
       catalogPassword: catalogPassword({}), passcode: passcode || undefined,
     } : { passcode: passcode || undefined };
+    const port = Number(options.port) || 8080;
+    const clash = readStores().find((x) => x.port === port && !sameDir(x.dir, outDir));
+    if (clash) throw new Error(`Port ${port} is already used by your web store "${clash.title}" in ${clash.dir}. Pick another port or stop and forget that store first.`);
     const out = await webstore.generateWebStore({ outDir, siteDef, options, secrets });
-    return { outDir: out.outDir, files: out.files, port: out.port, passcode: out.passcode, wroteSecrets: out.wroteSecrets };
+    await recordStore({ dir: out.outDir, title: out.site.site.title, port: out.port });
+    return { outDir: out.outDir, files: out.files, port: out.port, passcode: out.passcode, wroteSecrets: out.wroteSecrets, updated: out.updated };
   });
   handle('webstore:test-start', async ({ dir }) => {
     stopWebTest();
@@ -570,6 +619,47 @@ function registerIpc() {
     return true;
   });
 
+  handle('webstore:docker-stop', async ({ dir }) => {
+    storeConfig(dir);
+    const r = await compose(dir, ['stop']);
+    if (r.code !== 0) throw composeError(r.code, 'stop');
+    return storeStatus(dir);
+  });
+  handle('webstore:docker-restart', async ({ dir }) => {
+    const cfg = storeConfig(dir);
+    const r = await compose(dir, ['up', '-d']);
+    if (r.code !== 0) throw composeError(r.code, 'up');
+    const r2 = await compose(dir, ['restart', 'store']);
+    if (r2.code !== 0) throw composeError(r2.code, 'restart');
+    send('webstore:log', 'Waiting for the store to answer…\n');
+    if (!(await waitHealthy(cfg.port, 120000))) throw new Error('The store restarted but did not answer within 2 minutes. Check the logs.');
+    return storeStatus(dir);
+  });
+  handle('webstore:docker-down', async ({ dir }) => {
+    storeConfig(dir);
+    stopWebLogs();
+    const r = await compose(dir, ['down']);
+    if (r.code !== 0) throw composeError(r.code, 'down');
+    return storeStatus(dir);
+  });
+  handle('webstore:status', async ({ dir }) => storeStatus(dir));
+  handle('webstore:logs', async ({ dir }) => {
+    storeConfig(dir);
+    stopWebLogs();
+    const child = spawn('docker', ['compose', 'logs', '--no-color', '--follow', '--tail', '200', 'store'], { cwd: dir, windowsHide: true });
+    webLogs = child;
+    child.stdout.on('data', (d) => send('webstore:log', String(d)));
+    child.stderr.on('data', (d) => send('webstore:log', String(d)));
+    child.on('error', (err) => send('webstore:log', `${err.message}\n`));
+    child.on('close', () => { if (webLogs === child) { webLogs = null; send('webstore:logs-ended', true); } });
+    return true;
+  });
+  handle('webstore:logs-stop', async () => { stopWebLogs(); return true; });
+  handle('webstore:stores', async () => Promise.all(readStores().map(async (x) => {
+    if (!fs.existsSync(path.join(x.dir, 'compose.yaml'))) return { ...x, missing: true, state: 'folder missing', healthy: false, lan: [] };
+    try { return { ...x, ...(await storeStatus(x.dir)) }; } catch (err) { return { ...x, state: err.message, healthy: false, lan: [] }; }
+  })));
+  handle('webstore:forget', async ({ dir }) => { await writeStores(readStores().filter((x) => !sameDir(x.dir, dir))); return true; });
   handle('dialog:pick', async ({ mode = 'folder', title = '', defaultPath = '', filters = [] }) => {
     if (mode === 'save') {
       const r = await dialog.showSaveDialog(win, { title, defaultPath: defaultPath || undefined, filters: filters.length ? filters : undefined });
@@ -905,6 +995,7 @@ async function captureAll(dir) {
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
+    ['web-builder-stores', `window.__capture('web-stores')`, [1600, 960], 3500],
     // Last on purpose: these make real renames in the capture's own data folder, so every
     // earlier screen still shows the shipped name.
     ['display-name', `window.__capture('display-name')`, null, 2500],
