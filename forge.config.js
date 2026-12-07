@@ -6,7 +6,7 @@ module.exports = {
     executableName: 'lockbox-store',
     asar: true,
     // Only the app ships: no design files, docs, tests, build scripts or top-level notes.
-    ignore: [/^\/(design|docs|test|out|scripts|\.github)(\/|$)/, /^\/\.agent/, /^\/[^/]+\.(md|bat)$/i],
+    ignore: [/^\/(design|docs|test|out|site|scripts|\.github)(\/|$)/, /^\/\.agent/, /^\/\.git/, /^\/[^/]+\.(md|bat|tmp)$/i, /^\/forge\.config\.js$/],
   },
   makers: [
     {
