@@ -87,6 +87,10 @@ const BOARDS = [
     note: "The moment a wording file applies: one headline across the window, taken from the file (or \"Personal wording applied\"), then gone after about three seconds. It never takes the mouse, keyboard or focus. Motion off gives a still notice for the same time.\nTry: motion Tweak for the still notice, accent for the colours." },
   { file: 'VividPhonePersonalWording.dc.html', screen: 'phone-personal-wording', page: 'phone', w: 390, h: 844, title: "Personal wording on a narrow phone window",
     note: "At 390 px the wording tile stacks and both buttons are 44 px tall; the navigation shows the example words.\nTry: accent and dark Tweaks." },
+  { file: 'VividFolds.dc.html', screen: 'folds', page: 'store', title: 'Folding search bars, filters and statistics',
+    note: 'Every search bar, filter row and statistics panel has a fold toggle that says what it will do and remembers its choice. A folded search that still narrows the list says so beside the toggle, with a Clear button. Catalog at a glance starts folded; searches and filters start open.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividPhoneFolds.dc.html', screen: 'phone-folds', page: 'phone', w: 390, h: 844, title: 'Folding panels on a narrow phone window',
+    note: 'At 390 px the toggles stay 44 px tall and the still-on notice wraps under its toggle.\nTry: accent and dark Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

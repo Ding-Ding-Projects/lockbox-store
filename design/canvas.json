@@ -553,6 +553,22 @@
       "w": 390,
       "x": 9390,
       "y": 0
+    },
+    "VividFolds.dc.html": {
+      "h": 880,
+      "page": "store",
+      "title": "Folding search bars, filters and statistics",
+      "w": 1360,
+      "x": 6320,
+      "y": 0
+    },
+    "VividPhoneFolds.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Folding panels on a narrow phone window",
+      "w": 390,
+      "x": 10220,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -640,7 +656,9 @@
     "sticky-vividphonedisplayname",
     "sticky-vividpersonalwording",
     "sticky-vividpersonalwordingapplied",
-    "sticky-vividphonepersonalwording"
+    "sticky-vividphonepersonalwording",
+    "sticky-vividfolds",
+    "sticky-vividphonefolds"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1254,6 +1272,22 @@
       "w": 320,
       "x": 9820,
       "y": 0
+    },
+    "sticky-vividfolds": {
+      "fill": "yellow",
+      "page": "store",
+      "text": "Every search bar, filter row and statistics panel has a fold toggle that says what it will do and remembers its choice. A folded search that still narrows the list says so beside the toggle, with a Clear button. Catalog at a glance starts folded; searches and filters start open.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7720,
+      "y": 0
+    },
+    "sticky-vividphonefolds": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the toggles stay 44 px tall and the still-on notice wraps under its toggle.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 10650,
+      "y": 0
     }
   },
   "order": [
@@ -1325,7 +1359,9 @@
     "VividPhoneDisplayName.dc.html",
     "VividPersonalWording.dc.html",
     "VividPersonalWordingApplied.dc.html",
-    "VividPhonePersonalWording.dc.html"
+    "VividPhonePersonalWording.dc.html",
+    "VividFolds.dc.html",
+    "VividPhoneFolds.dc.html"
   ],
   "pages": [
     {

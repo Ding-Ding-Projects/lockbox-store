@@ -2,11 +2,11 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 8. Partial: 35. Not applicable: 1. Not started: 89.
+Summary: 133 features. Finished: 9. Partial: 35. Not applicable: 11. Not started: 78.
 
 | Feature | State | Notes |
 | --- | --- | --- |
-| `job-experience-document-label` | Not started | |
+| `job-experience-document-label` | Not applicable | This contract covers job-related apps only. Lockbox Store has no résumé, job or application workflow, so there is no product label to switch. |
 | `language` | Partial | English, Cantonese and both side by side for static labels; dynamic messages are English only |
 | `funny-emoji` | Not started | |
 | `personal-vocabulary` | Finished | Settings, Personal wording: always-visible file picker with no-file, loaded, refused, replace and clear states, in settings search and the command palette; the version-1 file is validated in full (256 KB, depth 8, duplicate and unsafe keys, 160 and 1,000 character limits, control characters) before anything applies; applied to every shown word, later content, tooltips, screen-reader names, native dialogs, Windows notifications and the window title, never to code or paths; kept only in the app data folder, a damaged copy is removed, Clear restores everything; copies, exports and histories keep the original words ([docs](features/appearance/personal-wording.md)). Narration and school mode do not exist in this app. |
@@ -29,7 +29,7 @@ Summary: 133 features. Finished: 8. Partial: 35. Not applicable: 1. Not started:
 | `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (including bounce), colour range (full, warm, cool or chosen), colourfulness, brightness, smooth or stepped, and reset; History of every accent change with Restore and Clear. Not yet: eyedropper, saved colours, other colour formats |
 | `logo-customization` | Not started | |
 | `overlay-panels` | Not started | |
-| `collapse-filters` | Not started | |
+| `collapse-filters` | Finished | Every search bar (Store, package catalog, Settings, repository picker) and filter row (notifications, changelog) has a fold toggle with aria-expanded and aria-controls, plus the Store's Catalog at a glance statistics, which start folded; choices persist; a folded area that still narrows results shows a still-on notice with Clear; labels in English and Cantonese; arrow motion stops with Motion off or reduced motion ([docs](features/appearance/folding-panels.md)). |
 | `accessibility-sizing` | Partial | Keyboard focus, labels, skip link, 48 px targets in navigation, 360 px layout; not audited |
 | `functional-ui` | Partial | Empty catalog, no match, locked and error states are real; not every state is covered |
 | `onboarding-wizard` | Partial | Three-step first-run guide with Back, Next and Skip; does not save partial progress |
@@ -97,9 +97,9 @@ Summary: 133 features. Finished: 8. Partial: 35. Not applicable: 1. Not started:
 | `private-website-app` | Not started | |
 | `website-pdf-edition` | Not started | |
 | `status-hub` | Not started | |
-| `discord-status-bridge` | Not started | |
-| `panic-webhooks` | Not started | |
-| `tidbyt-displays` | Not started | |
+| `discord-status-bridge` | Not applicable | Part of the Status Hub product only. Lockbox Store is not the Status Hub. |
+| `panic-webhooks` | Not applicable | Part of the Status Hub product only. Lockbox Store is not the Status Hub. |
+| `tidbyt-displays` | Not applicable | Part of the Status Hub product only, and the duty is suspended. Lockbox Store is not the Status Hub. |
 | `build-entrypoints` | Partial | build.bat and build-installer.bat exist and fetch Node.js through Chocolatey; no dedicated build window yet |
 | `fresh-build-run-command` | Not started | |
 | `interactive-setup` | Not started | |
@@ -119,7 +119,7 @@ Summary: 133 features. Finished: 8. Partial: 35. Not applicable: 1. Not started:
 | `dim-sum-code-names` | Not started | |
 | `ci-bootstrap` | Not started | |
 | `runner-selection` | Not started | |
-| `encrypted-public-builder` | Not started | |
+| `encrypted-public-builder` | Not applicable | Applies to private repositories only. This repository is public and builds on its own public workflow. |
 | `tabbed-readme` | Not started | |
 | `human-time-estimate` | Not started | |
 | `sanitized-instruction-copy` | Not started | |
@@ -134,8 +134,8 @@ Summary: 133 features. Finished: 8. Partial: 35. Not applicable: 1. Not started:
 | `discussion-records` | Not started | |
 | `project-board` | Not started | |
 | `operational-skill` | Not started | |
-| `readme-prompt-banner` | Not started | |
-| `uh-single-file-editions` | Not started | |
-| `project-profile` | Not started | |
-| `roblox-model-catalogue` | Not started | |
-| `roblox-visual-realism` | Not started | |
+| `readme-prompt-banner` | Not applicable | Applies only to the maintainer's private instructions repository, not to products. |
+| `uh-single-file-editions` | Not applicable | Applies only to the maintainer's private instructions repository, not to products. |
+| `project-profile` | Not applicable | Applies only to the maintainer's private instructions repository, not to products. |
+| `roblox-model-catalogue` | Not applicable | Applies to Roblox games only. Lockbox Store is a Windows desktop app. |
+| `roblox-visual-realism` | Not applicable | Applies to Roblox games only. Lockbox Store is a Windows desktop app. |

@@ -116,6 +116,7 @@ function applySettings() {
   window.changelogView?.sync();
   window.displayNameView?.sync();
   window.personalWording?.sync();
+  window.Fold?.refresh();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1912,6 +1913,14 @@ if (api.isCapture) {
     $('#toasts').replaceChildren();
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    if (what === 'folds') {
+      // A folded search that still filters, beside the catalog statistics opened up.
+      demoStore(); const q = $('#store-search'); q.value = 'zip'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      const fold = (k, want) => { const b = document.querySelector('[data-fold="' + k + '"]'); if (b && (b.getAttribute('aria-expanded') === 'true') !== want) b.click(); };
+      fold('store-search', false); fold('store-stats', true);
+      // The example words from the personal wording screens come off first.
+      return (async () => { await api.vocabularyClear(); window.wording.setEntries(null); await window.personalWording.load(); $('#toasts').replaceChildren(); })();
+    }
     if ($('#cl-dlg').open) $('#cl-dlg').close();
     if (what === 'personal-wording' || what === 'personal-wording-applied') {
       show('settings'); const q = $('#settings-search'); q.value = 'wording'; q.dispatchEvent(new Event('input'));

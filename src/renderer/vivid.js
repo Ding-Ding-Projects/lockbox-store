@@ -73,6 +73,8 @@
   art.className = 'vv-lock';
   art.append(lockArt());
   hero.append(stats, art);
+  // The figures only describe the catalog, so they start folded away; the choice is remembered.
+  window.Fold?.attach({ key: 'store-stats', anchor: hero, place: 'prepend', regions: () => [stats, art], what: 'foldStats', withText: true, startCollapsed: true });
   const STAT = [['apps', 'Apps'], ['installed', 'On this computer'], ['updates', 'Updates'], ['size', 'Catalog size']];
   const statEls = {};
   STAT.forEach(([key, label], i) => {

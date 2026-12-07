@@ -68,6 +68,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Rename the app: App name in Settings, every screen and the window title, reset, local Git history of every rename
 - [ ] Rename the app: password-protected history manager (search, compare, restore, retention, export)
 - [x] Personal wording: JSON file picked in Settings or dropped on the window, validated in full, applied to every shown word, cleared in one action
+- [x] Folding search bars, filter rows and the Store statistics, remembered, with a still-on notice and Clear when a folded area still filters
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

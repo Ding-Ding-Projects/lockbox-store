@@ -704,6 +704,42 @@ module.exports = async function runE2E(win, app) {
     await sleep(3500);
     check('a damaged saved file is removed and the app keeps its own words', await js(`/could not be read, so it was removed/.test(document.querySelector('#pw-status').textContent) && document.querySelector('.rail-item[data-view=store]').textContent.includes('Store')`) && !pfs.existsSync(pwFile), await js(`document.querySelector('#pw-status').textContent`));
     }
+    // Collapsible search, filters and statistics.
+    await js(`localStorage.removeItem('lockbox.folds.v1'); setSetting({ onboarded: true }); if (document.querySelector('#wizard').open) document.querySelector('#wizard').close(); document.querySelector('.rail-item[data-view=store]').click(); true`);
+    await sleep(300);
+    if (await js(`document.querySelector('#store-body').hidden`)) {
+      await js(`(() => { const set = (q, v) => { const e = document.querySelector(q); e.value = v; e.dispatchEvent(new Event('input')); }; set('#u-repo', 'alice/catalog'); set('#u-password', 'e2e password'); document.querySelector('#unlock-form').requestSubmit(document.querySelector('#unlock-form [type=submit]')); return true; })()`);
+      await until(`!document.querySelector('#store-body').hidden && document.querySelector('.vv-hero')`, 'catalog to unlock for the folds');
+    }
+    await sleep(400);
+    check('every search and filter area has a fold toggle', await js(`['store-search','catalog-search','settings-search','repo-search','notification-filters','changelog-filters','store-stats'].every((k) => document.querySelector('[data-fold="' + k + '"]'))`), await js(`[...document.querySelectorAll('[data-fold]')].map((b) => b.dataset.fold).join(',')`));
+    check('searches start open and the catalog statistics start folded', await js(`document.querySelector('[data-fold=store-search]').getAttribute('aria-expanded') === 'true' && document.querySelector('[data-fold=store-stats]').getAttribute('aria-expanded') === 'false' && document.querySelector('.vv-stats').classList.contains('fold-away')`));
+    check('each toggle names what it controls', await js(`(() => { const b = document.querySelector('[data-fold=store-search]'); const ids = b.getAttribute('aria-controls').split(' '); return b.getAttribute('aria-label') === 'Hide the search' && ids.length > 0 && ids.every((id) => document.getElementById(id)); })()`), await js(`document.querySelector('[data-fold=store-search]').getAttribute('aria-label')`));
+    await js(`(() => { const i = document.querySelector('#store-search'); i.value = 'zebra-quux'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-fold=store-search]').click(); return true; })()`);
+    await sleep(300);
+    check('a folded search that still filters says so', await js(`(() => { const b = document.querySelector('[data-fold=store-search]'); const chip = b.parentElement.querySelector('.fold-chip'); return b.getAttribute('aria-expanded') === 'false' && document.querySelector('#store-search').closest('.search-wrap').classList.contains('fold-away') && !chip.hidden && chip.textContent.includes('zebra-quux'); })()`), await js(`document.querySelector('[data-fold=store-search]').parentElement.querySelector('.fold-chip').textContent`));
+    await js(`document.querySelector('[data-fold=store-search]').parentElement.querySelector('.fold-chip button').click(); true`);
+    await sleep(300);
+    check('clearing from the notice empties the search and hides the notice', await js(`document.querySelector('#store-search').value === '' && document.querySelector('[data-fold=store-search]').parentElement.querySelector('.fold-chip').hidden && document.activeElement === document.querySelector('[data-fold=store-search]')`), await js(`JSON.stringify({ v: document.querySelector('#store-search').value, hidden: document.querySelector('[data-fold=store-search]').parentElement.querySelector('.fold-chip').hidden, active: document.activeElement && document.activeElement.outerHTML.slice(0, 160), dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => d.id) })`));
+    await press('Space');
+    await sleep(300);
+    check('the keyboard opens a folded search and focuses it', await js(`document.querySelector('[data-fold=store-search]').getAttribute('aria-expanded') === 'true' && document.activeElement === document.querySelector('#store-search')`), await js(`document.activeElement && document.activeElement.outerHTML.slice(0, 200)`));
+    await js(`document.querySelector('[data-fold=store-stats]').click(); document.querySelector('[data-fold=settings-search]').click(); true`);
+    await sleep(300);
+    win.webContents.reload();
+    await sleep(3500);
+    await js(`if (document.querySelector('#wizard').open) document.querySelector('#wizard').close(); document.querySelector('.rail-item[data-view=store]').click(); true`);
+    await sleep(300);
+    if (await js(`document.querySelector('#store-body').hidden`)) {
+      await js(`(() => { const set = (q, v) => { const e = document.querySelector(q); e.value = v; e.dispatchEvent(new Event('input')); }; set('#u-repo', 'alice/catalog'); set('#u-password', 'e2e password'); document.querySelector('#unlock-form').requestSubmit(document.querySelector('#unlock-form [type=submit]')); return true; })()`);
+      await until(`!document.querySelector('#store-body').hidden && document.querySelector('.vv-hero')`, 'catalog to unlock for the folds');
+    }
+    check('fold choices survive a restart', await js(`document.querySelector('[data-fold=store-stats]').getAttribute('aria-expanded') === 'true' && document.querySelector('[data-fold=settings-search]').getAttribute('aria-expanded') === 'false' && document.querySelector('[data-fold=store-search]').getAttribute('aria-expanded') === 'true'`), await js(`JSON.stringify(window.Fold.state())`));
+    await js(`setSetting({ language: 'yue' }); true`);
+    await sleep(400);
+    check('fold labels follow Cantonese', await js(`document.querySelector('[data-fold=store-stats]').textContent.includes('目錄一覽') && document.querySelector('[data-fold=settings-search]').getAttribute('aria-label').startsWith('顯示')`), await js(`document.querySelector('[data-fold=settings-search]').getAttribute('aria-label')`));
+    await js(`setSetting({ language: 'en' }); localStorage.removeItem('lockbox.folds.v1'); true`);
+    await sleep(300);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

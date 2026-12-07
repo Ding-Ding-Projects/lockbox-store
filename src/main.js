@@ -913,6 +913,9 @@ async function captureAll(dir) {
     ['personal-wording', `window.__capture('personal-wording')`, null, 2500],
     ['personal-wording-applied', `window.__capture('personal-wording-applied')`, null, 1400],
     ['phone-personal-wording', `window.__capture('personal-wording')`, [390, 844], 2500],
+    // Fold choices are remembered, so these come last too.
+    ['folds', `window.__capture('folds')`, null, 1400],
+    ['phone-folds', `window.__capture('folds')`, [390, 844], 1400],
   ];
   // LOCKBOX_CAPTURE_ONLY=name1,name2 refreshes just those captures.
   const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);

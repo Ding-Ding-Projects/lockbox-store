@@ -1301,6 +1301,28 @@ dialog.cl-dlg[open] { display: flex; }
 /* The screen-reader line sits outside the page flow so it never adds a scrollbar. */
 #pw-live { position: fixed; top: 0; left: 0; }
 
+/* ---------- Collapsible search bars, filters and statistics ---------- */
+.fold-away { display: none !important; }
+.fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
+.fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+.fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
+  background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
+.fold-btn .fold-short { display: none; }
+.fold-btn.folded:not(.fold-btn-text) { display: inline-flex; align-items: center; gap: 8px; width: auto; min-width: 40px; height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; }
+.fold-btn.folded .fold-short { display: inline; }
+.fold-btn:focus-visible { outline: 3px solid hsl(var(--hue) 90% 60%); outline-offset: 2px; }
+.fold-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, hsl(38 95% 55%) 16%, transparent); border: 1px solid hsl(38 95% 55% / .5); color: var(--on-surface); max-width: 100%; }
+.fold-chip[hidden] { display: none; }
+.fold-chip > span { overflow-wrap: anywhere; }
+.vv-hero > .fold-box { grid-column: 1 / -1; }
+/* Folded, the hero is just its pill: no empty glass band across the page. */
+.vv-hero:has(> .fold-box .fold-btn.folded) { padding: 0; gap: 0; margin-bottom: 12px; background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; overflow: visible; }
+.vv-hero:has(> .fold-box .fold-btn.folded)::before, .vv-hero:has(> .fold-box .fold-btn.folded)::after { display: none; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1476,14 +1498,29 @@ dialog.cl-dlg[open] { display: flex; }
   
 
   <!-- Remove confirmation -->
-  
 
   <!-- Command palette -->
+  
+
   
 
   <!-- Install / publish result takeovers -->
   
 
+  
+  
+  
+  <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   
   
   

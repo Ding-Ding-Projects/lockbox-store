@@ -5,7 +5,7 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "1f93489d1cb2715591246af93279e7dd4fae5e60",
+  "generatedFrom": "1aa48d5f3370fcee590195a260cf80d2086108e7",
   "versions": [
     {
       "version": "next",
@@ -19,6 +19,13 @@
           "category": "changed",
           "en": "Rename the app from Settings, with a Git history of every name",
           "yue": "改個名都要有家譜。"
+        },
+        {
+          "sha": "1aa48d5f3370fcee590195a260cf80d2086108e7",
+          "date": "2026-12-07T11:06:10-05:00",
+          "category": "changed",
+          "en": "Let people use their own words: personal wording from a JSON file",
+          "yue": "用自己嘅字眼：自訂字眼檔"
         }
       ]
     },

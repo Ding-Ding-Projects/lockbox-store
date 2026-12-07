@@ -1301,6 +1301,28 @@ dialog.cl-dlg[open] { display: flex; }
 /* The screen-reader line sits outside the page flow so it never adds a scrollbar. */
 #pw-live { position: fixed; top: 0; left: 0; }
 
+/* ---------- Collapsible search bars, filters and statistics ---------- */
+.fold-away { display: none !important; }
+.fold-box { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.fold-btn .fold-ico { display: inline-block; transition: transform .25s var(--vv-spring); }
+.fold-btn.folded .fold-ico { transform: rotate(-90deg); }
+.fold-btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line);
+  background: var(--glass-strong); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fold-btn-text:hover { background: color-mix(in oklab, var(--on-surface) 8%, var(--glass-strong)); }
+.fold-btn .fold-short { display: none; }
+.fold-btn.folded:not(.fold-btn-text) { display: inline-flex; align-items: center; gap: 8px; width: auto; min-width: 40px; height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--glass-line); background: var(--glass-strong); color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; }
+.fold-btn.folded .fold-short { display: inline; }
+.fold-btn:focus-visible { outline: 3px solid hsl(var(--hue) 90% 60%); outline-offset: 2px; }
+.fold-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, hsl(38 95% 55%) 16%, transparent); border: 1px solid hsl(38 95% 55% / .5); color: var(--on-surface); max-width: 100%; }
+.fold-chip[hidden] { display: none; }
+.fold-chip > span { overflow-wrap: anywhere; }
+.vv-hero > .fold-box { grid-column: 1 / -1; }
+/* Folded, the hero is just its pill: no empty glass band across the page. */
+.vv-hero:has(> .fold-box .fold-btn.folded) { padding: 0; gap: 0; margin-bottom: 12px; background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; overflow: visible; }
+.vv-hero:has(> .fold-box .fold-btn.folded)::before, .vv-hero:has(> .fold-box .fold-btn.folded)::after { display: none; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1321,7 +1343,7 @@ dialog.cl-dlg[open] { display: flex; }
       <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
       <button class="rail-item" data-view="settings" aria-current=""><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
       <div class="rail-spacer"></div>
-      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 2 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">2</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 5 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">5</span></span><span data-i18n="notificationsShort">Alerts</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -1335,7 +1357,7 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
-          <div class="search-wrap"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-9oehw settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-9oehw"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1346,7 +1368,8 @@ dialog.cl-dlg[open] { display: flex; }
           
           
           
-          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" value="Crate Shop"><button class="btn tonal" id="dn-save" type="button">Save name</button><button class="btn text" id="dn-reset" type="button">Reset to Lockbox Store</button></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 10:49 AM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (c9cc320b5e86bde90ab70804b2f822b3457d2bdf)">c9cc320</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 10:49 AM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (eac18ebf8c3b8f9e32279464029ba2a367fad4a6)">eac18eb</code></li></ol></details></div></div>
+          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" value="Crate Shop"><button class="btn tonal" id="dn-save" type="button">Save name</button><button class="btn text" id="dn-reset" type="button">Reset to Lockbox Store</button></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 11:26 AM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (49532463ba6a1f8c052ce78e13ff26b61a96aaaf)">4953246</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 11:26 AM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (c7ea90751a161d51252dbbe92a9d0cb57fc05f7a)">c7ea907</code></li></ol></details></div></div>
+          
           
           
           
@@ -1395,6 +1418,12 @@ dialog.cl-dlg[open] { display: flex; }
   <!-- Install / publish result takeovers -->
   
 
+  
+  
+  
+  <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   
