@@ -5,7 +5,7 @@ const { t, tf } = i18n;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { settings: {}, catalog: null, selected: null, installing: null, hasSaved: [], picked: new Set(), catPicked: new Set(), stab: 'all', installed: { packages: {}, history: [] }, queue: null };
+const state = { settings: {}, base: {}, overlay: {}, catalog: null, selected: null, installing: null, hasSaved: [], picked: new Set(), catPicked: new Set(), stab: 'all', installed: { packages: {}, history: [] }, queue: null };
 
 // ---------- helpers ----------
 function fmtBytes(n) {
@@ -115,23 +115,44 @@ document.addEventListener('pointerdown', (e) => {
 });
 
 // ---------- settings ----------
+// The settings in effect: the saved ones with any schedule that is on right now laid over them.
+// Settings controls always show and change the saved values; a schedule never changes them.
+function setBase(base) {
+  state.base = base || {};
+  const o = state.overlay || {};
+  const eff = { ...state.base };
+  for (const k of ['language', 'theme', 'motion', 'sounds', 'funnyEn', 'funnyYue', 'dialogEmoji', 'displayName']) if (k in o) eff[k] = o[k];
+  if (o.accent) eff.appearance = { ...(state.base.appearance || {}), mode: 'custom', color: o.accent };
+  state.settings = eff;
+  return eff;
+}
+window.lockboxOpenSchedules = () => { show('settings'); const tile = document.querySelector('#sc-tile'); if (tile) { tile.scrollIntoView({ block: 'center' }); document.querySelector('#sc-add')?.focus(); } };
+window.lockboxScheduleOverlay = (overlay) => {
+  state.overlay = overlay || {};
+  setBase(state.base);
+  i18n.setDisplayName(state.overlay.displayName || state.base.displayName || '');
+  applySettings();
+};
 function applySettings() {
   const s = state.settings;
+  const b = state.base && Object.keys(state.base).length ? state.base : s;
   i18n.applyLanguage(s.language);
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.dataset.motion = s.motion ? 'on' : 'off';
-  window.appearance?.sync(s.appearance, s.appearanceHistory);
+  // The editor keeps showing the saved look; a scheduled accent is only painted.
+  window.appearance?.sync(b.appearance, b.appearanceHistory);
+  if (state.overlay?.accent) window.appearance?.apply(s.appearance);
   window.comingSoon?.sync();
   window.changelogView?.sync();
   window.displayNameView?.sync();
   window.personalWording?.sync();
   window.Fold?.refresh();
   window.Guide?.refresh();
-  $('#s-language').value = s.language;
-  $('#s-theme').value = s.theme;
-  $('#s-motion').checked = s.motion;
-  $('#s-sounds').checked = s.sounds;
-  syncFunny(s);
+  $('#s-language').value = b.language;
+  $('#s-theme').value = b.theme;
+  $('#s-motion').checked = b.motion;
+  $('#s-sounds').checked = b.sounds;
+  syncFunny(b);
   $('#s-remind').checked = s.cleanReminder !== false;
   fillRemindHours(s.cleanReminderHours);
   $('#s-autoupdate').checked = s.autoUpdate !== false;
@@ -146,7 +167,7 @@ function applySettings() {
 }
 async function refreshSettings() {
   const v = await call(api.getSettings());
-  state.settings = v.settings;
+  setBase(v.settings);
   state.hasSaved = v.hasSaved;
   applySettings();
 }
@@ -154,7 +175,7 @@ window.lockboxSetSetting = (patch) => setSetting(patch);
 // A settings file restored from the folder history is read back and applied at once.
 window.addEventListener('lockbox:settings-restored', () => { refreshSettings().catch(() => {}); });
 async function setSetting(patch) {
-  state.settings = await call(api.setSettings(patch));
+  setBase(await call(api.setSettings(patch)));
   applySettings();
   return state.settings;
 }
@@ -224,7 +245,7 @@ $('#s-forget').addEventListener('click', async (ev) => {
 });
 $('#s-reset').addEventListener('click', async (ev) => {
   if (!await window.superConfirm({ anchor: ev.currentTarget, action: t('resetAction'), items: [t('resetItems')], details: t('resetHelp'), verb: t('resetVerb') })) return;
-  state.settings = await call(api.resetSettings()); applySettings(); toast(t('resetDone'), 'success');
+  setBase(await call(api.resetSettings())); applySettings(); toast(t('resetDone'), 'success');
 });
 
 const settingsRx = new RegexBuilder($('#settings-regex'), $('#settings-regex-btn'), $('#settings-search'), () => {

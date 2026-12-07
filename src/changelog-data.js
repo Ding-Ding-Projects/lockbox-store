@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "7653c2e1371687865711f89fdcbee67198d25c02",
+  "generatedFrom": "8baceb3a01b3686272b9be8e0077816725d1c980",
   "versions": [
+    {
+      "version": "0.2.37",
+      "tag": "v0.2.37",
+      "released": "2026-12-07T23:04:16Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "8baceb3a01b3686272b9be8e0077816725d1c980",
+          "date": "2026-12-07T18:02:10-05:00",
+          "category": "added",
+          "en": "Add data folder choice: move the profile and save folders, history and backup",
+          "yue": "設定新增「資料夾」：個人資料夾同儲存資料夾都可以瀏覽、拖入、重設同刪舊。 搬之前逐樣檢查，搬嗰陣逐個 byte 對過先轉。個人資料夾要重開先搬，搬完仲 會核對 Git 記錄。兩個資料夾都有本機記錄、搜尋同還原，備份預設私人，登入 檔唔會跟住走。順手修好兩次設定撞埋一齊會食咗 repository 嘅問題，而家排隊 寫入，唔再打交。"
+        }
+      ]
+    },
     {
       "version": "0.2.36",
       "tag": "v0.2.36",

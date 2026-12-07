@@ -1112,6 +1112,95 @@ module.exports = async function runE2E(win, app) {
       for (const d of [saveB, homeA, homeB, path.dirname(toA), path.dirname(blocker), path.dirname(profileNew)]) await fsp.rm(path.dirname(d) === os.tmpdir() ? d : d, { recursive: true, force: true }).catch(() => {});
       await fsp.rm(path.dirname(saveB), { recursive: true, force: true }).catch(() => {});
     }
+    // ---------- Schedules: a timed rule, a settings address and a Home Assistant switch ----------
+    {
+      const src = { api: { version: 1, settings: { theme: 'dark', displayName: 'Night Store' } }, ha: 'on', auth: [] };
+      const srv = http.createServer((req, res) => {
+        if (req.url === '/settings.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(src.api)); return; }
+        if (req.url === '/api/states/input_boolean.night') {
+          src.auth.push(req.headers.authorization || '');
+          if (req.headers.authorization !== 'Bearer ha-e2e-token') { res.writeHead(401); res.end('{}'); return; }
+          res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ entity_id: 'input_boolean.night', state: src.ha })); return;
+        }
+        res.writeHead(404); res.end();
+      });
+      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+      const base = `http://127.0.0.1:${srv.address().port}`;
+      try {
+        await js(`window.lockbox.setSettings({ theme: 'light', motion: true })`);
+        await js(`(async () => { show('settings'); await refreshSettings(); return true; })()`);
+        await until(`state.base.theme === 'light' && !!document.querySelector('#sc-list')`, 'the schedules tile');
+        check('the schedules tile names the time zone and shows an empty list', await js(`/clock/.test(document.querySelector('#sc-tz').textContent) && !!document.querySelector('#sc-list .sc-empty')`));
+        const fill = (o) => js(`(() => { const o = ${JSON.stringify(o)};
+          const set = (s, v) => { const e = document.querySelector(s); if (e.type === 'checkbox' || e.type === 'radio') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); e.dispatchEvent(new Event('input', { bubbles: true })); };
+          for (const [k, v] of Object.entries(o)) set(k, v); return true; })()`);
+        // An empty name is refused and the cursor goes to the name box.
+        await js(`document.querySelector('#sc-add').click(); true`);
+        await until(`document.querySelector('#sc-dlg').open`, 'the schedule editor');
+        await fill({ '#sc-label': '', '#sc-v-theme': 'dark' });
+        await js(`document.querySelector('#sc-save').click(); true`);
+        await until(`/name/.test(document.querySelector('#sc-err').textContent)`, 'a missing name to be refused', 10000);
+        check('a schedule without a name is refused and the name box is marked', await js(`document.querySelector('#sc-label').getAttribute('aria-invalid') === 'true' && document.activeElement === document.querySelector('#sc-label')`));
+        // A whole-day local rule: the theme changes, the saved theme does not.
+        await fill({ '#sc-label': 'All day dark', '#sc-start-time': '00:00', '#sc-end-time': '00:00', '#sc-v-theme': 'dark', '#sc-v-language': 'yue' });
+        await js(`document.querySelector('#sc-save').click(); true`);
+        await until(`!document.querySelector('#sc-dlg').open && state.overlay.theme === 'dark'`, 'the schedule to apply', 15000);
+        check('a timed schedule changes the theme and language while the saved settings stay', await js(`document.documentElement.dataset.theme === 'dark' && i18n.lang() === 'yue' && state.base.theme === 'light' && state.base.language !== 'yue'`), await js(`JSON.stringify({ o: state.overlay, b: state.base.theme })`));
+        const stored = (await js(`window.lockbox.getSettings()`));
+        check('the saved settings file still says light', JSON.stringify(stored).includes('"theme":"light"'));
+        check('the list marks the schedule as applying now', await js(`document.querySelector('#sc-list .sc-item').classList.contains('active') && document.querySelector('#sc-active').classList.contains('on')`));
+        // Switching it off returns the saved theme.
+        await js(`document.querySelector('#sc-list .sc-item .switch').click(); true`);
+        await until(`!state.overlay.theme && document.documentElement.dataset.theme === 'light'`, 'the schedule to stop', 15000);
+        check('switching a schedule off restores the saved theme and language', await js(`i18n.lang() !== 'yue'`));
+        // A settings address: valid, then invalid (the last good answer stays).
+        await js(`document.querySelector('#sc-list .sc-item .sc-edit').click(); true`);
+        await until(`document.querySelector('#sc-dlg').open`, 'the editor for an existing schedule');
+        await fill({ '#sc-enabled': true, '#sc-src-api': true, '#sc-api-url': `${base}/settings.json` });
+        check('choosing a settings address shows its box and greys out the chosen settings', await js(`!document.querySelector('#sc-api-box').hidden && document.querySelector('#sc-values').disabled`));
+        await js(`document.querySelector('#sc-save').click(); true`);
+        await until(`state.overlay.displayName === 'Night Store'`, 'the address answer to apply', 15000);
+        check('a settings address sets the theme and the app name in the window title', await js(`document.documentElement.dataset.theme === 'dark' && document.title === 'Night Store'`), await js('document.title'));
+        src.api = { version: 1, settings: { theme: 'purple' } };
+        await js(`document.querySelector('#sc-refresh').click(); true`);
+        await until(`/last check failed/.test(document.querySelector('#sc-list .sch-status').textContent)`, 'an invalid answer to be reported', 15000);
+        check('an invalid answer is refused whole and the last good settings stay', await js(`state.overlay.theme === 'dark' && /theme/.test(document.querySelector('#sc-list .sch-status').textContent)`));
+        // A Home Assistant switch: no token, then a token with on and off.
+        await js(`document.querySelector('#sc-add').click(); true`);
+        await until(`document.querySelector('#sc-dlg').open`, 'the editor for a second schedule');
+        await fill({ '#sc-label': 'Quiet when the switch is on', '#sc-start-time': '00:00', '#sc-end-time': '00:00', '#sc-src-ha': true, '#sc-ha-url': base, '#sc-ha-entity': 'input_boolean.night', '#sc-v-motion': 'off' });
+        check('a new Home Assistant schedule says no token is saved', await js(`/No token/.test(document.querySelector('#sc-ha-token-state').textContent) && document.querySelector('#sc-ha-forget').disabled`));
+        await js(`document.querySelector('#sc-save').click(); true`);
+        await until(`/token/i.test(document.querySelectorAll('#sc-list .sch-status')[1]?.textContent || '')`, 'a missing token to be reported', 15000);
+        check('without a token the switch schedule does not apply', await js(`state.overlay.motion === undefined`));
+        await js(`document.querySelectorAll('#sc-list .sc-edit')[1].click(); true`);
+        await until(`document.querySelector('#sc-dlg').open`, 'the editor to add a token');
+        await fill({ '#sc-ha-token': 'ha-e2e-token' });
+        await js(`document.querySelector('#sc-save').click(); true`);
+        await until(`state.overlay.motion === false`, 'the switch to apply', 15000);
+        check('with the switch on, its settings apply and the token is sent only as a header', src.auth.includes('Bearer ha-e2e-token'));
+        check('the token is never in the settings', !JSON.stringify(await js(`window.lockbox.getSettings()`)).includes('ha-e2e-token') && !(await js(`JSON.stringify(state)`)).includes('ha-e2e-token'));
+        src.ha = 'off';
+        await js(`document.querySelector('#sc-refresh').click(); true`);
+        await until(`state.overlay.motion === undefined`, 'the switch to turn off', 15000);
+        check('with the switch off, the schedule stops applying', true);
+        // Order: move the second schedule up; the lower one wins.
+        await js(`document.querySelectorAll('#sc-list .sc-up')[1].click(); true`);
+        await until(`/Quiet/.test(document.querySelector('#sc-list .sc-item b').textContent)`, 'the order to change', 10000);
+        check('schedules can be reordered', true);
+        // Removing a schedule asks for the full confirmation.
+        for (let i = 0; i < 2; i++) {
+          await js(`document.querySelector('#sc-list .sc-remove').click(); true`);
+          await until(`!!document.querySelector('.supercf')`, 'the remove confirmation');
+          await js(`(() => { const k = document.querySelectorAll('.sc-key'); k[0].click(); k[1].click(); const s = document.querySelector('.sc-slider'); s.value = '100'; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); return true; })()`);
+          await until(`!document.querySelector('.supercf') && document.querySelectorAll('#sc-list .sc-item').length === ${1 - i}`, 'the schedule to be removed', 10000);
+        }
+        check('removed schedules leave the saved settings in place', await js(`state.base.theme === 'light' && Object.keys(state.overlay).length === 0 && document.title !== 'Night Store'`));
+      } finally {
+        await js(`(async () => { const v = await window.lockbox.schedules.get(); for (const r of (v.value?.schedules.rules || [])) await window.lockbox.schedules.remove(r.id); await window.lockbox.schedules.forgetToken(${JSON.stringify(base)}); return true; })()`).catch(() => {});
+        await new Promise((r) => srv.close(r));
+      }
+    }
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

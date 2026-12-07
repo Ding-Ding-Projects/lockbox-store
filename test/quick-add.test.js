@@ -35,6 +35,8 @@ const NOT_POINTERS = {
   resetDone: 'Reports that Settings were reset; nothing to set.',
   cmGoSettings: 'A navigation command, not a pointer to a value.',
   settings: 'The heading itself.',
+  scValues: 'A heading in the schedule editor: the settings a schedule changes.',
+  scApiUrl: 'The label of the schedule address box: a web address that answers with settings.',
   searchSettings: 'The search box label.',
   qaSaved: 'The confirmation after a quick entry saved; nothing to set.',
 };

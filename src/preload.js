@@ -25,6 +25,18 @@ contextBridge.exposeInMainWorld('lockbox', {
     refresh: () => invoke('build:refresh'),
     onState: (fn) => on('build:state', fn),
   },
+  schedules: {
+    get: () => invoke('schedules:get'),
+    saveRule: (input) => invoke('schedules:save-rule', input),
+    remove: (id) => invoke('schedules:remove', { id }),
+    move: (id, by) => invoke('schedules:move', { id, by }),
+    toggle: (id, enabled) => invoke('schedules:toggle', { id, enabled }),
+    refreshMinutes: (minutes) => invoke('schedules:refresh-minutes', { minutes }),
+    refresh: () => invoke('schedules:refresh'),
+    forgetToken: (baseUrl) => invoke('schedules:forget-token', { baseUrl }),
+    onOverlay: (fn) => on('schedules:overlay', fn),
+    onFailed: (fn) => on('schedules:failed', fn),
+  },
   folders: {
     get: () => invoke('folders:get'),
     check: (input) => invoke('folders:check', input),

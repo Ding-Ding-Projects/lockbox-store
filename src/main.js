@@ -26,6 +26,9 @@ const localGit = require('./core/local-git');
 const Vocabulary = require('./core/vocabulary');
 const dataFolders = require('./core/data-folders');
 const { createFolders } = require('./folders');
+const { createSchedules } = require('./schedules');
+const scheduleCore = require('./core/schedule');
+let schedules = null; // scheduled settings, made with the rest of the window's services
 let folders = null; // the profile and save folder service, made once the live folder is known
 let profileBoot = null;
 
@@ -71,7 +74,8 @@ function cleanDisplayName(v) {
   if (n.length > 60) throw new Error('The name can be at most 60 characters.');
   return n === SHIPPED_NAME ? '' : n;
 }
-const shownName = () => loadSettings().displayName || SHIPPED_NAME;
+// A schedule may show a different app name for a while; the saved name stays as it is.
+const shownName = () => (schedules && schedules.overlay().displayName) || loadSettings().displayName || SHIPPED_NAME;
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -104,6 +108,7 @@ const DEFAULTS = {
   lfsPrefer: false,
   appearance: { ...accent.DEFAULT },
   appearanceHistory: [],
+  schedules: scheduleCore.empty(),
 };
 
 let win;
@@ -178,6 +183,7 @@ async function saveSettingsNow(patch) {
     } else if (k === 'autoUpdate' || k === 'cleanReminder' || k === 'buildWatch' || k === 'dialogEmoji') next[k] = v !== false;
     else if (k === 'funnyEn' || k === 'funnyYue') next[k] = voice.clampLevel(v);
     else if (k === 'cleanReminderHours') next[k] = reminder.cleanHours(v);
+    else if (k === 'schedules') next[k] = scheduleCore.clean(v);
     else if (k === 'saveFolder' || k === 'saveOldFolder') next[k] = typeof v === 'string' ? v.slice(0, 500) : '';
     else if (k === 'profileRemote') {
       const r = v && typeof v === 'object' ? v : {};
@@ -329,6 +335,8 @@ function handle(channel, fn) {
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
 
 function registerIpc() {
+  schedules = createSchedules({ handle, send, loadSettings, saveSettings, loadSecrets, saveSecret, onOverlay: () => { if (win && !win.isDestroyed()) win.setTitle(worded(shownName())); } });
+  schedules.register();
   folders = createFolders({ app, handle, send, loadSettings, saveSettings, loadSecrets, saveSecret, githubToken, fetchImpl: (url, opts) => lfsFetch()(url, opts), isolated: Boolean(isolated), boot: profileBoot });
   folders.register();
   handle('settings:get', async () => ({ settings: loadSettings(), hasSaved: Object.keys(loadSecrets()), protectedStorage: safeStorage.isEncryptionAvailable() }));
@@ -1224,7 +1232,7 @@ if (squirrelEvent && squirrelEvent !== 'firstrun') {
   if (!isolated && !app.requestSingleInstanceLock()) app.quit();
   else {
     app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-    app.whenReady().then(() => { registerIpc(); createWindow(); folders.start().catch((err) => console.error('Profile folder start failed:', err.message)); if (!isolated) { startUpdates(); startReminder(); } });
+    app.whenReady().then(() => { registerIpc(); createWindow(); folders.start().catch((err) => console.error('Profile folder start failed:', err.message)); schedules.start(); if (!isolated) { startUpdates(); startReminder(); } });
     app.on('window-all-closed', () => app.quit());
   }
 }

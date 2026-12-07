@@ -293,6 +293,7 @@
             <select id="s-language"><option value="en">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option></select></div>
           <div class="setting" data-keywords="theme dark light 主題"><div><h3 data-i18n="theme">Theme</h3><p data-i18n="themeHelp">Follow Windows, or choose light or dark.</p></div>
             <select id="s-theme"><option value="system" data-i18n="system">System</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></div>
+          <div class="setting setting-wide sc-tile" id="sc-tile" data-keywords="schedule scheduled time timer night day weekday home assistant api automatic theme language 排程 定時 夜晚 自動"><div class="sc-body"><h3 data-i18n="scH">Schedules</h3><p data-i18n="scHelp">Change the language, theme, motion, sounds, funny levels, dialog emoji, accent colour or app name for a set time, or while a Home Assistant switch is on or a settings address says so. Your saved settings stay as they are and come back when a schedule ends.</p><p class="sc-tz" id="sc-tz"></p><p class="sc-active" id="sc-active" role="status" aria-live="polite"></p><ol class="sc-list" id="sc-list" aria-label="Schedules" data-guided></ol><div class="row sc-tools"><button class="btn tonal" type="button" id="sc-add" data-i18n="scAdd">Add a schedule…</button><button class="btn text" type="button" id="sc-refresh" data-i18n="scRefresh">Check sources now</button><label class="inline-field"><span data-i18n="scEvery">Check sources every</span> <select id="sc-every" aria-label="Check sources every"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label></div></div></div>
           <div class="setting setting-wide funny-setting" data-keywords="funny humour humor playful serious jokes voice tone level 搞笑 幽默 語氣"><div><h3 data-i18n="funny">How funny messages are</h3><p data-i18n="funnyHelp">From 1 (fully serious) to 5 (most playful), separately for English and Cantonese. It styles every message, errors and warnings included, but only the voice: what happened, what it affects and your options are always kept word for word. Both start at 5; reset either at any time.</p>
             <p class="hint funny-sample" id="s-funny-sample" aria-live="polite"></p></div>
             <div class="funny-ctl">
@@ -390,6 +391,56 @@
     </section>
     <p class="err" id="lfs-err" role="alert"></p>
     <div class="row end"><button class="btn text" type="button" id="lfs-close" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <!-- Editing a schedule -->
+  <dialog id="sc-dlg" aria-labelledby="sc-dlg-h">
+    <h2 id="sc-dlg-h" data-i18n="scDlgNew">New schedule</h2>
+    <div class="sc-grid">
+      <label class="sc-name"><span data-i18n="scName">Name</span><input id="sc-label" maxlength="60" autocomplete="off" placeholder="Night mode"></label>
+      <label class="setting-inline"><input type="checkbox" class="switch" id="sc-enabled" checked><span><b data-i18n="scEnabled">On</b><small data-i18n="scEnabledHelp">Off keeps the schedule but never applies it.</small></span></label>
+    </div>
+    <fieldset class="sc-when" id="sc-when"><legend data-i18n="scWhen">When</legend>
+      <div class="sc-pair"><label><span data-i18n="scStartTime">From</span><input type="time" id="sc-start-time" required></label><label><span data-i18n="scEndTime">Until</span><input type="time" id="sc-end-time" required></label></div>
+      <div class="sc-pair"><label><span data-i18n="scStartDate">First day (optional)</span><input type="date" id="sc-start-date"></label><label><span data-i18n="scEndDate">Last day (optional)</span><input type="date" id="sc-end-date"></label></div>
+      <p class="hint" id="sc-rules-note" data-i18n="scRulesNote">Times follow this computer's clock and time zone, including daylight saving. An end before the start runs past midnight into the next morning. The same start and end means the whole day. The days below are the days a window starts on.</p>
+    </fieldset>
+    <fieldset class="sc-days" id="sc-days"><legend data-i18n="scDays">Days</legend>
+      <div class="sc-daymode"><label class="setting-inline"><input type="radio" name="sc-daymode" id="sc-every-day" value="all" checked><span><b data-i18n="scEveryDay">Every day</b></span></label><label class="setting-inline"><input type="radio" name="sc-daymode" id="sc-some-days" value="some"><span><b data-i18n="scSomeDays">Only these days</b></span></label></div>
+      <div class="sc-daylist" id="sc-daylist"><label class="sc-day"><input type="checkbox" id="sc-day-1" value="1"><span data-i18n="day1">Mon</span></label><label class="sc-day"><input type="checkbox" id="sc-day-2" value="2"><span data-i18n="day2">Tue</span></label><label class="sc-day"><input type="checkbox" id="sc-day-3" value="3"><span data-i18n="day3">Wed</span></label><label class="sc-day"><input type="checkbox" id="sc-day-4" value="4"><span data-i18n="day4">Thu</span></label><label class="sc-day"><input type="checkbox" id="sc-day-5" value="5"><span data-i18n="day5">Fri</span></label><label class="sc-day"><input type="checkbox" id="sc-day-6" value="6"><span data-i18n="day6">Sat</span></label><label class="sc-day"><input type="checkbox" id="sc-day-0" value="0"><span data-i18n="day0">Sun</span></label></div>
+    </fieldset>
+    <fieldset class="fd-modes" id="sc-src"><legend data-i18n="scSource">Where the settings come from</legend>
+      <label class="fd-mode"><input type="radio" name="sc-src" id="sc-src-local" value="local" checked><span><b data-i18n="scSrcLocal">Chosen here</b><small data-i18n="scSrcLocalHelp">The settings below apply during the time window.</small></span></label>
+      <label class="fd-mode"><input type="radio" name="sc-src" id="sc-src-ha" value="ha"><span><b data-i18n="scSrcHa">Home Assistant switch</b><small data-i18n="scSrcHaHelp">The settings below apply during the window only while a binary_sensor or input_boolean is on.</small></span></label>
+      <label class="fd-mode"><input type="radio" name="sc-src" id="sc-src-api" value="api"><span><b data-i18n="scSrcApi">A settings address</b><small data-i18n="scSrcApiHelp">During the window, the settings come from a JSON address you run, checked against a fixed list before they apply.</small></span></label>
+    </fieldset>
+    <div class="sc-ha card" id="sc-ha-box" hidden>
+      <label><span data-i18n="scHaUrl">Home Assistant address</span><input id="sc-ha-url" type="url" placeholder="https://homeassistant.local:8123" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="scHaEntity">Entity</span><input id="sc-ha-entity" placeholder="input_boolean.night_mode" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="scHaToken">Long-lived access token</span><input id="sc-ha-token" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="hint" id="sc-ha-token-state"></p>
+      <div class="row"><button class="btn text danger" type="button" id="sc-ha-forget" data-i18n="scHaForget">Forget the saved token</button></div>
+    </div>
+    <div class="sc-api card" id="sc-api-box" hidden>
+      <label><span data-i18n="scApiUrl">Settings address</span><input id="sc-api-url" type="url" placeholder="https://example.com/lockbox-settings.json" spellcheck="false" autocomplete="off"></label>
+      <p class="hint" data-i18n="scApiFormat">It must answer with JSON like {"version": 1, "settings": {"theme": "dark"}}, at most 64 KB, within 8 seconds, without a redirect. Only these settings are accepted: language, theme, motion, sounds, funnyEn, funnyYue, dialogEmoji, accent, displayName.</p>
+    </div>
+    <fieldset class="sc-values" id="sc-values"><legend data-i18n="scValues">Settings during the schedule</legend>
+      <p class="hint" data-i18n="scValuesHelp">"Keep" leaves that setting as it is.</p>
+      <div class="sc-vgrid">
+        <label><span data-i18n="language">Language</span><select id="sc-v-language"><option value="" data-i18n="scKeep">Keep</option><option value="en">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option></select></label>
+        <label><span data-i18n="theme">Theme</span><select id="sc-v-theme"><option value="" data-i18n="scKeep">Keep</option><option value="system" data-i18n="system">System</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></label>
+        <label><span data-i18n="motion">Motion</span><select id="sc-v-motion"><option value="" data-i18n="scKeep">Keep</option><option value="on" data-i18n="scOn">On</option><option value="off" data-i18n="scOff">Off</option></select></label>
+        <label><span data-i18n="sounds">Action sounds</span><select id="sc-v-sounds"><option value="" data-i18n="scKeep">Keep</option><option value="on" data-i18n="scOn">On</option><option value="off" data-i18n="scOff">Off</option></select></label>
+        <label><span data-i18n="scDialogEmoji">Dialog emoji</span><select id="sc-v-dialogEmoji"><option value="" data-i18n="scKeep">Keep</option><option value="on" data-i18n="scOn">On</option><option value="off" data-i18n="scOff">Off</option></select></label>
+        <label><span data-i18n="scFunnyEn">Funny level, English</span><select id="sc-v-funnyEn"><option value="" data-i18n="scKeep">Keep</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label><span data-i18n="scFunnyYue">Funny level, Cantonese</span><select id="sc-v-funnyYue"><option value="" data-i18n="scKeep">Keep</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label class="sc-accent"><span data-i18n="apAccent">Accent colour</span><span class="row"><input type="checkbox" class="switch" id="sc-v-accent-on" aria-label="Change the accent colour"><input type="color" id="sc-v-accent" value="#7c4dff" aria-label="Scheduled accent colour"></span></label>
+        <label class="sc-vname"><span data-i18n="scAppName">App name (leave empty to keep)</span><input id="sc-v-name" maxlength="60" autocomplete="off"></label>
+      </div>
+    </fieldset>
+    <p class="err" id="sc-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="sc-cancel" data-i18n="cancel">Cancel</button><button class="btn filled" type="button" id="sc-save" data-i18n="save">Save</button></div>
   </dialog>
 
   <!-- Moving a data folder -->
@@ -654,6 +705,7 @@
   <script src="changelog.js"></script>
   <script src="displayname.js"></script>
   <script src="folders.js"></script>
+  <script src="schedules.js"></script>
   <script src="personalwording.js"></script>
   <script src="menus.js"></script>
   <script src="collapse.js"></script>
@@ -667,6 +719,7 @@
   <script src="guides-lists.js"></script>
   <script src="guides-voice.js"></script>
   <script src="guides-folders.js"></script>
+  <script src="guides-schedules.js"></script>
   <script src="quick-add.js"></script>
   <script src="guide.js"></script>
 </body>
