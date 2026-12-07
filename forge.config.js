@@ -5,7 +5,8 @@ module.exports = {
     name: 'Lockbox Store',
     executableName: 'lockbox-store',
     asar: true,
-    ignore: [/^\/(design|docs|test|out|\.github)(\/|$)/, /^\/\.agent/],
+    // Only the app ships: no design files, docs, tests, build scripts or top-level notes.
+    ignore: [/^\/(design|docs|test|out|scripts|\.github)(\/|$)/, /^\/\.agent/, /^\/[^/]+\.(md|bat)$/i],
   },
   makers: [
     {

@@ -73,6 +73,10 @@ const articles = [
   ['store/downloads.md', 'Install'],
   ['builder/packaging.md', 'Publish'],
   ['builder/catalog.md', 'Manage'],
+  ['builder/web-store.md', 'Web store'],
+  ['store/screenshots.md', 'Screenshots'],
+  ['appearance/accent-colour.md', 'Appearance'],
+  ['registry/second-destination.md', 'Registry'],
   ['security/encryption.md', 'Security'],
   ['registry/storage.md', 'Registry'],
 ].map(([rel, kicker]) => {
