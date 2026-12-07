@@ -241,6 +241,30 @@
       "h": 1000,
       "title": "Builder: host the web store on your network",
       "page": "builder"
+    },
+    "VividStore.dc.html": {
+      "h": 880,
+      "page": "store",
+      "title": "Redesign: Store with aurora, glass cards, catalog hero and animated lock",
+      "w": 1360,
+      "x": 4040,
+      "y": 0
+    },
+    "VividSettings.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Redesign: Settings as a grid of glass tiles with icon badges",
+      "w": 1360,
+      "x": 4040,
+      "y": 0
+    },
+    "VividBuilder.dc.html": {
+      "h": 880,
+      "page": "builder",
+      "title": "Redesign: Builder with glowing step markers and glass choice cards",
+      "w": 1360,
+      "x": 6040,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -289,7 +313,10 @@
     "sticky-storeviewer",
     "sticky-buildershots",
     "sticky-webstorebuilder",
-    "sticky-webstorehost"
+    "sticky-webstorehost",
+    "sticky-vividstore",
+    "sticky-vividsettings",
+    "sticky-vividbuilder"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -591,6 +618,30 @@
       "fill": "orange",
       "page": "builder",
       "text": "The Host tab writes the server, Dockerfile, compose file and .env, shows the visitor passcode once, then runs the store here or with Docker and lists its network links with Open and Copy. Phone width shows the narrow preview.\nTry: the motion Tweak stops the live dot pulsing.\nNot built: Start with Docker verified on a real Docker Desktop install."
+    },
+    "sticky-vividstore": {
+      "fill": "yellow",
+      "page": "store",
+      "text": "Redesigned Store. Aurora backdrop that follows the accent, glass package cards that tilt toward the pointer with a spotlight, a spinning gradient ring on the selected app, gradient avatars with a passing shine, and a hero that counts up apps, installs, updates and catalog size beside an animated lock.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5440,
+      "y": 0
+    },
+    "sticky-vividsettings": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Redesigned Settings. Every setting is a glass tile with a coloured icon badge; tiles rise in one after another, slide and show a gradient edge on hover. Switches glow when on. The accent tile spans the full width.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5440,
+      "y": 0
+    },
+    "sticky-vividbuilder": {
+      "fill": "yellow",
+      "page": "builder",
+      "text": "Redesigned Builder. Each step has a pulsing gradient marker, the runnable files are glass cards with a glowing ring on the chosen one, and the detected installer card carries the accent wash.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7440,
+      "y": 0
     }
   },
   "order": [
@@ -623,7 +674,10 @@
     "StoreViewer.dc.html",
     "BuilderShots.dc.html",
     "WebStoreBuilder.dc.html",
-    "WebStoreHost.dc.html"
+    "WebStoreHost.dc.html",
+    "VividStore.dc.html",
+    "VividSettings.dc.html",
+    "VividBuilder.dc.html"
   ],
   "pages": [
     {

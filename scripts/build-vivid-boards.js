@@ -1,0 +1,89 @@
+'use strict';
+// Builds the redesign boards for the design canvas from the visual layer and the real screen markup.
+//   node scripts/build-vivid-boards.js
+// Inputs: src/renderer/styles.css, design/system/vivid.css, design/system/screens/*.dom.html
+// (refresh the screens with LOCKBOX_CAPTURE=<dir> LOCKBOX_CAPTURE_DOM=1 npx electron .).
+// Output: design/Vivid*.dc.html and their entries and sticky notes in design/canvas.json.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+const BOARDS = [
+  { file: 'VividStore.dc.html', screen: 'store-demo', page: 'store', title: 'Redesign: Store with aurora, glass cards, catalog hero and animated lock',
+    note: 'Redesigned Store. Aurora backdrop that follows the accent, glass package cards that tilt toward the pointer with a spotlight, a spinning gradient ring on the selected app, gradient avatars with a passing shine, and a hero that counts up apps, installs, updates and catalog size beside an animated lock.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividSettings.dc.html', screen: 'settings', page: 'settings', title: 'Redesign: Settings as a grid of glass tiles with icon badges',
+    note: 'Redesigned Settings. Every setting is a glass tile with a coloured icon badge; tiles rise in one after another, slide and show a gradient edge on hover. Switches glow when on. The accent tile spans the full width.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividBuilder.dc.html', screen: 'builder', page: 'builder', title: 'Redesign: Builder with glowing step markers and glass choice cards',
+    note: 'Redesigned Builder. Each step has a pulsing gradient marker, the runnable files are glass cards with a glowing ring on the chosen one, and the detected installer card carries the accent wash.\nTry: accent, dark and motion Tweaks.' },
+];
+
+// The board is its own document, so the app styles apply as they are once :root means the board wrapper.
+function boardCss() {
+  const css = `${read('src/renderer/styles.css')}\n${read('design/system/vivid.css')}`;
+  return css.replace(/:root/g, '.lbs').replace(/position: fixed; inset: -20vmax/g, 'position: absolute; inset: -20vmax').replace(/position: fixed; inset: 0/g, 'position: absolute; inset: 0')
+    + '\n.lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }\n.lbs .shell { height: 880px; overflow: hidden; }\n.lbs.still *, .lbs.still *::before, .lbs.still *::after { animation: none !important; transition: none !important; }\n';
+}
+
+function board(b, css) {
+  const dom = read(`design/system/screens/${b.screen}.dom.html`).replace(/\{\{/g, '{ {').replace(/<\/?x-dc>/g, '');
+  const props = { accent: { editor: 'color', default: '#2f5fb3', options: ['#2f5fb3', '#1b6b52', '#b3261e', '#6b3fa0'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: true, section: 'Look' }, $preview: { width: 1360, height: 880 } };
+  const p = JSON.stringify(props).replace(/'/g, '&#39;');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${b.title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+${css}
+</style>
+</helmet>
+<div class="lbs {{motionCls}}" data-theme="{{theme}}" data-motion="{{motion}}" style="--hue: {{hue}}; width: 100%; height: 880px; overflow: hidden; position: relative">
+${dom}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='${p}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hex = String(this.props.accent ?? '#2f5fb3').replace('#', '');
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const mx = Math.max(r, g, b); const mn = Math.min(r, g, b); const d = mx - mn;
+    let h = 0;
+    if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    const on = this.props.motion ?? true;
+    return { hue: String(Math.round((h * 60 + 360) % 360)), theme: (this.props.dark ?? true) ? 'dark' : 'light', motion: on ? 'on' : 'off', motionCls: on ? '' : 'still' };
+  }
+}
+</script>
+</body>
+</html>
+`;
+}
+
+function main() {
+  const css = boardCss();
+  const canvasPath = path.join(root, 'design', 'canvas.json');
+  const canvas = JSON.parse(fs.readFileSync(canvasPath, 'utf8'));
+  for (const b of BOARDS) {
+    fs.writeFileSync(path.join(root, 'design', b.file), board(b, css));
+    const others = Object.entries(canvas.boards).filter(([f, v]) => v.page === b.page && f !== b.file);
+    const prev = canvas.boards[b.file];
+    const x = prev ? prev.x : Math.max(0, ...others.map(([, v]) => v.x + v.w)) + 600;
+    const y = prev ? prev.y : 0;
+    canvas.boards[b.file] = { h: 880, page: b.page, title: b.title, w: 1360, x, y };
+    if (!canvas.order.includes(b.file)) canvas.order.push(b.file);
+    const id = `sticky-${b.file.replace('.dc.html', '').toLowerCase()}`;
+    canvas.notes[id] = { fill: 'yellow', page: b.page, text: b.note, w: 320, x: x + 1400, y };
+    if (!canvas.noteOrder.includes(id)) canvas.noteOrder.push(id);
+  }
+  fs.writeFileSync(canvasPath, `${JSON.stringify(canvas, null, 2)}\n`);
+  console.log(`Wrote ${BOARDS.length} boards.`);
+}
+
+main();

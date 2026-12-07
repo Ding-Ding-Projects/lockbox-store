@@ -41,6 +41,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Web store hosting: generated server, Dockerfile and compose file, passcode sign-in, verified downloads, Test it here and Start with Docker with network links
 - [x] Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (forward, backward, bounce), colour range (full, warm, cool or chosen), colourfulness, brightness and smooth or stepped settings; every colour token follows the accent
 - [x] History of accent colour changes in Settings, with Restore and Clear history
+- [x] Visual redesign: aurora backdrop, glass surfaces, sliding rail glow, Store hero with counted figures, tilting package cards, Settings tile grid, Builder step markers; design boards generated from the same styles
+- [ ] Redesign the remaining screens (install progress, dialogs, web store builder, narrow phone layout) to the same visual layer
 - [x] Motion: page transitions, ripples, list entrances and real switches, all stopped by Motion off or reduced motion
 - [x] Screenshots refreshed in light and dark themes
 - [x] Web store started with Docker on a real Docker Desktop install (opt-in e2e step `LOCKBOX_E2E_DOCKER=1`, passed on Docker Engine 29.9.3)
