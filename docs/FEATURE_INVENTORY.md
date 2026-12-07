@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 6. Partial: 30. Not applicable: 1. Not started: 96.
+Summary: 133 features. Finished: 6. Partial: 31. Not applicable: 1. Not started: 95.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Summary: 133 features. Finished: 6. Partial: 30. Not applicable: 1. Not started:
 | `motion` | Partial | Page transitions, ripples, entry and stagger, progress and result animations, spring switches; motion switch and system reduced motion stop them; no per-element motion editor |
 | `live-charts` | Not started | |
 | `clean-mess-reminder` | Partial | Every 3 hours at most (longer choices), never blocking, full reason in English and Cantonese, Cleaned, Remind me later and Turn off, Settings switch, interval and reset; clock-driven test. Quiet hours, low stimulation and school mode do not exist in the app yet, so they cannot be obeyed |
-| `update-coming-soon` | Not started | |
+| `update-coming-soon` | Partial | Settings → Builds on the way: the release build on its way from the public build record, with every job and step (chip, time, bar), a whole-run bar, live counts, a labelled estimate, problems newest first with the first one leading, a console with search, regex builder, copy and jump to first problem, and what the build contains. All the states, never installs anything. See docs/features/store/update-coming-soon.md. The full log needs a GitHub CLI sign-in and appears once a job finishes. Watching a real build in the installed app has not been done yet. |
 | `appearance-editor` | Not started | |
 | `color-picker` | Partial | Accent colour: presets, a colour field with hue slider and hex box, and an animated rainbow with speed, direction (including bounce), colour range (full, warm, cool or chosen), colourfulness, brightness, smooth or stepped, and reset; History of every accent change with Restore and Clear. Not yet: eyedropper, saved colours, other colour formats |
 | `logo-customization` | Not started | |

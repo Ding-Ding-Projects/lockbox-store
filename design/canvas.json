@@ -441,6 +441,30 @@
       "w": 390,
       "x": 4560,
       "y": 0
+    },
+    "VividComingSoon.dc.html": {
+      "h": 880,
+      "page": "updates",
+      "title": "Update coming soon: the build on its way, job by job and step by step",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividComingSoonFailed.dc.html": {
+      "h": 880,
+      "page": "updates",
+      "title": "A failed build: first problem, problem list and console",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividPhoneComingSoon.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Update coming soon on a narrow phone window",
+      "w": 390,
+      "x": 5550,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -514,7 +538,10 @@
     "sticky-vividnotifications",
     "sticky-vividsuperconfirm",
     "sticky-vividtoasts",
-    "sticky-vividphonenotifications"
+    "sticky-vividphonenotifications",
+    "sticky-vividcomingsoon",
+    "sticky-vividcomingsoonfailed",
+    "sticky-vividphonecomingsoon"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1016,6 +1043,30 @@
       "w": 320,
       "x": 4990,
       "y": 0
+    },
+    "sticky-vividcomingsoon": {
+      "fill": "yellow",
+      "page": "updates",
+      "text": "While a release build runs, Settings shows Update coming soon: the coming build number, start time and a labelled estimate, a whole-run bar with one segment per step, live counts, every job and step with its own chip, time and bar (a wave where GitHub gives no progress), problems, a console and what the build contains. It only reads; it never installs.\nTry: motion Tweak stops the waves.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividcomingsoonfailed": {
+      "fill": "yellow",
+      "page": "updates",
+      "text": "A failed build leads with its first problem. Problems list every error, warning and note, newest first, each opening to its text and a link to the job log. The console has timestamps, the log colours, search with the regex builder, Copy log and Jump to first problem, and says which kind of log it is showing.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividphonecomingsoon": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the counts wrap, job and step rows stack their times and bars under the name, and every control stays reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5980,
+      "y": 0
     }
   },
   "order": [
@@ -1073,7 +1124,10 @@
     "VividNotifications.dc.html",
     "VividSuperConfirm.dc.html",
     "VividToasts.dc.html",
-    "VividPhoneNotifications.dc.html"
+    "VividPhoneNotifications.dc.html",
+    "VividComingSoon.dc.html",
+    "VividComingSoonFailed.dc.html",
+    "VividPhoneComingSoon.dc.html"
   ],
   "pages": [
     {
@@ -1099,6 +1153,10 @@
     {
       "id": "notify",
       "name": "Notifications"
+    },
+    {
+      "id": "updates",
+      "name": "Updates"
     },
     {
       "id": "phone",

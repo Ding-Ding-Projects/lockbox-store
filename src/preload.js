@@ -19,6 +19,11 @@ contextBridge.exposeInMainWorld('lockbox', {
     restart: () => invoke('update:restart'),
     onState: (fn) => on('update:state', fn),
   },
+  build: {
+    get: () => invoke('build:get'),
+    refresh: () => invoke('build:refresh'),
+    onState: (fn) => on('build:state', fn),
+  },
   reminder: {
     onDue: (fn) => on('reminder:due', fn),
     shown: () => invoke('reminder:shown'),

@@ -59,6 +59,12 @@ const BOARDS = [
     note: 'Toasts stack in the bottom-right corner as glass notes with a 40 px dismiss button. Success and information leave after a few seconds; warnings and errors stay until dismissed and may carry an action.\nTry: accent and dark Tweaks.' },
   { file: 'VividPhoneNotifications.dc.html', screen: 'phone-notifications', page: 'phone', w: 390, h: 844, title: 'Notification centre on a narrow phone window',
     note: 'At 390 px the centre fills the window above the bottom bar; every tool wraps and stays reachable.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividComingSoon.dc.html', screen: 'coming-soon', page: 'updates', title: 'Update coming soon: the build on its way, job by job and step by step',
+    note: 'While a release build runs, Settings shows Update coming soon: the coming build number, start time and a labelled estimate, a whole-run bar with one segment per step, live counts, every job and step with its own chip, time and bar (a wave where GitHub gives no progress), problems, a console and what the build contains. It only reads; it never installs.\nTry: motion Tweak stops the waves.' },
+  { file: 'VividComingSoonFailed.dc.html', screen: 'coming-soon-failed', page: 'updates', title: 'A failed build: first problem, problem list and console',
+    note: 'A failed build leads with its first problem. Problems list every error, warning and note, newest first, each opening to its text and a link to the job log. The console has timestamps, the log colours, search with the regex builder, Copy log and Jump to first problem, and says which kind of log it is showing.\nTry: accent and dark Tweaks.' },
+  { file: 'VividPhoneComingSoon.dc.html', screen: 'phone-coming-soon', page: 'phone', w: 390, h: 844, title: 'Update coming soon on a narrow phone window',
+    note: 'At 390 px the counts wrap, job and step rows stack their times and bars under the name, and every control stays reachable.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

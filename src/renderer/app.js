@@ -112,6 +112,7 @@ function applySettings() {
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.dataset.motion = s.motion ? 'on' : 'off';
   window.appearance?.sync(s.appearance, s.appearanceHistory);
+  window.comingSoon?.sync();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1902,9 +1903,11 @@ if (api.isCapture) {
   };
   window.__capture = (what) => {
     closeTakeover();
+    const sq = $('#settings-search'); if (sq.value) { sq.value = ''; sq.dispatchEvent(new Event('input')); }
     $('#toasts').replaceChildren();
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    if (what === 'coming-soon' || what === 'coming-soon-failed') { show('settings'); window.__comingSoonDemo(what === 'coming-soon' ? 'running' : 'failed'); if (what === 'coming-soon-failed') $('#cs-jobs-sec').open = false; const q = $('#settings-search'); q.value = 'coming soon'; q.dispatchEvent(new Event('input')); return; }
     document.querySelectorAll('.supercf').forEach((n) => n.remove());
     if (!$('#nc-panel').hidden) closeNotes();
     if (['notifications', 'super-confirm', 'toasts'].includes(what)) {

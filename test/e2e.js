@@ -425,6 +425,37 @@ module.exports = async function runE2E(win, app) {
     win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'End' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'End' });
     await sleep(1200);
     check('clearing install history works from the keyboard: Space on both keys, End on the slider', histBefore > 0 && (await js(`window.lockbox.getInstalled().then((r) => (r.value || r).history.length)`)) === 0, String(histBefore));
+    // Update coming soon: a demonstration view drawn through the real block.
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); window.__comingSoon({ state: 'none' }); true`);
+    check('no build on the way means the block is absent', await js(`document.querySelector('#cs-block').hidden && !document.querySelector('#cs-block').children.length`));
+    await js(`window.__comingSoonDemo('running'); true`);
+    await sleep(200);
+    check('a running build shows the coming version, its steps and a labelled estimate', await js(`(() => { const b = document.querySelector('#cs-block'); return !b.hidden && /0\.2\.19/.test(b.querySelector('h4').textContent) && b.querySelectorAll('.cs-steps li').length === 9 && b.querySelectorAll('.cs-seg span').length === 9 && /estimate/.test(b.querySelector('.cs-meta').textContent); })()`), await js(`document.querySelector('#cs-block .cs-meta')?.textContent`));
+    check('the running step has an indeterminate wave and the job a real progress value', await js(`!!document.querySelector('.cs-steps li.st-running .cs-bar.wave') && document.querySelector('.cs-job > summary .cs-bar').getAttribute('aria-valuenow') === '56'`));
+    check('stage changes are announced', await js(`/Build the installer/.test(document.querySelector('#cs-live').textContent)`), await js(`document.querySelector('#cs-live').textContent`));
+    await js(`window.__comingSoonDemo('failed'); true`);
+    await sleep(200);
+    check('a failed build leads with its first problem', await js(`/disk is full/.test(document.querySelector('.cs-lead').textContent) && document.querySelectorAll('.cs-problems > li').length === 2`));
+    await js(`document.querySelector('#cs-jump').click(); true`);
+    await sleep(300);
+    check('Jump to first problem reaches the failing log line', await js(`document.activeElement.classList.contains('problem') && /error/.test(document.activeElement.textContent)`), await js(`document.activeElement.className`));
+    const allLines = await js(`document.querySelectorAll('#cs-console .cs-line').length`);
+    await js(`(() => { document.querySelector('#cs-regex-btn').click(); document.querySelector('#cs-regex input[value=regex]').click(); const p = document.querySelector('#cs-regex [name=pattern]'); p.value = '› Set (up|build)'; p.dispatchEvent(new Event('input')); return true; })()`);
+    await sleep(200);
+    const someLines = await js(`document.querySelectorAll('#cs-console .cs-line').length`);
+    check('the console search uses the regex builder', someLines > 0 && someLines < allLines, `${someLines} of ${allLines}`);
+    await js(`window.__comingSoonDemo('failed'); true`);
+    check('the console search survives a refresh', await js(`document.querySelector('#cs-search').value.length > 0 && document.querySelectorAll('#cs-console .cs-line').length === ${someLines}`));
+    check('console colours come from the log, not invented', await js(`(() => { const i = document.querySelector('#cs-search'); i.value = ''; i.dispatchEvent(new Event('input')); return true; })() && !!document.querySelector('#cs-console .ansi-31') && !!document.querySelector('#cs-console .ansi-32')`));
+    await js(`window.i18n.applyLanguage('yue'); document.documentElement.dataset.motion = 'off'; window.__comingSoonDemo('running'); true`);
+    await sleep(200);
+    check('the block speaks Cantonese', await js(`/更新就嚟/.test(document.querySelector('#cs-block h4').textContent)`), await js(`document.querySelector('#cs-block h4').textContent`));
+    check('the block holds still with Motion off', await js(`getComputedStyle(document.querySelector('.cs-bar.wave > span')).animationName === 'none' && getComputedStyle(document.querySelector('#cs-block')).animationName === 'none'`));
+    await js(`window.i18n.applyLanguage('en'); document.documentElement.dataset.motion = 'on'; document.querySelector('#s-buildwatch').click(); true`);
+    await sleep(400);
+    check('turning Builds on the way off hides the block and saves the choice', await js(`document.querySelector('#cs-block').hidden`) && (await js(`window.lockbox.getSettings()`)).value.settings.buildWatch === false);
+    await js(`document.querySelector('#s-buildwatch').click(); true`);
+    await sleep(300);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

@@ -19,6 +19,7 @@ const webstore = require('./core/webstore');
 const accent = require('./core/accent');
 const squirrel = require('./core/squirrel');
 const { createUpdater } = require('./core/updates');
+const { createBuildWatch } = require('./core/build-watch');
 const reminder = require('./core/reminder');
 const { execFile, spawn } = require('node:child_process');
 
@@ -28,6 +29,7 @@ const DEFAULTS = {
   motion: true,
   sounds: true,
   autoUpdate: true,
+  buildWatch: true,
   cleanReminder: true,
   cleanReminderHours: 3,
   registry: 'registry-1.docker.io',
@@ -49,6 +51,7 @@ const DEFAULTS = {
 
 let win;
 let updater = null;
+let buildWatch = null;
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 const secretsPath = () => path.join(app.getPath('userData'), 'secrets.bin');
 // First use and the time of the last clean-up reminder; written only by the main process.
@@ -90,7 +93,7 @@ async function saveSettings(patch) {
     } else if (k === 'appearanceHistory') {
       // The window may only clear History; entries are written here, never taken from a message.
       next.appearanceHistory = [];
-    } else if (k === 'autoUpdate' || k === 'cleanReminder') next[k] = v !== false;
+    } else if (k === 'autoUpdate' || k === 'cleanReminder' || k === 'buildWatch') next[k] = v !== false;
     else if (k === 'cleanReminderHours') next[k] = reminder.cleanHours(v);
     else next[k] = v;
   }
@@ -242,6 +245,7 @@ function registerIpc() {
   handle('settings:set', async (patch) => {
     const next = await saveSettings(patch);
     if (updater && Object.prototype.hasOwnProperty.call(patch || {}, 'autoUpdate')) updater.schedule(next.autoUpdate !== false);
+    if (!isolated && Object.prototype.hasOwnProperty.call(patch || {}, 'buildWatch')) setBuildWatch(next.buildWatch !== false);
     if (reminderOn && ['cleanReminder', 'cleanReminderHours'].some((k) => Object.prototype.hasOwnProperty.call(patch || {}, k))) scheduleReminder();
     return next;
   });
@@ -251,6 +255,9 @@ function registerIpc() {
   handle('update:get', async () => (updater ? updater.get() : noUpdater));
   handle('update:check', async () => (updater ? updater.check() : noUpdater));
   handle('update:restart', async () => (updater ? updater.restart() : false));
+  // Update coming soon: read-only view of the release build that is on its way.
+  handle('build:get', async () => (buildWatch ? buildWatch.get() : { state: 'off' }));
+  handle('build:refresh', async () => (buildWatch ? buildWatch.refresh() : { state: 'off' }));
   handle('settings:reset', async () => { await fsp.rm(settingsPath(), { force: true }); return loadSettings(); });
   handle('secret:set', async ({ name, value }) => {
     if (!['catalogPassword', 'pullToken', 'pushToken'].includes(name)) throw new Error('Unknown secret.');
@@ -766,6 +773,9 @@ async function captureAll(dir) {
     ['notifications', `window.__capture('notifications')`],
     ['super-confirm', `window.__capture('super-confirm')`],
     ['toasts', `window.__capture('toasts')`],
+    ['coming-soon', `window.__capture('coming-soon')`],
+    ['coming-soon-failed', `window.__capture('coming-soon-failed')`],
+    ['phone-coming-soon', `window.__capture('coming-soon')`, [390, 844]],
     ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
@@ -821,6 +831,17 @@ function startUpdates() {
   const enabled = loadSettings().autoUpdate !== false;
   updater.schedule(enabled);
   if (enabled) setTimeout(() => updater.check(), 8000).unref();
+  setBuildWatch(loadSettings().buildWatch !== false);
+}
+
+// Builds on the way are read from the public build record. A GitHub CLI sign-in, when present,
+// only adds the finished job log; its token never leaves this process.
+function setBuildWatch(on) {
+  const send = (v) => { if (win && !win.isDestroyed()) win.webContents.send('build:state', v); };
+  if (!on) { if (buildWatch) buildWatch.stop(); buildWatch = null; send({ state: 'off' }); return; }
+  if (buildWatch) return;
+  buildWatch = createBuildWatch({ currentVersion: app.getVersion(), token: githubToken, send });
+  setTimeout(() => { if (buildWatch) buildWatch.start(); }, 5000).unref();
 }
 
 // The clean-up reminder clock. It asks the window to show a reminder when one is due; the window shows it

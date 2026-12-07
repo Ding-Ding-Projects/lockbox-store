@@ -58,6 +58,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Automatic update from one published release to the next: v0.2.12 downloaded and staged v0.2.13 on a fresh machine within a minute (applying it on restart not yet exercised)
 - [x] App icon: a white lock on the accent gradient for the window, the executable and the installer
 - [ ] App icon: check it on the desktop shortcut and Start menu of an installed copy
+- [x] Update coming soon: Settings shows the release build on its way, job by job and step by step, with problems and a console; it never installs anything
+- [ ] Update coming soon: watch a real build in the installed app from waiting to published
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

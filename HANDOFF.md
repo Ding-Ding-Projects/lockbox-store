@@ -13,6 +13,8 @@ The visual layer covers every screen, the remaining plain controls were redesign
 - App icon: a white lock on the accent gradient (`design/system/app-icon.svg`, rendered by `scripts/build-app-icon.js` into `src/assets`), used for the window, the executable and the installer. Checked in a packaged build: the executable carries the icon. Board on the canvas page "App icon".
 - Clean-up reminder (`src/core/reminder.js`): at most one note every 3 hours, never a dialog, full reason in both languages; Settings switch, interval and reset.
 - Notifications: corner toasts (errors and warnings stay), a notification centre under Alerts with search, filters, bulk mark read, export and delete; deletion goes through the new super confirmation panel (`src/renderer/superconfirm.js`). `npm run e2e`: 70 of 70.
+- Update coming soon (`src/core/build-watch.js`, `src/renderer/comingsoon.js`): Settings → Builds on the way reads the release build from the public GitHub record and shows every job and step, problems, a console, an estimate and the contents. It never installs. Checked against the live record from Node; watching it in an installed copy is still to do. See `docs/features/store/update-coming-soon.md`.
+- Every destructive action goes through the super confirmation.
 - Accent colour history in Settings with restore.
 - "Install only" no longer hangs when Windows stops answering the process list (WMI): it gives up after 45 seconds, closes nothing and says so in the install output.
 - `npm test`: 50 of 50 pass with the one WMI-based test skipped (see below). `npm run e2e`: 59 of 59.

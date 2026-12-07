@@ -116,7 +116,7 @@
   new MutationObserver(refreshHero).observe(document.getElementById('store-body'), { attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- Settings tiles: stagger order and an icon badge for each ----------
-  const BADGE = { language: '文', theme: '◐', apAccent: '✺', motion: '≋', sounds: '♪', autoUpdate: '⟳', remindSetting: '✧', keepFiles: '⧉', workFolder: '▤', dockerSignIn: '⇥', createH: '✚', lfsH: '⇄', savedSecrets: '⚿', reset: '↺' };
+  const BADGE = { language: '文', theme: '◐', apAccent: '✺', motion: '≋', sounds: '♪', autoUpdate: '⟳', csSetting: '⇡', remindSetting: '✧', keepFiles: '⧉', workFolder: '▤', dockerSignIn: '⇥', createH: '✚', lfsH: '⇄', savedSecrets: '⚿', reset: '↺' };
   document.querySelectorAll('.settings .setting').forEach((s, i) => {
     s.style.setProperty('--i', String(i));
     const key = s.querySelector('h3')?.dataset.i18n;
