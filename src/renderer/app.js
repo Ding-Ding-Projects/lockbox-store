@@ -115,6 +115,7 @@ function applySettings() {
   window.comingSoon?.sync();
   window.changelogView?.sync();
   window.displayNameView?.sync();
+  window.personalWording?.sync();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1459,6 +1460,8 @@ const COMMANDS = [
   ['Language: both', () => setSetting({ language: 'both' })],
   ['Show first-run guide', () => openWizard()],
   ['Rename the app (App name)', () => { show('settings'); $('#dn-input').focus(); }],
+  ['Personal wording: choose a wording file', () => { show('settings'); $('#pw-pick').focus(); $('#pw-pick').click(); }],
+  ['Personal wording: clear it', () => { show('settings'); $('#pw-clear').focus(); if (!$('#pw-clear').disabled) $('#pw-clear').click(); }],
   ["What's new: the changelog of every version", () => window.changelogView?.open()],
 ];
 function openPalette() {
@@ -1589,7 +1592,7 @@ $('#lfs-recheck').addEventListener('click', () => lfsDo($('#lfs-recheck'), lfsRe
 $('#lfs-check').addEventListener('click', () => lfsDo($('#lfs-check'), async () => { lfsFacts(await call(api.lfsCheck($('#lfs-repo').value.trim()))); }));
 $('#lfs-create').addEventListener('click', () => lfsDo($('#lfs-create'), async () => {
   const repo = $('#lfs-repo').value.trim();
-  if (!confirm(tf('lfsCreateConfirm', { repo }))) return;
+  if (!confirm(window.wording ? window.wording.apply(tf('lfsCreateConfirm', { repo })) : tf('lfsCreateConfirm', { repo }))) return;
   const r = await call(api.lfsCreate(repo));
   toast(r.created ? tf('lfsCreated', { repo: r.repository }) : tf('lfsExisted', { repo: r.repository }), 'success');
   lfsFacts(await call(api.lfsCheck(repo)));
@@ -1910,6 +1913,16 @@ if (api.isCapture) {
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
     if ($('#cl-dlg').open) $('#cl-dlg').close();
+    if (what === 'personal-wording' || what === 'personal-wording-applied') {
+      show('settings'); const q = $('#settings-search'); q.value = 'wording'; q.dispatchEvent(new Event('input'));
+      // Example words only, applied through the real import in the capture's own data folder.
+      const example = JSON.stringify({ schemaVersion: 1, entries: { 'private vocabulary': 'My own words', Store: 'Shop floor', Settings: 'Control room', Builder: 'Workshop', Alerts: 'Inbox' } });
+      return (async () => {
+        await window.personalWording.importText(example, 'capture');
+        $('#toasts').replaceChildren();
+        if (what === 'personal-wording') { $('#pw-celebrate').hidden = true; $('#pw-celebrate').classList.remove('in', 'out'); }
+      })();
+    }
     if (what === 'display-name') {
       show('settings'); const q = $('#settings-search'); q.value = 'app name'; q.dispatchEvent(new Event('input'));
       // Real renames, recorded in the capture's own throwaway data folder.

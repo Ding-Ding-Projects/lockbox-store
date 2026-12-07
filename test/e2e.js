@@ -620,6 +620,90 @@ module.exports = async function runE2E(win, app) {
     await js(`window.i18n.applyLanguage('yue'); window.displayNameView.sync(); true`);
     check('the App name tile speaks Cantonese', await js(`document.querySelector('#dn-reset').textContent === '還原做 Lockbox Store'`));
     await js(`window.i18n.applyLanguage('en'); window.displayNameView.sync(); true`);
+    // Personal wording: a local JSON file swaps the words the app shows; refused files change nothing.
+    { const pfs = require('node:fs'); const ppath = require('node:path');
+    const pwFile = ppath.join(app.getPath('userData'), 'personal-wording.json');
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); { const q = document.querySelector('#settings-search'); q.value = ''; q.dispatchEvent(new Event('input')); } true`);
+    await sleep(300);
+    check('Settings shows the wording control before any file exists', await js(`!!document.querySelector('#pw-tile') && document.querySelector('#pw-pick').textContent === 'Choose a wording file' && document.querySelector('#pw-clear').disabled && document.querySelector('#pw-status').textContent === 'No wording file. The app shows its own words.' && document.querySelector('#pw-file').accept.includes('.json')`));
+    check('settings search finds the wording control', await js(`{ const q = document.querySelector('#settings-search'); q.value = 'wording'; q.dispatchEvent(new Event('input')); } !document.querySelector('#pw-tile').hidden && getComputedStyle(document.querySelector('#pw-tile')).display !== 'none'`));
+    await js(`{ const q = document.querySelector('#settings-search'); q.value = ''; q.dispatchEvent(new Event('input')); } true`);
+    const pwDrop = (name, text, type) => js(`{ const dt = new DataTransfer(); ${JSON.stringify([].concat(name))}.forEach((n, i) => dt.items.add(new File([${JSON.stringify([].concat(text))}[i]], n, { type: ${JSON.stringify(type || 'application/json')} }))); document.querySelector('.content, main, body').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); } true`);
+    const pwPick = (text) => js(`{ const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(text)}], 'words.json', { type: 'application/json' })); const f = document.querySelector('#pw-file'); f.files = dt.files; f.dispatchEvent(new Event('change')); } true`);
+    await pwPick('{"schemaVersion":1,"entries":{"Store":"Shop floor","Store":"zebra-quux"}}');
+    await sleep(600);
+    check('a file with a repeated wording is refused with the reason and nothing changes', await js(`/was not used: The file lists the same wording twice\\. Nothing changed\\./.test(document.querySelector('#pw-status').textContent) && document.querySelector('#pw-status').classList.contains('bad') && document.querySelector('.rail-item[data-view=store]').textContent.includes('Store')`) && !pfs.existsSync(pwFile), await js(`document.querySelector('#pw-status').textContent`));
+    check('the refusal never repeats the file’s own words', !(await js(`document.querySelector('#pw-status').textContent + [...document.querySelectorAll('#toasts *')].map((n) => n.textContent).join(' ')`)).includes('zebra-quux'));
+    await pwDrop('notes.txt', 'hello', 'text/plain');
+    await sleep(500);
+    check('dropping a file that is not JSON is refused', await js(`/drop one \\.json file/.test(document.querySelector('#pw-status').textContent)`) && !pfs.existsSync(pwFile));
+    await pwDrop(['a.json', 'b.json'], ['{}', '{}']);
+    await sleep(500);
+    check('dropping two files at once is refused', await js(`/drop one \\.json file/.test(document.querySelector('#pw-status').textContent)`) && !pfs.existsSync(pwFile));
+    await pwDrop('big.json', '{"schemaVersion":1,"entries":{"a":"' + 'b'.repeat(270000) + '"}}');
+    await sleep(800);
+    check('a file over 256 KB is refused', await js(`/larger than 256 KB/.test(document.querySelector('#pw-status').textContent)`) && !pfs.existsSync(pwFile));
+    const pwGood = JSON.stringify({ schemaVersion: 1, entries: { 'private vocabulary': 'Test words', Store: 'Shop floor', Settings: 'Control room', 'Choose a wording file': 'Pick words' } });
+    await pwDrop('words.json', pwGood);
+    await sleep(700);
+    check('a dropped file applies at once: navigation, headings and buttons', await js(`document.querySelector('.rail-item[data-view=store]').textContent.includes('Shop floor') && document.querySelector('.rail-item[data-view=settings]').textContent.includes('Control room') && document.querySelector('#pw-pick').textContent === 'Replace the file'`), await js(`document.querySelector('.rail-item[data-view=store]').textContent`));
+    check('the celebration shows only the file’s headline and is announced politely', await js(`!document.querySelector('#pw-celebrate').hidden && document.querySelector('#pw-celebrate-head').textContent === 'Test words' && document.querySelector('#pw-live').textContent === 'Test words' && getComputedStyle(document.querySelector('#pw-celebrate')).pointerEvents === 'none'`));
+    check('the celebration never takes focus or the mouse', await js(`!document.querySelector('#pw-celebrate').contains(document.activeElement) && document.elementFromPoint(innerWidth / 2, innerHeight / 2) !== document.querySelector('#pw-celebrate-head')`));
+    check('the window title follows the wording', win.getTitle() === 'Lockbox Shop floor' && (await js(`document.title`)) === 'Lockbox Shop floor', win.getTitle());
+    check('the file is kept in the app data folder only after it passed', pfs.existsSync(pwFile) && JSON.parse(pfs.readFileSync(pwFile, 'utf8')).schemaVersion === 1);
+    check('status says how many replacements are in use', await js(`document.querySelector('#pw-status').textContent === 'Your wording file is applied: 4 replacements.' && !document.querySelector('#pw-clear').disabled`));
+    await sleep(4500);
+    check('the celebration leaves by itself after about three seconds', await js(`document.querySelector('#pw-celebrate').hidden`));
+    await js(`toast('Open the Store to install apps'); true`);
+    await sleep(300);
+    check('text that appears later uses the wording too', await js(`[...document.querySelectorAll('#toasts *')].some((n) => n.textContent === 'Open the Shop floor to install apps')`));
+    await js(`{ const b = document.createElement('button'); b.id = 'pw-probe'; b.title = 'Back to the Store'; b.setAttribute('aria-label', 'Settings and Store'); b.textContent = 'Store'; document.body.append(b); const c = document.createElement('code'); c.id = 'pw-code'; c.textContent = 'Store'; document.body.append(c); } true`);
+    await sleep(200);
+    check('tooltips and screen-reader names use the wording; code keeps its text', await js(`{ const b = document.querySelector('#pw-probe'); b.title === 'Back to the Shop floor' && b.getAttribute('aria-label') === 'Control room and Shop floor' && document.querySelector('#pw-code').textContent === 'Store'; }`));
+    await js(`{ const n = document.querySelector('#pw-probe'); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } true`);
+    win.webContents.copy();
+    await sleep(200);
+    check('copying shown text puts the app’s own words on the clipboard', require('electron').clipboard.readText() === 'Store', require('electron').clipboard.readText());
+    await js(`document.querySelector('#pw-probe').remove(); document.querySelector('#pw-code').remove(); getSelection().removeAllRanges(); true`);
+    check('notification records keep the original words', await js(`JSON.stringify(notes.list).includes('Open the Store to install apps') && !JSON.stringify(notes.list).includes('Shop floor')`));
+    await js(`setSetting({ language: 'yue' }); true`);
+    await sleep(500);
+    check('Cantonese status and wording work together', await js(`document.querySelector('#pw-status').textContent === '你嘅字眼檔用緊：4 個替換。'`), await js(`document.querySelector('#pw-status').textContent`));
+    await js(`setSetting({ language: 'en' }); true`);
+    await sleep(400);
+    win.webContents.reload();
+    await sleep(3500);
+    check('the wording survives a restart of the window', await js(`document.querySelector('.rail-item[data-view=store]').textContent.includes('Shop floor') && document.querySelector('#pw-status').textContent === 'Your wording file is applied: 4 replacements.'`));
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); setSetting({ motion: false }); true`);
+    await sleep(400);
+    await pwDrop('words.json', pwGood);
+    await sleep(400);
+    check('with motion off the celebration is a still notice that is fully visible', await js(`{ const h = getComputedStyle(document.querySelector('#pw-celebrate-head')); h.animationName === 'none' && h.opacity === '1' && !document.querySelector('#pw-celebrate').hidden; }`), await js(`{ const h = getComputedStyle(document.querySelector('#pw-celebrate-head')); h.animationName + ' ' + h.opacity; }`));
+    await js(`setSetting({ motion: true }); true`);
+    // Optional: a person's own wording file, given by path. Only counts and yes/no results are
+    // reported, so none of its words reach the test output.
+    if (process.env.LOCKBOX_E2E_WORDING_FILE) {
+      const realText = pfs.readFileSync(process.env.LOCKBOX_E2E_WORDING_FILE, 'utf8');
+      const realCount = require('../src/core/vocabulary').validate(realText).count;
+      const before = await js(`document.body.innerText.length + ':' + document.body.innerText.slice(0, 4000)`);
+      await js(`window.personalWording.importText(${JSON.stringify(realText)}, 'drop')`);
+      await sleep(900);
+      const after = await js(`document.body.innerText.length + ':' + document.body.innerText.slice(0, 4000)`);
+      check('a real personal wording file applies in full', await js(`document.querySelector('#pw-status').textContent === 'Your wording file is applied: ${realCount} replacements.' && !document.querySelector('#pw-celebrate').hidden`), `entries: ${realCount}`);
+      check('the real file changes words on screen', before !== after);
+      check('the real file never reaches the notification history', !JSON.stringify(await js(`notes.list`)).includes(Object.values(JSON.parse(realText).entries).find((v) => v.length > 6) || ' '));
+      await sleep(4200);
+    }
+    await js(`document.querySelector('#pw-clear').click(); true`);
+    await sleep(600);
+    check('clearing restores every original word at once and removes the file', await js(`document.querySelector('.rail-item[data-view=store]').textContent.includes('Store') && !document.querySelector('.rail-item[data-view=store]').textContent.includes('Shop floor') && document.querySelector('#pw-status').textContent === 'Cleared. The app shows its own words again.' && document.querySelector('#pw-clear').disabled`) && !pfs.existsSync(pwFile));
+    check('the window title is the shipped name again', win.getTitle() === 'Lockbox Store' && (await js(`document.title`)) === 'Lockbox Store', win.getTitle());
+    check('the command palette offers choosing and clearing the wording file', await js(`COMMANDS.some((p) => p[0].startsWith('Personal wording: choose')) && COMMANDS.some((p) => p[0].startsWith('Personal wording: clear'))`));
+    pfs.writeFileSync(pwFile, '{"schemaVersion":1,"entries":{"Store":');
+    win.webContents.reload();
+    await sleep(3500);
+    check('a damaged saved file is removed and the app keeps its own words', await js(`/could not be read, so it was removed/.test(document.querySelector('#pw-status').textContent) && document.querySelector('.rail-item[data-view=store]').textContent.includes('Store')`) && !pfs.existsSync(pwFile), await js(`document.querySelector('#pw-status').textContent`));
+    }
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

@@ -81,6 +81,12 @@ const BOARDS = [
     note: 'Settings, App name changes the name the app shows you in its window title, About, menus and messages. Reset brings back Lockbox Store in one action. Every rename and reset is first recorded as its own commit in a local history inside the app data folder, listed under Name history. The data folder, installer, updates and reports keep the shipped name.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividPhoneDisplayName.dc.html', screen: 'phone-display-name', page: 'phone', w: 390, h: 844, title: 'App name on a narrow phone window',
     note: 'At 390 px the name field takes the full width and both buttons are 44 px tall.\nTry: accent and dark Tweaks.' },
+  { file: 'VividPersonalWording.dc.html', screen: 'personal-wording', page: 'settings', title: "Personal wording: your own words for the words the app shows",
+    note: "Settings, Personal wording takes a JSON file of your own words, picked here or dropped anywhere on the window. The whole file is checked first and a refused file changes nothing. Once applied, navigation, headings, buttons, messages, tooltips and the window title use your words; Clear puts every original word back. The file stays on this computer. Example words only.\nTry: accent, dark and motion Tweaks." },
+  { file: 'VividPersonalWordingApplied.dc.html', screen: 'personal-wording-applied', page: 'settings', title: "Personal wording applied: the full-window headline",
+    note: "The moment a wording file applies: one headline across the window, taken from the file (or \"Personal wording applied\"), then gone after about three seconds. It never takes the mouse, keyboard or focus. Motion off gives a still notice for the same time.\nTry: motion Tweak for the still notice, accent for the colours." },
+  { file: 'VividPhonePersonalWording.dc.html', screen: 'phone-personal-wording', page: 'phone', w: 390, h: 844, title: "Personal wording on a narrow phone window",
+    note: "At 390 px the wording tile stacks and both buttons are 44 px tall; the navigation shows the example words.\nTry: accent and dark Tweaks." },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

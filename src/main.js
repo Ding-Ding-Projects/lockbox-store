@@ -22,11 +22,44 @@ const { createUpdater } = require('./core/updates');
 const { createBuildWatch } = require('./core/build-watch');
 const reminder = require('./core/reminder');
 const localGit = require('./core/local-git');
+const Vocabulary = require('./core/vocabulary');
 
 // The shipped name is the app's identity: its data folder, installer, package ids and update feed
 // derive from constants, never from the name the person chose to see. Diagnostics use it too.
 const SHIPPED_NAME = 'Lockbox Store';
 const historyDir = () => path.join(app.getPath('userData'), 'history.git');
+// Personal wording lives only in this file in the app's own data folder. It is never logged,
+// exported, synced or written to the name history.
+const vocabularyPath = () => path.join(app.getPath('userData'), 'personal-wording.json');
+let vocabulary = null; // { entries, count, headline, apply } once a valid file is in place
+let vocabularyCleared = false; // a stored file failed validation and was removed
+function loadVocabulary() {
+  if (vocabulary) return vocabulary;
+  let text;
+  try { text = fs.readFileSync(vocabularyPath(), 'utf8'); } catch { return null; }
+  const r = Vocabulary.validate(text);
+  if (!r.ok) { try { fs.unlinkSync(vocabularyPath()); } catch { /* already gone */ } vocabularyCleared = true; return null; }
+  vocabulary = { entries: r.entries, count: r.count, headline: r.headline, apply: Vocabulary.compile(r.entries) };
+  return vocabulary;
+}
+const worded = (s) => { const v = loadVocabulary(); return v ? v.apply(s) : s; };
+const vocabularyState = () => { const v = loadVocabulary(); const cleared = vocabularyCleared; vocabularyCleared = false; return v ? { loaded: true, count: v.count, headline: v.headline, entries: v.entries } : { loaded: false, cleared }; };
+// Native dialogs show the same words as the window: titles, labels and messages pass through
+// the personal wording on their way to Windows. File paths and file names are left alone.
+for (const fn of ['showOpenDialog', 'showSaveDialog', 'showMessageBox', 'showMessageBoxSync', 'showOpenDialogSync', 'showSaveDialogSync']) {
+  const orig = dialog[fn].bind(dialog);
+  dialog[fn] = (...args) => {
+    const i = args.length > 1 ? 1 : 0;
+    const o = args[i] && typeof args[i] === 'object' ? { ...args[i] } : args[i];
+    if (o && typeof o === 'object') {
+      for (const k of ['title', 'message', 'detail', 'buttonLabel', 'nameFieldLabel', 'checkboxLabel']) if (typeof o[k] === 'string') o[k] = worded(o[k]);
+      if (Array.isArray(o.buttons)) o.buttons = o.buttons.map((b) => (typeof b === 'string' ? worded(b) : b));
+      if (Array.isArray(o.filters)) o.filters = o.filters.map((x) => ({ ...x, name: worded(x.name) }));
+      args[i] = o;
+    }
+    return orig(...args);
+  };
+}
 const HISTORY_AUTHOR = { name: SHIPPED_NAME, email: 'history@lockbox-store.local' };
 function cleanDisplayName(v) {
   const n = String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
@@ -273,7 +306,7 @@ function registerIpc() {
     const st = { ...readJson(settingsPath(), {}), displayName: next };
     await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
     await fsp.writeFile(settingsPath(), JSON.stringify(st, null, 2));
-    if (win && !win.isDestroyed()) win.setTitle(shownName());
+    if (win && !win.isDestroyed()) win.setTitle(worded(shownName()));
     return { name: next, shown: next || SHIPPED_NAME, shipped: SHIPPED_NAME, commit, message };
   });
   handle('display-name:history', async () => {
@@ -283,6 +316,36 @@ function registerIpc() {
       try { n = JSON.parse(c.files['display-name.json'] || '{}').name || ''; } catch { /* unreadable entry */ }
       return { sha: c.sha, time: c.time, message: c.message, name: n };
     });
+  });
+  // Personal wording: the window sends the text of a file the person picked or dropped. It is
+  // checked in full first; a refused file changes nothing and its contents are never repeated.
+  handle('vocabulary:get', async () => vocabularyState());
+  handle('vocabulary:import', async ({ text }) => {
+    const r = Vocabulary.validate(text);
+    if (!r.ok) { const e = new Error(Vocabulary.message(r.code, loadSettings().language)); e.code = r.code; throw e; }
+    await fsp.mkdir(path.dirname(vocabularyPath()), { recursive: true });
+    const tmp = vocabularyPath() + '.tmp';
+    await fsp.writeFile(tmp, text.charCodeAt(0) === 0xfeff ? text.slice(1) : text, 'utf8');
+    await fsp.rename(tmp, vocabularyPath());
+    vocabulary = { entries: r.entries, count: r.count, headline: r.headline, apply: Vocabulary.compile(r.entries) };
+    if (win && !win.isDestroyed()) win.setTitle(worded(shownName()));
+    return vocabularyState();
+  });
+  handle('vocabulary:clear', async () => {
+    vocabulary = null;
+    await fsp.rm(vocabularyPath(), { force: true });
+    if (win && !win.isDestroyed()) win.setTitle(shownName());
+    return vocabularyState();
+  });
+  // Short Windows system sounds for the wording file: tada when it applies, the default beep
+  // when it is refused. Only these two names are read, and only from the Windows media folder.
+  handle('sound:system', async ({ name }) => {
+    const files = { applied: ['tada.wav'], refused: ['Windows Background.wav', 'Windows Ding.wav'] }[name];
+    if (!files || process.platform !== 'win32') return null;
+    for (const f of files) {
+      try { return (await fsp.readFile(path.join(process.env.WINDIR || 'C:\\Windows', 'Media', f))).toString('base64'); } catch { /* try the next one */ }
+    }
+    return null;
   });
   handle('settings:set', async (patch) => {
     const next = await saveSettings(patch);
@@ -340,7 +403,7 @@ function registerIpc() {
     });
     await recordInstall(entry, result).catch(() => {});
     if (Notification.isSupported()) {
-      new Notification({ title: result.ok ? `${entry.name} installed` : `${entry.name} did not install`, body: `Exit code ${result.exitCode}`, silent: true }).show();
+      new Notification({ title: worded(result.ok ? `${entry.name} installed` : `${entry.name} did not install`), body: worded(`Exit code ${result.exitCode}`), silent: true }).show();
     }
     return result;
   });
@@ -846,6 +909,10 @@ async function captureAll(dir) {
     // earlier screen still shows the shipped name.
     ['display-name', `window.__capture('display-name')`, null, 2500],
     ['phone-display-name', `window.__capture('display-name')`, [390, 844], 2500],
+    // Personal wording with neutral example words, after every other screen for the same reason.
+    ['personal-wording', `window.__capture('personal-wording')`, null, 2500],
+    ['personal-wording-applied', `window.__capture('personal-wording-applied')`, null, 1400],
+    ['phone-personal-wording', `window.__capture('personal-wording')`, [390, 844], 2500],
   ];
   // LOCKBOX_CAPTURE_ONLY=name1,name2 refreshes just those captures.
   const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);

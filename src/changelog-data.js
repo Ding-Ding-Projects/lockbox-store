@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "8de22948d0dde29d4096fddc59ac5c467dbdde7b",
+  "generatedFrom": "1f93489d1cb2715591246af93279e7dd4fae5e60",
   "versions": [
+    {
+      "version": "next",
+      "tag": "",
+      "released": "",
+      "dateSource": "none",
+      "entries": [
+        {
+          "sha": "1f93489d1cb2715591246af93279e7dd4fae5e60",
+          "date": "2026-12-07T10:52:34-05:00",
+          "category": "changed",
+          "en": "Rename the app from Settings, with a Git history of every name",
+          "yue": "改個名都要有家譜。"
+        }
+      ]
+    },
     {
       "version": "0.2.22",
       "tag": "v0.2.22",

@@ -1265,6 +1265,42 @@ dialog.cl-dlg[open] { display: flex; }
 .dn-empty { color: var(--muted); }
 @media (max-width: 560px) { .dn-row input { max-width: none; flex-basis: 100%; } .dn-row .btn { min-height: 44px; } }
 
+/* ---------- Personal wording ---------- */
+.pw-tile .pw-body { flex: 1 1 100%; min-width: 0; }
+.pw-row { gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.pw-status { margin: 6px 0 0; min-height: 1.2em; font-size: 12px; color: var(--muted); }
+.pw-status.bad { color: var(--error); }
+/* The "applied" moment: a full-window glow and one big headline. It never takes the mouse,
+   the keyboard or focus, and leaves by itself after about three seconds. */
+.pw-celebrate { position: absolute; inset: 0; z-index: 9000; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+.pw-celebrate[hidden] { display: none; }
+.pw-glow { position: absolute; inset: -20%; background:
+  radial-gradient(40% 35% at 50% 50%, hsl(var(--hue) 90% 60% / .45), transparent 70%),
+  conic-gradient(from 0deg at 50% 50%, hsl(var(--hue) 90% 60% / .18), hsl(calc(var(--hue) + 80) 90% 60% / .18), hsl(calc(var(--hue) + 160) 90% 60% / .18), hsl(var(--hue) 90% 60% / .18));
+  filter: blur(30px); opacity: 0; }
+.pw-celebrate-head { position: relative; max-width: min(90vw, 1100px); padding: 0 24px; text-align: center; overflow-wrap: anywhere;
+  font-size: clamp(40px, 9vw, 120px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em;
+  background: linear-gradient(120deg, hsl(var(--hue) 95% 65%), hsl(calc(var(--hue) + 70) 95% 62%), hsl(calc(var(--hue) + 140) 95% 60%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 10px 40px hsl(var(--hue) 90% 50% / .45)); opacity: 0; }
+.pw-celebrate.in .pw-glow { animation: pw-glow-in .7s ease-out forwards, pw-spin 6s linear infinite; }
+.pw-celebrate.in .pw-celebrate-head { animation: pw-head-in .8s var(--vv-spring) forwards; }
+.pw-celebrate.out .pw-glow { animation: pw-fade-out .6s ease-in forwards; }
+.pw-celebrate.out .pw-celebrate-head { animation: pw-head-out .6s ease-in forwards; }
+@keyframes pw-glow-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes pw-spin { to { rotate: 360deg; } }
+@keyframes pw-head-in { 0% { opacity: 0; transform: scale(.4) translateY(30px); filter: blur(12px); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 10px 40px hsl(var(--hue) 90% 50% / .45)); } }
+@keyframes pw-head-out { to { opacity: 0; transform: scale(1.15) translateY(-20px); filter: blur(10px); } }
+@keyframes pw-fade-out { to { opacity: 0; } }
+@keyframes pw-fade-in { to { opacity: 1; } }
+/* Motion off or reduced motion: every animation is stopped app-wide, so the headline is a static
+   notice instead, shown and removed at the same times. */
+.lbs[data-motion="off"] .pw-celebrate.in:not(.out) .pw-glow, .lbs[data-motion="off"] .pw-celebrate.in:not(.out) .pw-celebrate-head { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pw-celebrate.in:not(.out) .pw-glow, .pw-celebrate.in:not(.out) .pw-celebrate-head { opacity: 1; } }
+
+/* The screen-reader line sits outside the page flow so it never adds a scrollbar. */
+#pw-live { position: fixed; top: 0; left: 0; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }

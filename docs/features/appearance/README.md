@@ -5,5 +5,6 @@
 - [Accent colour, colour picker and rainbow](accent-colour.md)
 - [Visual layer: aurora, glass and motion](visual-layer.md)
 - [Clean-up reminder](clean-up-reminder.md)
+- [Personal wording](personal-wording.md)
 - **Theme:** follow Windows, or choose light or dark. Every colour in the app is derived from the accent, in both themes.
 - **Motion:** page changes, ripples, list entrances and switches animate. Turning Motion off, or Windows reduced motion, stops every animation.

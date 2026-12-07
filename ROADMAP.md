@@ -67,6 +67,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [ ] Changelog viewer: follow the joke-level sliders once they exist
 - [x] Rename the app: App name in Settings, every screen and the window title, reset, local Git history of every rename
 - [ ] Rename the app: password-protected history manager (search, compare, restore, retention, export)
+- [x] Personal wording: JSON file picked in Settings or dropped on the window, validated in full, applied to every shown word, cleared in one action
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

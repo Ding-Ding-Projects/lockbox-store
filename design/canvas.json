@@ -529,6 +529,30 @@
       "w": 390,
       "x": 8520,
       "y": 0
+    },
+    "VividPersonalWording.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Personal wording: your own words for the words the app shows",
+      "w": 1360,
+      "x": 6360,
+      "y": 0
+    },
+    "VividPersonalWordingApplied.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Personal wording applied: the full-window headline",
+      "w": 1360,
+      "x": 8200,
+      "y": 0
+    },
+    "VividPhonePersonalWording.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Personal wording on a narrow phone window",
+      "w": 390,
+      "x": 9390,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -613,7 +637,10 @@
     "sticky-vividchangelogcalendar",
     "sticky-vividphonechangelog",
     "sticky-vividdisplayname",
-    "sticky-vividphonedisplayname"
+    "sticky-vividphonedisplayname",
+    "sticky-vividpersonalwording",
+    "sticky-vividpersonalwordingapplied",
+    "sticky-vividphonepersonalwording"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1203,6 +1230,30 @@
       "w": 320,
       "x": 8950,
       "y": 0
+    },
+    "sticky-vividpersonalwording": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Settings, Personal wording takes a JSON file of your own words, picked here or dropped anywhere on the window. The whole file is checked first and a refused file changes nothing. Once applied, navigation, headings, buttons, messages, tooltips and the window title use your words; Clear puts every original word back. The file stays on this computer. Example words only.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7760,
+      "y": 0
+    },
+    "sticky-vividpersonalwordingapplied": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "The moment a wording file applies: one headline across the window, taken from the file (or \"Personal wording applied\"), then gone after about three seconds. It never takes the mouse, keyboard or focus. Motion off gives a still notice for the same time.\nTry: motion Tweak for the still notice, accent for the colours.",
+      "w": 320,
+      "x": 9600,
+      "y": 0
+    },
+    "sticky-vividphonepersonalwording": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the wording tile stacks and both buttons are 44 px tall; the navigation shows the example words.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 9820,
+      "y": 0
     }
   },
   "order": [
@@ -1271,7 +1322,10 @@
     "VividChangelogCalendar.dc.html",
     "VividPhoneChangelog.dc.html",
     "VividDisplayName.dc.html",
-    "VividPhoneDisplayName.dc.html"
+    "VividPhoneDisplayName.dc.html",
+    "VividPersonalWording.dc.html",
+    "VividPersonalWordingApplied.dc.html",
+    "VividPhonePersonalWording.dc.html"
   ],
   "pages": [
     {

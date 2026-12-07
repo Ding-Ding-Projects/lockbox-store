@@ -299,6 +299,7 @@
           <div class="setting" data-keywords="update updates version restart 更新 版本"><div><h3 data-i18n="autoUpdate">Automatic updates</h3><p data-i18n="autoUpdateHelp">Download new versions in the background. They apply when you restart the app.</p><p class="update-status" id="update-status" role="status" aria-live="polite"></p><div class="row"><button class="btn tonal" id="update-check" data-i18n="updateCheck">Check now</button><button class="btn filled" id="update-restart" hidden data-i18n="updateRestart">Restart to update</button></div></div><input type="checkbox" id="s-autoupdate" class="switch"></div>
           <div class="setting" id="s-remind-tile" data-keywords="clean mess reminder tidy brother 執嘢 提醒 執咗"><div><h3 data-i18n="remindSetting">Clean-up reminder</h3><p data-i18n="remindHelp">A small note asks "Did you clean the mess yet?" at most once every few hours.</p><p class="remind-why" data-i18n="remindWhy">Your brother's expectations are sky high. Even an atom growing wrong will start a war!</p><div class="row"><label class="inline-field"><span data-i18n="remindEvery">Every</span> <select id="s-remind-hours" aria-label="Clean-up reminder interval"></select></label><button class="btn text" id="s-remind-reset" data-i18n="resetOne">Reset</button></div></div><input type="checkbox" id="s-remind" class="switch" aria-label="Clean-up reminder"></div>
           <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名"><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you.</p><div class="row dn-row"><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg"><button class="btn tonal" id="dn-save" type="button">Save name</button><button class="btn text" id="dn-reset" type="button">Reset</button></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite"></p><details class="dn-hist" id="dn-hist"><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help"></p><ol class="dn-list" id="dn-list"></ol></details></div></div>
+          <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼"><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><button class="btn tonal" id="pw-pick" type="button">Choose a wording file</button><button class="btn text" id="pw-clear" type="button" disabled>Clear</button></div><p class="pw-status" id="pw-status" role="status" aria-live="polite"></p></div></div>
           <div class="setting" id="cl-tile" data-keywords="about version changelog what's new release notes history 關於 版本 更新內容"><div><h3 data-i18n="clSetting">About and what's new</h3><p id="cl-tile-help">Lockbox Store. Every released version and what changed in it.</p></div><button class="btn tonal" id="cl-open" type="button" data-i18n="clOpen">What's new</button></div>
           <div class="setting setting-wide cs-tile" id="cs-tile" data-keywords="update coming soon build progress github console log job step 即將更新 建置 進度"><div><h3 data-i18n="csSetting">Builds on the way</h3><p data-i18n="csSettingHelp">Show the next version while it is being built, read from the public build record. It never installs anything.</p></div><input type="checkbox" id="s-buildwatch" class="switch" aria-labelledby="cs-setting-label"><span class="sr-only" id="cs-setting-label" data-i18n="csSetting">Builds on the way</span><p class="sr-only" id="cs-live" role="status" aria-live="polite"></p><div class="cs" id="cs-block" hidden></div></div>
           <div class="setting" data-keywords="keep files installer cache 保留"><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
@@ -550,9 +551,13 @@
     <ul class="nc-list" id="nc-list" aria-label="Notifications"></ul>
   </aside>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="pw-celebrate" id="pw-celebrate" hidden aria-hidden="true" data-literal><div class="pw-glow"></div><div class="pw-celebrate-head" id="pw-celebrate-head"></div></div>
+  <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal></p>
   <script src="../core/install-options.js"></script>
   <script src="regex.js"></script>
   <script src="i18n.js"></script>
+  <script src="../core/vocabulary.js"></script>
+  <script src="wording.js"></script>
   <script src="../core/accent.js"></script>
   <script src="appearance.js"></script>
   <script src="superconfirm.js"></script>
@@ -564,6 +569,7 @@
   <script src="comingsoon.js"></script>
   <script src="changelog.js"></script>
   <script src="displayname.js"></script>
+  <script src="personalwording.js"></script>
   <script src="menus.js"></script>
   <script src="vivid.js"></script>
   <script src="site-builder.js"></script>

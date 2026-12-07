@@ -112,8 +112,10 @@ ContextMenu.addProvider((target) => {
 
 // Any element: copy its text, and the per-element tools.
 ContextMenu.addProvider((target) => {
-  const sel = String(window.getSelection() || '').trim();
-  const text = (target.closest('button, a, li, td, th, h1, h2, h3, h4, p, label, strong, span, code, pre, kbd') || target).textContent.trim().replace(/\s+/g, ' ').slice(0, 2000);
+  // Copies keep the app's own words even when personal wording is shown.
+  const sel = (window.wording ? window.wording.selectionText(window.getSelection()) : String(window.getSelection() || '')).trim();
+  const owner = target.closest('button, a, li, td, th, h1, h2, h3, h4, p, label, strong, span, code, pre, kbd') || target;
+  const text = (window.wording ? window.wording.originalText(owner) : owner.textContent).trim().replace(/\s+/g, ' ').slice(0, 2000);
   const rows = [];
   if (sel) rows.push({ label: t('cmCopySelection'), shortcut: 'copy', run: () => copy(sel) });
   if (text && !inField(target)) rows.push({ label: t('cmCopyText'), run: () => copy(text) });

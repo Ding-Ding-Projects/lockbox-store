@@ -214,7 +214,7 @@
   $('#cl-copy').addEventListener('click', async () => {
     const sel = window.getSelection();
     const inList = sel && !sel.isCollapsed && list.contains(sel.anchorNode) && list.contains(sel.focusNode);
-    const text = inList ? sel.toString() : C.toText(state.view, exportOpts());
+    const text = inList ? (window.wording ? window.wording.selectionText(sel) : sel.toString()) : C.toText(state.view, exportOpts());
     try {
       await api.copyText(text);
       toast(inList ? t('clCopiedSel') : tf('clCopiedView', { n: state.view.count }));
