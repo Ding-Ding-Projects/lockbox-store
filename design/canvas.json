@@ -194,6 +194,14 @@
       "h": 1100,
       "title": "Options builder: every documented switch for this installer type",
       "page": "builder"
+    },
+    "SecondDestination.dc.html": {
+      "x": 2000,
+      "y": 1600,
+      "w": 1440,
+      "h": 1100,
+      "title": "Second destination: encrypted copies in a private GitHub repository",
+      "page": "settings"
     }
   },
   "createdOnFiles": {
@@ -445,6 +453,14 @@
       "fill": "yellow",
       "page": "builder",
       "text": "The detected installer type opens its own options: switches, choices and fields for the switches it documents (Inno Setup, NSIS, MSI, WiX Burn, InstallShield, Advanced Installer, Squirrel). Each change rewrites the argument chips; unknown arguments are kept. The vendor switch form adds anything else, like skipping prerequisites, in the style the vendor uses.\nTry: the motion Tweak stills the switch spring."
+    },
+    "sticky-seconddestination": {
+      "x": 3520,
+      "y": 1600,
+      "w": 320,
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Sign in with the GitHub CLI, check or create a private repository (private, writable and with one commit is required), then turn it on. Publishing copies the same encrypted layer in parts; Copy everything now brings older packages over. Installs fall back to it when the registry copy is missing.\nTry: the motion Tweak stills the step rise and the progress grow."
     }
   },
   "order": [

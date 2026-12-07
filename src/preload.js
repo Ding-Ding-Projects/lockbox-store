@@ -39,6 +39,13 @@ contextBridge.exposeInMainWorld('lockbox', {
   createCatalog: (input) => invoke('catalog:create', input),
   onCreateProgress: (fn) => on('create:progress', fn),
   openExternal: (url) => invoke('shell:open-external', { url }),
+  lfsStatus: () => invoke('lfs:status'),
+  lfsSignIn: () => invoke('lfs:signin'),
+  lfsCheck: (repository) => invoke('lfs:check', { repository }),
+  lfsCreate: (repository) => invoke('lfs:create', { repository }),
+  lfsSave: (input) => invoke('lfs:save', input),
+  lfsCopyAll: (input) => invoke('lfs:copy-all', input),
+  onLfsProgress: (fn) => on('lfs:progress', fn),
   onInstallProgress: (fn) => on('install:progress', fn),
   onPublishProgress: (fn) => on('publish:progress', fn),
 });

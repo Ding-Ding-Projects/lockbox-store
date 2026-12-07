@@ -266,6 +266,7 @@ async function doInstall(p) {
     if (ev.stage === 'download') markStage(stages, 'download', `${fmtBytes(ev.done)} of ${fmtBytes(ev.total)} · ${fmtMs(Date.now() - start)}`, ev.total ? ev.done / ev.total : null);
     else if (ev.stage === 'run') markStage(stages, 'run', ev.command, null);
     else if (ev.stage === 'cleanup') markStage(stages, 'cleanup', '', 1);
+    else if (ev.stage === 'source') markStage(stages, 'download', 'from the second destination', null);
   });
   try {
     const r = await call(api.install({ entry: p }));
@@ -276,6 +277,7 @@ async function doInstall(p) {
       ['Exit code', String(r.exitCode)],
       ['Time taken', fmtMs(r.totalMs ?? r.elapsedMs)],
       ['Finished', clock()],
+      r.source === 'cheaplfs' ? ['Downloaded from', 'Second destination (the registry copy was missing or unreachable, or you chose this copy first)'] : null,
       r.rebootRequired ? ['Note', 'The installer says a restart is needed to finish. Restart when you are ready.'] : null,
       r.keptAt ? ['Installer files kept at', r.keptAt] : null,
     ], r.ok ? null : r.outputTail, r.ok ? '' : (r.cancelled ? 'Administrator consent was cancelled, so nothing was installed. Choose Install again and accept the Windows prompt.' : r.error || 'Check the exit code in the installer vendor documentation, or try the command with different arguments in the Builder.'));
@@ -617,13 +619,15 @@ pathRow.addEventListener('drop', (e) => {
 });
 
 const PUBLISH_STAGES = [['catalog-check', 'Check catalog password'], ['pack', 'Pack files'], ['encrypt', 'Encrypt'], ['upload', 'Upload'], ['catalog', 'Update catalog']];
+const MIRROR_STAGE = ['mirror', 'Copy to second destination'];
 $('#builder-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('#b-err').textContent = '';
   const btn = $('#b-publish');
   btn.disabled = true;
   const stages = $('#b-stages');
-  stageList(stages, PUBLISH_STAGES);
+  const mirrorOn = Boolean(state.settings.lfsEnabled);
+  stageList(stages, mirrorOn ? [...PUBLISH_STAGES.slice(0, 4), MIRROR_STAGE, PUBLISH_STAGES[4]] : PUBLISH_STAGES);
   const start = Date.now();
   const off = api.onPublishProgress((ev) => {
     if (ev.stage === 'digest') return markStage(stages, 'encrypt', 'checking digest', 1);
@@ -656,7 +660,11 @@ $('#builder-form').addEventListener('submit', async (e) => {
       ['Repository', input.repository], ['Upload size', fmtBytes(out.entry.size)], ['Files', String(out.entry.fileCount)],
       ['Time taken', fmtMs(Date.now() - start)], ['Finished', clock()],
       out.entry.commandInPackage ? null : ['Note', `"${out.entry.command}" is not a file in the folder, so it will run as a program on the target computer.`],
+      out.entry.mirror ? ['Second destination', `${out.entry.mirror.repository} · ${out.entry.mirror.parts.length} part(s), verified`] : null,
+      out.mirrorError ? ['Second destination', `Not copied: ${out.mirrorError} Use Copy everything now in Settings to try again.`] : null,
+      out.catalogMirrorError ? ['Catalog copy', `Not updated: ${out.catalogMirrorError}`] : null,
     ]);
+    if (out.mirrorError) toast(`The package is in the registry, but the copy to the second destination did not finish: ${out.mirrorError}`, 'error');
     await refreshSettings();
   } catch (err) {
     $('#b-err').textContent = err.message;
@@ -1113,6 +1121,87 @@ $('#si-use').addEventListener('click', () => checkSignIn(true));
 $('#si-check').addEventListener('click', () => checkSignIn(false));
 $('#si-close').addEventListener('click', () => $('#signin-dlg').close());
 $('#si-make-token').addEventListener('click', () => api.openExternal(TOKEN_URL));
+
+// ---------- second destination (Cheap LFS) ----------
+const lfs = { status: null, facts: null };
+const GH_CLI_URL = 'https://cli.github.com/';
+function lfsFacts(f) {
+  const item = (ok, text) => el('li', { class: ok ? 'ok' : 'bad' }, el('span', { class: 'verdict-ico', 'aria-hidden': 'true' }, ok ? '✓' : '✕'), text);
+  $('#lfs-facts').replaceChildren(
+    item(f.isPrivate, f.isPrivate ? t('lfsPrivate') : t('lfsPublic')),
+    item(f.writable, f.writable ? t('lfsWritable') : t('lfsNotWritable')),
+    item(Boolean(f.defaultBranch), f.defaultBranch ? tf('lfsHasCommit', { branch: f.defaultBranch }) : t('lfsNoCommit')),
+  );
+}
+async function lfsRefresh() {
+  $('#lfs-who').textContent = t('checking');
+  try {
+    lfs.status = await call(api.lfsStatus());
+  } catch (err) { lfs.status = { ghFound: true, signedIn: false }; $('#lfs-err').textContent = err.message; }
+  const s = lfs.status;
+  $('#lfs-get-gh').hidden = s.ghFound;
+  $('#lfs-signin').hidden = !s.ghFound;
+  $('#lfs-av').textContent = s.signedIn ? s.login.slice(0, 1).toUpperCase() : '?';
+  $('#lfs-who').textContent = !s.ghFound ? t('lfsNoGh') : s.signedIn ? tf('lfsSignedIn', { user: s.login }) : t('lfsSignedOut');
+  $('#lfs-who-row').classList.toggle('is-in', Boolean(s.signedIn));
+  if (s.settings) {
+    if (!$('#lfs-repo').value) $('#lfs-repo').value = s.settings.lfsRepository || (s.login ? `${s.login}/lockbox-vault` : '');
+    $('#lfs-enabled').checked = Boolean(s.settings.lfsEnabled);
+    $('#lfs-prefer').checked = Boolean(s.settings.lfsPrefer);
+  }
+  $('#lfs-copy').disabled = !(s.settings && s.settings.lfsEnabled);
+}
+async function openLfs() {
+  $('#lfs-err').textContent = '';
+  $('#lfs-facts').replaceChildren();
+  $('#lfs-results').replaceChildren();
+  $('#lfs-progress').hidden = true;
+  $('#lfs-repo').value = '';
+  $('#lfs-dlg').showModal();
+  await lfsRefresh();
+}
+async function lfsDo(btn, fn) {
+  $('#lfs-err').textContent = '';
+  btn.disabled = true;
+  try { return await fn(); } catch (err) { $('#lfs-err').textContent = err.message; toast(err.message, 'error'); return null; } finally { btn.disabled = false; }
+}
+$('#s-lfs').addEventListener('click', openLfs);
+$('#lfs-close').addEventListener('click', () => $('#lfs-dlg').close());
+$('#lfs-get-gh').addEventListener('click', () => api.openExternal(GH_CLI_URL));
+$('#lfs-signin').addEventListener('click', () => lfsDo($('#lfs-signin'), async () => { await call(api.lfsSignIn()); toast(t('lfsSignInStarted')); }));
+$('#lfs-recheck').addEventListener('click', () => lfsDo($('#lfs-recheck'), lfsRefresh));
+$('#lfs-check').addEventListener('click', () => lfsDo($('#lfs-check'), async () => { lfsFacts(await call(api.lfsCheck($('#lfs-repo').value.trim()))); }));
+$('#lfs-create').addEventListener('click', () => lfsDo($('#lfs-create'), async () => {
+  const repo = $('#lfs-repo').value.trim();
+  if (!confirm(tf('lfsCreateConfirm', { repo }))) return;
+  const r = await call(api.lfsCreate(repo));
+  toast(r.created ? tf('lfsCreated', { repo: r.repository }) : tf('lfsExisted', { repo: r.repository }), 'success');
+  lfsFacts(await call(api.lfsCheck(repo)));
+}));
+$('#lfs-save').addEventListener('click', () => lfsDo($('#lfs-save'), async () => {
+  await call(api.lfsSave({ enabled: $('#lfs-enabled').checked, repository: $('#lfs-repo').value.trim(), prefer: $('#lfs-prefer').checked }));
+  await refreshSettings();
+  toast($('#lfs-enabled').checked ? t('lfsOn') : t('lfsOff'), 'success');
+  await lfsRefresh();
+}));
+$('#lfs-copy').addEventListener('click', () => lfsDo($('#lfs-copy'), async () => {
+  $('#lfs-progress').hidden = false;
+  $('#lfs-bar').style.width = '0%';
+  $('#lfs-results').replaceChildren();
+  const off = api.onLfsProgress((ev) => {
+    const frac = ev.total ? ev.done / ev.total : 0;
+    $('#lfs-bar').style.width = `${Math.round(frac * 100)}%`;
+    $('#lfs-ptext').textContent = `${ev.name || ''} · ${fmtBytes(ev.done)} of ${fmtBytes(ev.total)}`;
+  });
+  try {
+    const out = await call(api.lfsCopyAll({}));
+    state.catalog = out.catalog;
+    $('#lfs-bar').style.width = '100%';
+    $('#lfs-ptext').textContent = tf('lfsCopyDone', { copied: out.results.filter((r) => r.state === 'copied').length, already: out.results.filter((r) => r.state === 'already').length, failed: out.results.filter((r) => r.state === 'failed').length });
+    $('#lfs-results').replaceChildren(...out.results.map((r) => el('li', { class: r.state }, el('strong', {}, r.name), ' ', r.state === 'failed' ? r.error : t(`lfsState_${r.state}`))));
+    if (out.catalogMirrorError) toast(tf('lfsCatalogFailed', { error: out.catalogMirrorError }), 'error');
+  } finally { off(); }
+}));
 
 // ---------- repository picker ----------
 const rp = { target: null, registry: '', data: null, tab: 'all', chosen: '', access: new Map() };

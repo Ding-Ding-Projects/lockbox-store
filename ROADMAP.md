@@ -27,6 +27,11 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Store: select several packages, install as a queue, download only
 - [x] Store: Installed and Updates tabs with Update all and local install history
 - [ ] Full Cantonese coverage of dynamic messages (static labels are translated)
+- [x] Visual builder: file cards with installer detection, argument chips, a Test run with live output and verdict
+- [x] Options builder for each installer type (Inno Setup, NSIS, MSI, WiX Burn, InstallShield, Advanced Installer, Squirrel) plus vendor switches
+- [x] Docker quick sign-in, assisted catalog creation and a repository picker
+- [x] Second destination: encrypted copies of packages and the catalog as release files in a verified private GitHub repository, with install fallback (unit and end-to-end tests against a local stand-in)
+- [ ] Second destination verified against the real GitHub service
 
 ## Phase 3: delivery
 

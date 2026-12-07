@@ -14,6 +14,8 @@ const dockerAuth = require('./core/docker-auth');
 const { detectInstaller } = require('./core/detect');
 const { runInstaller } = require('./core/runner');
 const { listTree } = require('./core/tar');
+const cheapLfs = require('./core/cheap-lfs');
+const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
   language: 'en',
@@ -29,6 +31,10 @@ const DEFAULTS = {
   workFolder: '',
   onboarded: false,
   recentRepos: [],
+  lfsEnabled: false,
+  lfsRepository: '',
+  lfsPrefix: '',
+  lfsPrefer: false,
 };
 
 let win;
@@ -115,6 +121,46 @@ function catalogPassword(input) {
   return pw;
 }
 
+// Second destination (Cheap LFS). The GitHub token comes from the GitHub CLI
+// sign-in on this computer, is kept only in this process, and is never sent
+// to the window or written anywhere.
+let ghToken = { value: '', at: 0 };
+function runGh(args, timeout = 15000) {
+  return new Promise((resolve) => {
+    execFile('gh', args, { timeout, windowsHide: true, env: { ...process.env, GH_PROMPT_DISABLED: '1' } }, (err, stdout, stderr) => {
+      resolve({ code: err ? (typeof err.code === 'number' ? err.code : -1) : 0, missing: err?.code === 'ENOENT', out: String(stdout || '').trim(), err: String(stderr || '').trim() });
+    });
+  });
+}
+async function githubToken() {
+  if (process.env.LOCKBOX_E2E === '1' && process.env.LOCKBOX_GH_TOKEN) return process.env.LOCKBOX_GH_TOKEN;
+  if (ghToken.value && Date.now() - ghToken.at < 10 * 60 * 1000) return ghToken.value;
+  const r = await runGh(['auth', 'token', '--hostname', 'github.com']);
+  ghToken = { value: r.code === 0 ? r.out : '', at: Date.now() };
+  return ghToken.value;
+}
+function lfsFetch() {
+  // End-to-end runs point the client at a local stand-in.
+  const base = process.env.LOCKBOX_E2E === '1' && process.env.LOCKBOX_GH_BASE;
+  if (!base) return globalThis.fetch;
+  return (url, opts) => globalThis.fetch(url.replace('https://api.github.com', base).replace('https://uploads.github.com', `${base}/__uploads`), opts);
+}
+function lfsClient(st = loadSettings(), repository = st.lfsRepository) {
+  return cheapLfs.createClient({ repository, prefix: st.lfsPrefix || 'lbx-unset', token: githubToken, fetchImpl: lfsFetch() });
+}
+function mirrorOption() {
+  const st = loadSettings();
+  if (!st.lfsEnabled || !st.lfsRepository || !st.lfsPrefix) return null;
+  return { lfs: lfsClient(st), prefer: st.lfsPrefer };
+}
+// Keeps the encrypted catalog copy current after any catalog change. A failure
+// is reported, never hidden, and never undoes the registry change.
+async function syncMirrorCatalog(password, catalog) {
+  const m = mirrorOption();
+  if (!m || !catalog) return null;
+  try { await lockbox.syncCatalogMirror({ lfs: m.lfs, password, catalog }); return null; } catch (err) { return err.message; }
+}
+
 function errorShape(err) {
   return { message: err.message, code: err.code || 'ERROR', status: err.status || null };
 }
@@ -142,7 +188,16 @@ function registerIpc() {
     const repo = input.repository || st.repository;
     if (!repo) throw new Error('Choose a catalog repository first, for example yourname/catalog.');
     const pw = catalogPassword(input);
-    const catalog = await lockbox.readCatalog(client('pull', input), repo, pw);
+    let catalog;
+    try {
+      catalog = await lockbox.readCatalog(client('pull', input), repo, pw);
+    } catch (err) {
+      const m = mirrorOption();
+      if (!m || err.code === 'LBX_WRONG_PASSWORD' || err.status === 401 || err.status === 403) throw err;
+      catalog = await lockbox.readCatalogMirror({ lfs: m.lfs, password: pw });
+      if (!catalog) throw err;
+      catalog = { ...catalog, source: 'cheaplfs', registryError: err.message };
+    }
     session.password = pw;
     if (input.remember) await saveSecret('catalogPassword', pw);
     if (catalog) await rememberRepo(input.registry || st.registry, repo);
@@ -156,7 +211,7 @@ function registerIpc() {
     const repo = repository || st.repository;
     const workRoot = st.workFolder || path.join(os.tmpdir(), 'lockbox-install');
     const result = await lockbox.installPackage({
-      client: client('pull'), repo, password: catalogPassword({}), entry, workRoot, keepFiles: st.keepFiles,
+      client: client('pull'), repo, password: catalogPassword({}), entry, workRoot, keepFiles: st.keepFiles, mirror: mirrorOption(),
       onProgress: (p) => send('install:progress', { id: entry.id, ...p }),
     });
     await recordInstall(entry, result).catch(() => {});
@@ -174,7 +229,7 @@ function registerIpc() {
       dest = r.filePaths[0];
     }
     return lockbox.savePackage({
-      client: client('pull'), repo: loadSettings().repository, password: catalogPassword({}), entry, destDir: dest,
+      client: client('pull'), repo: loadSettings().repository, password: catalogPassword({}), entry, destDir: dest, mirror: mirrorOption(),
       onProgress: (p) => send('install:progress', { id: entry.id, ...p }),
     });
   });
@@ -260,8 +315,9 @@ function registerIpc() {
     if (input.pushToken && input.rememberPushToken) await saveSecret('pushToken', input.pushToken);
     const out = await lockbox.publishPackage({
       client: client('push', input), repo, password: pw, sourceDir: input.folder, meta: input.meta, catalogName: input.catalogName,
-      onProgress: (p) => send('publish:progress', p),
+      mirror: mirrorOption(), onProgress: (p) => send('publish:progress', p),
     });
+    if (mirrorOption()) out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
     session.password = pw;
     await rememberRepo(input.registry || st.registry, repo);
     return out;
@@ -273,15 +329,84 @@ function registerIpc() {
   }
   handle('builder:remove', async (input) => {
     const st = loadSettings();
-    return lockbox.removePackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id });
+    const pw = catalogPassword(input);
+    const catalog = await lockbox.removePackage({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id });
+    await syncMirrorCatalog(pw, catalog);
+    return catalog;
   });
   handle('builder:edit', async (input) => {
     const st = loadSettings();
-    return lockbox.editPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id, changes: input.changes || {} });
+    const pw = catalogPassword(input);
+    const out = await lockbox.editPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id, changes: input.changes || {} });
+    out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
+    return out;
   });
   handle('builder:rollback', async (input) => {
     const st = loadSettings();
-    return lockbox.rollbackPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: catalogPassword(input), id: input.id, version: input.version, tag: input.tag });
+    const pw = catalogPassword(input);
+    const out = await lockbox.rollbackPackage({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id, version: input.version, tag: input.tag });
+    out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
+    return out;
+  });
+
+  // Second destination (Cheap LFS): GitHub release assets in a private repository.
+  handle('lfs:status', async () => {
+    const st = loadSettings();
+    const fake = process.env.LOCKBOX_E2E === '1' && process.env.LOCKBOX_GH_TOKEN;
+    const ver = fake ? { code: 0 } : await runGh(['--version']);
+    if (ver.missing) return { ghFound: false, signedIn: false, login: '', settings: st };
+    const token = await githubToken();
+    let login = '';
+    if (token) {
+      try {
+        const r = await lfsFetch()('https://api.github.com/user', { headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'lockbox-store', Accept: 'application/vnd.github+json' } });
+        if (r.status === 200) login = String((await r.json()).login || ''); else ghToken = { value: '', at: 0 };
+      } catch { /* offline: signed in state unknown */ }
+    }
+    return { ghFound: true, signedIn: Boolean(login), login, settings: { lfsEnabled: st.lfsEnabled, lfsRepository: st.lfsRepository, lfsPrefer: st.lfsPrefer, lfsPrefix: st.lfsPrefix } };
+  });
+  handle('lfs:signin', async () => {
+    // GitHub's own browser sign-in, in a terminal window the person controls.
+    ghToken = { value: '', at: 0 };
+    if (process.platform === 'win32') {
+      spawn('cmd.exe', ['/c', 'start', '"GitHub sign-in"', 'cmd.exe', '/k', 'gh auth login --hostname github.com --web --git-protocol https --scopes repo'], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+    } else {
+      throw new Error('Run "gh auth login --web --scopes repo" in a terminal, then choose Check sign-in.');
+    }
+    return true;
+  });
+  handle('lfs:check', async ({ repository }) => {
+    const facts = await lfsClient(loadSettings(), repository).inspect();
+    return facts;
+  });
+  handle('lfs:create', async ({ repository }) => {
+    return cheapLfs.createPrivateRepository({ repository, token: githubToken, fetchImpl: lfsFetch() });
+  });
+  handle('lfs:save', async ({ enabled, repository, prefer }) => {
+    const st = loadSettings();
+    const repo = String(repository || '').trim();
+    if (enabled) {
+      if (!cheapLfs.REPOSITORY_RE.test(repo)) throw new Error('Enter the GitHub repository as owner/name.');
+      const facts = await lfsClient(st, repo).inspect();
+      if (!facts.isPrivate) throw new Error(`${repo} is public. The second destination must be a private repository.`);
+      if (!facts.writable) throw new Error(`The signed-in GitHub account cannot write to ${repo}.`);
+      if (!facts.defaultBranch) throw new Error(`${repo} has no commits yet. GitHub needs one commit before a repository can hold releases.`);
+    }
+    // One set of releases per catalog; a new repository keeps the same name.
+    const prefix = st.lfsPrefix || cheapLfs.newPrefix();
+    return saveSettings({ lfsEnabled: Boolean(enabled), lfsRepository: repo, lfsPrefer: Boolean(prefer), lfsPrefix: prefix });
+  });
+  handle('lfs:copy-all', async (input) => {
+    const st = loadSettings();
+    const m = mirrorOption();
+    if (!m) throw new Error('Turn on the second destination first.');
+    const pw = catalogPassword(input);
+    const out = await lockbox.mirrorExisting({
+      client: pushCreds(input), repo: input.repository || st.repository, password: pw, lfs: m.lfs,
+      onProgress: (p) => send('lfs:progress', p),
+    });
+    out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
+    return out;
   });
 
   // Docker quick sign-in: the found secret stays in this process; only the

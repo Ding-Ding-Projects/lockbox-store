@@ -5,6 +5,6 @@
 | [Store](store/README.md) | [Installing a package](store/installing.md) |
 | [Builder](builder/README.md) | [Building and publishing a package](builder/packaging.md) |
 | [Security](security/README.md) | [Encryption and passwords](security/encryption.md) |
-| [Registry](registry/README.md) | [How packages are stored](registry/storage.md) |
+| [Registry](registry/README.md) | [How packages are stored](registry/storage.md), [Second destination](registry/second-destination.md) |
 
 There is no HTTP API of its own, so no Postman collection applies. The app talks to the standard OCI distribution API of the registry, described in [How packages are stored](registry/storage.md).

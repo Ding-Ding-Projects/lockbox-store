@@ -15,6 +15,7 @@ const { createEncryptStream, createDecryptStream, encryptBuffer, decryptBuffer, 
 const { packDirectory, createExtractStream, entryHeaders, padding, BLOCK } = require('./tar');
 const { MT, sha256File, readAll } = require('./registry');
 const { runInstaller } = require('./runner');
+const cheapLfs = require('./cheap-lfs');
 
 const CATALOG_TAG = 'catalog';
 const LAYER_FILE = 'lockbox.bin';
@@ -169,7 +170,7 @@ async function createCatalog({ client, repo, password, name }) {
   return back;
 }
 
-async function publishPackage({ client, repo, password, sourceDir, meta, catalogName, onProgress = () => {}, tmpDir = os.tmpdir() }) {
+async function publishPackage({ client, repo, password, sourceDir, meta, catalogName, mirror = null, onProgress = () => {}, tmpDir = os.tmpdir() }) {
   const clean = validateMeta(meta);
   const st = await fsp.stat(sourceDir).catch(() => null);
   if (!st || !st.isDirectory()) throw new Error(`The installer folder was not found: ${sourceDir}`);
@@ -203,17 +204,30 @@ async function publishPackage({ client, repo, password, sourceDir, meta, catalog
       makeStream: () => layerStream(encPath, encSize),
       onProgress: (done, total) => onProgress({ stage: 'upload', done, total }),
     });
+    // Second destination: the same encrypted layer bytes, split into parts.
+    let mirrorRecord = null, mirrorError = null;
+    if (mirror && mirror.lfs) {
+      try {
+        mirrorRecord = await cheapLfs.mirrorLayer({
+          lfs: mirror.lfs, tag, layerDigest, size: layerSize, partBytes: mirror.partBytes,
+          makeStream: () => layerStream(encPath, encSize), onProgress,
+        });
+      } catch (err) {
+        mirrorError = err.message;
+      }
+    }
     onProgress({ stage: 'catalog' });
     const entry = {
       ...clean, createdAt, tag, layerDigest, size: layerSize, payloadSize: packed.totalBytes,
       fileCount: packed.entries.filter((e) => e.type === '0').length, commandInPackage: hasFile,
     };
+    if (mirrorRecord) entry.mirror = mirrorRecord;
     const prior = existing.packages.find((p) => p.id === clean.id);
     if (prior) entry.history = [snapshot(prior), ...(prior.history || [])].slice(0, MAX_HISTORY);
     const packages = existing.packages.filter((p) => p.id !== clean.id).concat(entry).sort((a, b) => a.name.localeCompare(b.name));
     const catalog = await writeCatalog(client, repo, password, { ...existing, name: catalogName || existing.name, packages });
     onProgress({ stage: 'done' });
-    return { entry, catalog };
+    return { entry, catalog, mirrorError };
   } finally {
     await fsp.rm(work, { recursive: true, force: true });
   }
@@ -268,11 +282,11 @@ async function rollbackPackage({ client, repo, password, id, version, tag }) {
 
 // Download, verify and decrypt a package into a folder of the user's choice,
 // without running anything. Existing files are never overwritten.
-async function savePackage({ client, repo, password, entry, destDir, onProgress = () => {} }) {
+async function savePackage({ client, repo, password, entry, destDir, mirror = null, onProgress = () => {} }) {
   await fsp.mkdir(destDir, { recursive: true });
   const stage = path.join(destDir, `.lockbox-${crypto.randomBytes(4).toString('hex')}`);
   try {
-    const pkg = await downloadPackage({ client, repo, password, entry, destDir: stage, onProgress });
+    const pkg = await downloadPackage({ client, repo, password, entry, destDir: stage, mirror, onProgress });
     const names = await fsp.readdir(pkg.filesDir).catch(() => []);
     const clash = [];
     for (const n of names) if (await fsp.stat(path.join(destDir, n)).catch(() => null)) clash.push(n);
@@ -283,19 +297,41 @@ async function savePackage({ client, repo, password, entry, destDir, onProgress 
     }
     for (const n of names) await fsp.rename(path.join(pkg.filesDir, n), path.join(destDir, n));
     onProgress({ stage: 'done' });
-    return { destDir, files: names.length, command: effectiveInstall(entry) };
+    return { destDir, files: names.length, command: effectiveInstall(entry), source: pkg.source };
   } finally {
     await fsp.rm(stage, { recursive: true, force: true }).catch(() => {});
   }
 }
 
-async function downloadPackage({ client, repo, password, entry, destDir, onProgress = () => {} }) {
-  const found = await client.getManifest(repo, entry.tag);
-  if (!found) throw new Error(`The package data for ${entry.name} ${entry.version} is missing from the registry.`);
+// Opens the package layer from the registry. Returns null when the registry
+// copy is missing or the registry cannot be reached, so the caller can try the
+// second destination; a copy that does not match the catalog is an error.
+async function openRegistryLayer(client, repo, entry) {
+  let found;
+  try { found = await client.getManifest(repo, entry.tag); } catch (err) {
+    if (err.status === 401 || err.status === 403) throw err;
+    return { missing: err.message };
+  }
+  if (!found) return { missing: `The package data for ${entry.name} ${entry.version} is missing from the registry.` };
   const layer = found.manifest.layers?.[0];
   if (!layer || layer.digest !== entry.layerDigest) throw new Error('The package in the registry does not match the catalog. It may have been replaced.');
   const res = await client.getBlobStream(repo, layer.digest);
-  const total = Number(res.headers['content-length']) || layer.size;
+  return { stream: res, total: Number(res.headers['content-length']) || layer.size, digest: layer.digest };
+}
+
+async function downloadPackage({ client, repo, password, entry, destDir, mirror = null, onProgress = () => {} }) {
+  const canMirror = Boolean(mirror && mirror.lfs && entry.mirror && entry.mirror.layerDigest === entry.layerDigest && entry.mirror.parts?.length);
+  let opened = null, source = 'registry';
+  if (!(canMirror && mirror.prefer)) opened = await openRegistryLayer(client, repo, entry);
+  if (!opened || opened.missing) {
+    if (!canMirror) throw new Error(opened?.missing || `The package data for ${entry.name} ${entry.version} is missing from the registry.`);
+    opened = { stream: cheapLfs.openMirror({ lfs: mirror.lfs, mirror: entry.mirror }), total: entry.mirror.size, digest: entry.layerDigest };
+    source = 'cheaplfs';
+    onProgress({ stage: 'source', source });
+  }
+  const layer = { digest: opened.digest };
+  const res = opened.stream;
+  const total = opened.total;
   const hash = crypto.createHash('sha256');
   let done = 0;
   const meter = new Transform({
@@ -310,15 +346,15 @@ async function downloadPackage({ client, repo, password, entry, destDir, onProgr
   if (inner.id !== entry.id || inner.version !== entry.version || inner.command !== entry.command || inner.args !== entry.args) {
     throw new Error('The package contents do not match the catalog entry.');
   }
-  return { filesDir: path.join(destDir, FILES_PREFIX.slice(0, -1)), files, manifest: inner };
+  return { filesDir: path.join(destDir, FILES_PREFIX.slice(0, -1)), files, manifest: inner, source };
 }
 
-async function installPackage({ client, repo, password, entry, workRoot = path.join(os.tmpdir(), 'lockbox-install'), keepFiles = false, onProgress = () => {}, runner = runInstaller }) {
+async function installPackage({ client, repo, password, entry, mirror = null, workRoot = path.join(os.tmpdir(), 'lockbox-install'), keepFiles = false, onProgress = () => {}, runner = runInstaller }) {
   const destDir = path.join(workRoot, `${entry.id}-${crypto.randomBytes(4).toString('hex')}`);
   const started = Date.now();
   try {
     onProgress({ stage: 'download', done: 0, total: entry.size });
-    const pkg = await downloadPackage({ client, repo, password, entry, destDir, onProgress });
+    const pkg = await downloadPackage({ client, repo, password, entry, destDir, mirror, onProgress });
     // Catalog edits (inside the same encrypted catalog) override the published settings.
     const run = { ...{ command: pkg.manifest.command, args: pkg.manifest.args, requiresAdmin: pkg.manifest.requiresAdmin, successCodes: pkg.manifest.successCodes }, ...(entry.install || {}) };
     onProgress({ stage: 'run', command: `${run.command} ${run.args}`.trim() });
@@ -327,14 +363,62 @@ async function installPackage({ client, repo, password, entry, workRoot = path.j
       requiresAdmin: run.requiresAdmin, successCodes: run.successCodes,
       onOutput: (text) => onProgress({ stage: 'output', text }),
     });
-    return { ...result, totalMs: Date.now() - started, keptAt: keepFiles ? destDir : null };
+    return { ...result, totalMs: Date.now() - started, keptAt: keepFiles ? destDir : null, source: pkg.source };
   } finally {
     onProgress({ stage: 'cleanup' });
     if (!keepFiles) await fsp.rm(destDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 
+// Copies every current package that is not yet in the second destination,
+// straight from the registry layer, and records the copies in the catalog.
+// Earlier versions kept in history are not copied.
+async function mirrorExisting({ client, repo, password, lfs, partBytes, onProgress = () => {} }) {
+  const catalog = await readCatalog(client, repo, password);
+  if (!catalog) throw new Error('This repository has no catalog yet.');
+  const results = [];
+  const packages = [];
+  for (const p of catalog.packages) {
+    const m = p.mirror;
+    if (m && m.repository === lfs.repository && m.prefix === lfs.prefix && m.layerDigest === p.layerDigest) {
+      packages.push(p); results.push({ id: p.id, name: p.name, state: 'already' }); continue;
+    }
+    try {
+      const opened = await openRegistryLayer(client, repo, p);
+      if (opened.missing) throw new Error(opened.missing);
+      const hash = crypto.createHash('sha256');
+      const tee = new Transform({ transform(c, _e, cb) { hash.update(c); cb(null, c); } });
+      opened.stream.pipe(tee);
+      const record = await cheapLfs.mirrorLayer({
+        lfs, tag: p.tag, layerDigest: p.layerDigest, size: p.size, partBytes,
+        makeStream: () => tee, onProgress: (x) => onProgress({ ...x, id: p.id, name: p.name }),
+      });
+      if (`sha256:${hash.digest('hex')}` !== p.layerDigest) throw new Error('The registry layer does not match the catalog, so it was not recorded.');
+      packages.push({ ...p, mirror: record }); results.push({ id: p.id, name: p.name, state: 'copied', parts: record.parts.length });
+    } catch (err) {
+      packages.push(p); results.push({ id: p.id, name: p.name, state: 'failed', error: err.message });
+    }
+  }
+  const written = results.some((r) => r.state === 'copied') ? await writeCatalog(client, repo, password, { ...catalog, packages }) : catalog;
+  return { catalog: written, results };
+}
+
+// The encrypted catalog for the second destination (a fresh encryption of the same JSON).
+async function syncCatalogMirror({ lfs, password, catalog }) {
+  const enc = await encryptBuffer(password, Buffer.from(JSON.stringify(catalog), 'utf8'));
+  return cheapLfs.mirrorCatalog({ lfs, encrypted: enc });
+}
+
+async function readCatalogMirror({ lfs, password }) {
+  const enc = await cheapLfs.readMirroredCatalog({ lfs });
+  if (!enc) return null;
+  const catalog = JSON.parse((await decryptBuffer(password, enc)).toString('utf8'));
+  if (catalog.format !== 1 || !Array.isArray(catalog.packages)) throw new Error('The catalog format is not recognised.');
+  return catalog;
+}
+
 module.exports = {
+  syncCatalogMirror, readCatalogMirror, mirrorExisting,
   publishPackage, createCatalog, removePackage, editPackage, rollbackPackage, savePackage, readCatalog, writeCatalog, downloadPackage, installPackage,
   validateMeta, emptyCatalog, effectiveInstall, WrongPasswordError, CATALOG_TAG,
 };

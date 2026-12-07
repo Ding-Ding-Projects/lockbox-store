@@ -11,6 +11,24 @@ const os = require('node:os');
 const { RegistryClient } = require('../src/core/registry');
 const lockbox = require('../src/core/lockbox');
 const { startFakeRegistry } = require('./fake-registry');
+const http = require('node:http');
+const { fakeGitHub } = require('./fake-github');
+
+// Serves the in-memory GitHub stand-in over local HTTP for the main process.
+async function startGitHubServer() {
+  const gh = fakeGitHub();
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const up = req.url.startsWith('/__uploads');
+    const url = `https://${up ? 'uploads.github.com' : 'api.github.com'}${up ? req.url.slice('/__uploads'.length) : req.url}`;
+    const r = await gh.fetchImpl(url, { method: req.method, headers: { Authorization: req.headers.authorization || '' }, body: chunks.length ? Buffer.concat(chunks) : undefined });
+    res.writeHead(r.status, { 'content-type': r.headers.get('content-type') || 'application/json' });
+    res.end(Buffer.from(await r.arrayBuffer()));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return { gh, base: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => server.close(resolve)) };
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,6 +42,9 @@ module.exports = async function runE2E(win, app) {
     throw new Error(`Timed out waiting for ${label}`);
   }
   const reg = await startFakeRegistry();
+  const ghs = await startGitHubServer();
+  process.env.LOCKBOX_GH_TOKEN = 'gh-token';
+  process.env.LOCKBOX_GH_BASE = ghs.base;
   const work = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-e2e-'));
   try {
     const marker = path.join(work, 'ran.txt');
@@ -155,10 +176,41 @@ module.exports = async function runE2E(win, app) {
     check('access check shows read and write and the catalog', await js(`/Read and write/.test([...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).textContent)`));
     await js(`[...document.querySelectorAll('#rp-list .rp-item')].find((li) => /alice\\/created/.test(li.textContent)).click(); document.querySelector('#rp-ok').click(); true`);
     check('choosing fills the repository field', await js(`!document.querySelector('#repo-dlg').open && document.querySelector('#u-repo').value === 'alice/created'`));
+
+    // Second destination: sign-in status, create a private repository, turn it on, copy everything, install from it.
+    await js(`(() => {
+      const set = (s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input')); };
+      set('#u-repo', 'alice/catalog'); set('#u-user', ''); set('#u-password', 'e2e password');
+      document.querySelector('#unlock-form').requestSubmit(document.querySelector('#unlock-form [type=submit]'));
+      return true; })()`);
+    await until(`!document.querySelector('#store-body').hidden`, 'catalog to unlock again');
+    await js(`document.querySelector('#to-close')?.click(); document.querySelector('.rail-item[data-view=settings]').click(); document.querySelector('#s-lfs').click(); true`);
+    await until(`document.querySelector('#lfs-dlg').open && /alice/.test(document.querySelector('#lfs-who').textContent)`, 'GitHub sign-in status');
+    check('second destination shows the GitHub sign-in', true, await js(`document.querySelector('#lfs-who').textContent`));
+    await js(`window.confirm = () => true; (() => { const e = document.querySelector('#lfs-repo'); e.value = 'alice/vault-e2e'; e.dispatchEvent(new Event('input')); document.querySelector('#lfs-create').click(); return true; })()`);
+    await until(`document.querySelectorAll('#lfs-facts li.ok').length === 3`, 'repository facts');
+    check('a private repository is created and checked', ghs.gh.state.repos.get('alice/vault-e2e')?.private === true);
+    await js(`document.querySelector('#lfs-enabled').checked = true; document.querySelector('#lfs-save').click(); true`);
+    await until(`!document.querySelector('#lfs-copy').disabled`, 'second destination saved');
+    const st = await js(`window.lockbox.getSettings().then((r) => r.value.settings)`);
+    check('second destination is saved with a random release name', st.lfsEnabled === true && st.lfsRepository === 'alice/vault-e2e' && /^lbx-[0-9a-f]{12}$/.test(st.lfsPrefix), JSON.stringify({ e: st.lfsEnabled, r: st.lfsRepository, p: st.lfsPrefix }));
+    await js(`Promise.all([window.lockbox.setSecret('pushToken', ${JSON.stringify(reg.token)}), window.lockbox.setSettings({ pushUser: ${JSON.stringify(reg.user)} })]).then(() => true)`);
+    await js(`document.querySelector('#lfs-copy').click(); true`);
+    await until(`(document.querySelectorAll('#lfs-results li').length >= 1 || document.querySelector('#lfs-err').textContent) && !document.querySelector('#lfs-copy').disabled`, 'copy everything');
+    check('copy everything copies the catalog packages', await js(`/copied and verified/.test(document.querySelector('#lfs-results').textContent)`), await js(`document.querySelector('#lfs-results').textContent + ' ' + document.querySelector('#lfs-err').textContent`));
+    const assets = ghs.gh.assets();
+    check('only ciphertext reached GitHub', assets.length >= 2 && assets.every((a) => !a.bytes.includes(Buffer.from('Alpha Tool'))), assets.map((a) => a.name).join(', '));
+    await js(`document.querySelector('#lfs-close').click(); true`);
+    const loaded = await js(`window.lockbox.loadCatalog({}).then((r) => r.value)`);
+    const alphaEntry = loaded.packages.find((x) => x.id === 'alpha');
+    reg.manifests.delete(`alice/catalog@${alphaEntry.tag}`);
+    const res = await js(`window.lockbox.install({ entry: ${JSON.stringify(alphaEntry)} }).then((r) => r.ok ? r.value : r.error)`);
+    check('install falls back to the second destination when the registry copy is gone', res.ok === true && res.source === 'cheaplfs', JSON.stringify({ ok: res.ok, source: res.source, message: res.message }));
   } catch (err) {
     check('run completed', false, err.message);
   } finally {
     await reg.close();
+    await ghs.close();
     await fsp.rm(work, { recursive: true, force: true }).catch(() => {});
     const failed = results.filter((r) => !r.ok).length;
     console.log(`E2E: ${results.length - failed} passed, ${failed} failed`);

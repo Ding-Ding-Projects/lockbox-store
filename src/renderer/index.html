@@ -245,6 +245,7 @@
           <div class="setting" data-keywords="work folder temp download 資料夾"><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
           <div class="setting" data-keywords="docker hub sign in login token account 登入"><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
           <div class="setting" data-keywords="create new catalog repository 建立"><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
+          <div class="setting" data-keywords="second destination backup mirror cheap lfs github release encrypted 備份 第二"><div><h3 data-i18n="lfsH">Second destination</h3><p id="s-lfs-p" data-i18n="lfsHelp">Also keep every package, encrypted, in a private GitHub repository. Installs use it when the registry copy is missing.</p></div><button class="btn tonal" id="s-lfs" data-i18n="setUp">Set up</button></div>
           <div class="setting" data-keywords="password forget saved 密碼"><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets"></p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
           <div class="setting" data-keywords="reset defaults 重設"><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
         </div>
@@ -287,6 +288,33 @@
     </section>
     <p class="hint" data-i18n="signInSafety">Saved tokens use Windows protected storage. Lockbox Store never sees or stores your Docker password.</p>
     <div class="row end"><button class="btn text" type="button" id="si-close" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <!-- Second destination (Cheap LFS) -->
+  <dialog id="lfs-dlg" aria-labelledby="lfs-h">
+    <h2 id="lfs-h" data-i18n="lfsH">Second destination</h2>
+    <p class="hint" data-i18n="lfsIntro">Lockbox copies the same encrypted bytes it uploads to the registry into release files of a private GitHub repository. Only ciphertext leaves this computer, and the names are random.</p>
+    <section class="card" aria-labelledby="lfs-gh-h">
+      <h3 id="lfs-gh-h" data-i18n="lfsGhH">1. GitHub sign-in</h3>
+      <div class="found" id="lfs-who-row"><span class="avatar" id="lfs-av" aria-hidden="true">?</span><div><strong id="lfs-who" aria-live="polite"></strong><p class="hint" data-i18n="lfsGhHelp">Uses the GitHub CLI sign-in on this computer. The token stays in Lockbox's background process and is never shown or saved by Lockbox.</p></div></div>
+      <div class="row"><button class="btn tonal" type="button" id="lfs-signin" data-i18n="lfsSignIn">Sign in with GitHub</button><button class="btn text" type="button" id="lfs-recheck" data-i18n="lfsRecheck">Check sign-in</button><button class="btn text push-end" type="button" id="lfs-get-gh" hidden data-i18n="lfsGetGh">Get the GitHub CLI</button></div>
+    </section>
+    <section class="card" aria-labelledby="lfs-repo-h">
+      <h3 id="lfs-repo-h" data-i18n="lfsRepoH">2. Private repository</h3>
+      <div class="row align-end"><label class="grow"><span data-i18n="lfsRepo">GitHub repository (owner/name)</span><input id="lfs-repo" placeholder="yourname/lockbox-vault" spellcheck="false" autocomplete="off"></label>
+        <button class="btn tonal" type="button" id="lfs-check" data-i18n="check">Check</button><button class="btn text" type="button" id="lfs-create" data-i18n="lfsCreate">Create private repository</button></div>
+      <ul class="facts" id="lfs-facts" aria-live="polite"></ul>
+    </section>
+    <section class="card" aria-labelledby="lfs-use-h">
+      <h3 id="lfs-use-h" data-i18n="lfsUseH">3. Use it</h3>
+      <label class="setting-inline"><input type="checkbox" class="switch" id="lfs-enabled"><span><b data-i18n="lfsEnable">Copy every new package here</b><small data-i18n="lfsEnableHelp">Publishing also uploads the encrypted package in parts of up to 1.5 GB, 900 per release, each checked by size and SHA-256.</small></span></label>
+      <label class="setting-inline"><input type="checkbox" class="switch" id="lfs-prefer"><span><b data-i18n="lfsPrefer">Download from here first</b><small data-i18n="lfsPreferHelp">Otherwise the registry is used first and this copy only when the registry copy is missing or unreachable.</small></span></label>
+      <div class="row"><button class="btn filled" type="button" id="lfs-save" data-i18n="save">Save</button><button class="btn tonal" type="button" id="lfs-copy" data-i18n="lfsCopyAll">Copy everything now</button></div>
+      <div class="lfs-progress" id="lfs-progress" hidden><div class="bar"><i id="lfs-bar"></i></div><p class="hint" id="lfs-ptext" aria-live="polite"></p></div>
+      <ul class="lfs-results" id="lfs-results"></ul>
+    </section>
+    <p class="err" id="lfs-err" role="alert"></p>
+    <div class="row end"><button class="btn text" type="button" id="lfs-close" data-i18n="close">Close</button></div>
   </dialog>
 
   <!-- Assisted creation -->
