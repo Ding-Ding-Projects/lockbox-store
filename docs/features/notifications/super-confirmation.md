@@ -16,10 +16,15 @@ On a window narrower than 560 pixels the panel sits at the bottom of the window.
 
 ## Where it is used
 
-- Deleting notifications from the notification centre.
+Every action in the app that deletes or overwrites data:
 
-The Builder's package removal, clearing install history, forgetting saved secrets and resetting settings still use their earlier confirmations; moving them to this panel is listed in [the feature inventory](../../FEATURE_INVENTORY.md).
+- Removing one package or several selected packages in the Builder catalog.
+- Clearing the install history (Store, Installed tab).
+- Forgetting the secrets saved on this computer (Settings).
+- Resetting every setting to its default (Settings).
+- Clearing the accent colour history (Settings).
+- Deleting notifications from the notification centre.
 
 ## Verification
 
-`npm run e2e` checks the panel opens beside Delete with the slider locked, one key alone keeps it locked, Escape cancels with nothing deleted and focus back on Delete, both keys unlock it, a partial slide confirms nothing, and a full slide deletes exactly the selected notifications.
+`npm run e2e` checks, in the real window: the panel opens beside Delete with the slider locked; one key alone keeps it locked; Escape cancels with nothing deleted and focus back on Delete; both keys unlock it; a partial slide confirms nothing; a full slide deletes exactly the selected notifications; package removal names the package and waits for the gate; Emergency exit on Reset settings leaves every setting unchanged; the panel has a dialog role, a label, a named slider and pressed states on the keys; it speaks Cantonese; it does not animate with Motion off; and clearing install history works from the keyboard alone (Space on both keys, End on the slider).

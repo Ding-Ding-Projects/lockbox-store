@@ -138,7 +138,10 @@
       return el('li', {}, sw, el('span', { class: 'ap-hist-text' }, el('span', {}, label), el('time', { datetime: e.at }, when(e.at))),
         el('button', { type: 'button', class: 'btn text', 'aria-label': `${t('apRestore')}: ${label}`, onclick: () => restore(e.before) }, t('apRestore')));
     }));
-    const clear = el('button', { type: 'button', class: 'btn text', onclick: () => { hist = []; render(); sendPatch({ appearanceHistory: [] }); } }, t('apClearHistory'));
+    const clear = el('button', { type: 'button', class: 'btn text', onclick: async (ev) => {
+      if (!await window.superConfirm({ anchor: ev.currentTarget, action: t('apClearAction'), items: [i18n.tf('apClearItems', { n: hist.length })], verb: t('apClearVerb') })) return;
+      hist = []; render(); sendPatch({ appearanceHistory: [] });
+    } }, t('apClearHistory'));
     histBox = el('details', { class: 'ap-history', open: histOpen, ontoggle: (ev) => { histOpen = ev.currentTarget.open; } },
       el('summary', {}, `${t('apHistory')} (${hist.length})`),
       hist.length ? list : el('p', { class: 'hint' }, t('apNoHistory')),

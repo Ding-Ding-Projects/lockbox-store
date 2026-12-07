@@ -15,7 +15,7 @@ Unlock the catalog in the Store first; the package list is encrypted and the Cat
 | Edit | Changes the name, publisher, description, install command, arguments, administrator flag and success exit codes. |
 | New version | Opens Publish with the package details filled in. Choose the new folder and enter the new version. |
 | Download | Downloads, verifies and decrypts the package into a folder you choose, without running anything. |
-| Remove | Takes the package out of the catalog after a confirmation that names it. |
+| Remove | Takes the package out of the catalog after the two-key super confirmation that names it. |
 
 **Export CSV** and **Export JSON** save the package list (names, versions, commands, sizes and dates). Exports never contain registry tags, digests or passwords.
 
@@ -39,7 +39,7 @@ Each package keeps up to 20 earlier versions. In the Edit dialog, **Roll back** 
 
 ![Remove confirmation (demonstration data)](../../screenshots/builder-remove-light.png)
 
-The confirmation names the package and version and says how many earlier versions go with it. Several selected packages can be removed together. Removal only edits the catalog list: computers that installed the package keep it, and the encrypted data stays in the registry under its random tag until you delete that tag in the registry's own interface.
+The super confirmation (two keys, then a slider; Escape or the emergency exit cancels) names the package and version and says how many earlier versions go with it. Several selected packages can be removed together. Removal only edits the catalog list: computers that installed the package keep it, and the encrypted data stays in the registry under its random tag until you delete that tag in the registry's own interface.
 
 ## Failure modes
 
@@ -49,4 +49,4 @@ The confirmation names the package and version and says how many earlier version
 
 ## Verification
 
-`npm test` covers edits that override the install command, clearing an override, rollback in both directions, and refusal of an unknown version. `npm run e2e` drives the real window: it edits a package's arguments in the Catalog tab, checks the encrypted catalog, removes a package through the confirmation, and reinstalls to prove the edited arguments are used.
+`npm test` covers edits that override the install command, clearing an override, rollback in both directions, and refusal of an unknown version. `npm run e2e` drives the real window: it edits a package's arguments in the Catalog tab, checks the encrypted catalog, removes a package through the super confirmation, and reinstalls to prove the edited arguments are used.

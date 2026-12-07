@@ -34,7 +34,7 @@ function place(panel, anchor) {
 }
 
 // superConfirm({ anchor, action, items, verb }) resolves true only after both keys and the full slider.
-function superConfirm({ anchor, action, items = [], verb }) {
+function superConfirm({ anchor, action, items = [], details = '', verb }) {
   if (open) open.cancel();
   return new Promise((resolve) => {
     const keys = [false, false];
@@ -54,6 +54,7 @@ function superConfirm({ anchor, action, items = [], verb }) {
     const panel = make('div', { class: 'supercf', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'sc-title' },
       make('h3', { id: 'sc-title' }, make('span', { class: 'sc-warn', 'aria-hidden': 'true' }, '⚠'), action),
       items.length ? make('ul', { class: 'sc-items' }, items.slice(0, 6).map((x) => make('li', {}, x)), items.length > 6 ? make('li', {}, i18n.tf('scMore', { n: items.length - 6 })) : null) : null,
+      details ? make('p', { class: 'sc-details' }, details) : null,
       make('p', { class: 'sc-note' }, t('scCannotUndo')),
       make('div', { class: 'sc-keys' }, k1, k2),
       make('div', { class: 'sc-track' }, fill, slider),

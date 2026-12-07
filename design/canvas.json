@@ -325,7 +325,7 @@
     "VividBuilderRemove.dc.html": {
       "h": 880,
       "page": "builder",
-      "title": "Redesign: remove a package, named confirmation",
+      "title": "Redesign: remove a package through the super confirmation",
       "w": 1360,
       "x": 6480,
       "y": 0
@@ -900,7 +900,7 @@
     "sticky-vividbuilderremove": {
       "fill": "yellow",
       "page": "builder",
-      "text": "Remove confirmation in the new look: the package is named and the consequence is spelled out before anything is removed.\nTry: accent and dark Tweaks.",
+      "text": "Removing a package opens the super confirmation beside its Remove button: the package is named, the consequence is spelled out, and both keys plus a full slide are needed before anything is removed.\nTry: accent and dark Tweaks.",
       "w": 320,
       "x": 7880,
       "y": 0

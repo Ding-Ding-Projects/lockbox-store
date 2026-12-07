@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 5. Partial: 31. Not applicable: 1. Not started: 96.
+Summary: 133 features. Finished: 6. Partial: 30. Not applicable: 1. Not started: 96.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Summary: 133 features. Finished: 5. Partial: 31. Not applicable: 1. Not started:
 | `data-folder-choice` | Not started | |
 | `path-drop-helper` | Partial | Installer folder box accepts a dropped folder and has Browse |
 | `blank-editors` | Not started | |
-| `super-confirmation` | Partial | Anchored two-key and slider panel with Emergency exit, Escape, focus return and motion states, checked end to end; used for deleting notifications. Package removal, clearing history, forgetting secrets and resetting settings still use earlier confirmations |
+| `super-confirmation` | Finished | Anchored two-key and slider panel on every destructive action (package removal, clear install history, forget secrets, reset settings, clear accent history, delete notifications) with Emergency exit, Escape, focus return, motion and Cantonese; checked end to end including real keyboard input |
 | `element-locks` | Not started | |
 | `support-tickets` | Not started | |
 | `unlock-ladder` | Not started | |

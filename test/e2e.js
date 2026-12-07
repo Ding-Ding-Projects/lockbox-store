@@ -96,10 +96,11 @@ module.exports = async function runE2E(win, app) {
     check('edited row is marked', await js(`/Edited/.test(document.querySelector('#mgr-rows tr').textContent)`));
 
     await js(`[...document.querySelectorAll('#mgr-rows tr')].find((tr) => /Beta/.test(tr.textContent)).querySelector('.danger-text').click(); true`);
-    await until(`document.querySelector('#remove-dlg').open`, 'remove dialog');
-    check('remove dialog names the package', await js(`/Beta Tool 1\\.0\\.0/.test(document.querySelector('#rm-h').textContent)`));
-    await js(`document.querySelector('#rm-go').click(); true`);
-    await until(`!document.querySelector('#remove-dlg').open && document.querySelectorAll('#mgr-rows tr').length === 1`, 'remove to finish');
+    await until(`!!document.querySelector('.supercf')`, 'remove confirmation');
+    check('remove confirmation names the package', await js(`/Beta Tool 1\\.0\\.0/.test(document.querySelector('#sc-title').textContent)`), await js(`document.querySelector('#sc-title').textContent`));
+    check('remove waits for both keys and a full slide', await js(`document.querySelector('.sc-slider').disabled && document.querySelectorAll('#mgr-rows tr').length === 2`));
+    await js(`(() => { const k = document.querySelectorAll('.sc-key'); k[0].click(); k[1].click(); const s = document.querySelector('.sc-slider'); s.value = '100'; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); return true; })()`);
+    await until(`!document.querySelector('.supercf') && document.querySelectorAll('#mgr-rows tr').length === 1`, 'remove to finish');
     stored = await lockbox.readCatalog(reader, 'alice/catalog', 'e2e password');
     check('remove took the package out of the catalog', stored.packages.length === 1 && stored.packages[0].id === 'alpha');
 
@@ -401,6 +402,29 @@ module.exports = async function runE2E(win, app) {
     await sleep(1200);
     check('the full slide deletes exactly the selected notifications', await js(`!document.querySelector('.supercf') && document.querySelectorAll('#nc-list .nc-item').length === 0 && !document.querySelector('#nc-list').textContent.includes('ZQX error note')`), await js(`document.querySelector('#nc-count').textContent`));
     await js(`document.querySelector('#nc-close').click(); document.querySelectorAll('#toasts > *').forEach((n) => n.remove()); true`);
+    // Every other destructive action uses the same gate: reset settings, clear install history.
+    const settingsBefore = JSON.stringify((await js(`window.lockbox.getSettings()`)).value.settings);
+    await js(`document.querySelector('#s-reset').click(); true`);
+    await sleep(300);
+    check('reset settings asks through the super confirmation', await js(`/Reset every setting/.test(document.querySelector('#sc-title')?.textContent || '')`));
+    await js(`document.querySelector('.sc-exit').click(); true`);
+    await sleep(200);
+    check('Emergency exit leaves the settings alone', !(await js(`!!document.querySelector('.supercf')`)) && JSON.stringify((await js(`window.lockbox.getSettings()`)).value.settings) === settingsBefore);
+    await js(`window.i18n.applyLanguage('yue'); document.documentElement.dataset.motion = 'off'; document.querySelector('#s-reset').click(); true`);
+    await sleep(300);
+    check('the gate is named for screen readers', await js(`(() => { const d = document.querySelector('.supercf'); const s = d.querySelector('.sc-slider'); return d.getAttribute('role') === 'dialog' && document.getElementById(d.getAttribute('aria-labelledby'))?.textContent.length > 0 && s.getAttribute('aria-label').length > 0 && [...d.querySelectorAll('.sc-key')].every((k) => k.hasAttribute('aria-pressed')); })()`));
+    check('the gate speaks Cantonese', await js(`document.querySelector('.sc-exit').textContent === '緊急離開' && document.querySelector('.sc-note').textContent.includes('冇得返轉頭')`), await js(`document.querySelector('.sc-exit').textContent`));
+    check('the gate does not animate with Motion off', await js(`getComputedStyle(document.querySelector('.supercf')).animationName === 'none'`), await js(`getComputedStyle(document.querySelector('.supercf')).animationName`));
+    await js(`document.querySelector('.sc-exit').click(); window.i18n.applyLanguage('en'); document.documentElement.dataset.motion = 'on'; true`);
+    await sleep(200);
+    const histBefore = await js(`window.lockbox.getInstalled().then((r) => (r.value || r).history.length)`);
+    await js(`document.querySelector('#hist-clear').click(); true`);
+    await sleep(300);
+    for (const sel of ['.sc-key:nth-of-type(1)', '.sc-key:nth-of-type(2)']) { await js(`document.querySelector('.sc-keys ${sel}').focus(); true`); win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Space' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Space' }); await sleep(150); }
+    await js(`document.querySelector('.sc-slider').focus(); true`);
+    win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'End' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'End' });
+    await sleep(1200);
+    check('clearing install history works from the keyboard: Space on both keys, End on the slider', histBefore > 0 && (await js(`window.lockbox.getInstalled().then((r) => (r.value || r).history.length)`)) === 0, String(histBefore));
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

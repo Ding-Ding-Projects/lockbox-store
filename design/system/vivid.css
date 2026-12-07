@@ -450,6 +450,7 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 .supercf h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; }
 .sc-warn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--error); color: #fff; flex: none; }
 .sc-items { margin: 0; padding-left: 18px; font-size: 13px; max-height: 120px; overflow: auto; overflow-wrap: anywhere; }
+.sc-details { margin: 0; font-size: 13px; opacity: .85; }
 .sc-note { margin: 0; font-size: 13px; font-weight: 600; color: var(--error); }
 .sc-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sc-key { min-height: 48px; border-radius: 14px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 50%, transparent); color: inherit; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }

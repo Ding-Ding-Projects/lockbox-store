@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Redesign: remove a package, named confirmation</title>
+<title>Redesign: remove a package through the super confirmation</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -1042,6 +1042,7 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
 .supercf h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; }
 .sc-warn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--error); color: #fff; flex: none; }
 .sc-items { margin: 0; padding-left: 18px; font-size: 13px; max-height: 120px; overflow: auto; overflow-wrap: anywhere; }
+.sc-details { margin: 0; font-size: 13px; opacity: .85; }
 .sc-note { margin: 0; font-size: 13px; font-weight: 600; color: var(--error); }
 .sc-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sc-key { min-height: 48px; border-radius: 14px; border: 1px solid var(--glass-line); background: color-mix(in oklab, var(--surface) 50%, transparent); color: inherit; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
@@ -1169,13 +1170,6 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
   
 
   <!-- Remove confirmation -->
-  <dialog id="remove-dlg" role="alertdialog" aria-labelledby="rm-h" aria-describedby="rm-p" open="">
-    <h2 id="rm-h">Remove PuTTY 0.82?</h2>
-    <p id="rm-p">PuTTY leaves the catalog. Stores stop showing it the next time they refresh.</p>
-    <p class="warnbox" data-i18n="removeWarn">Computers that already installed it keep it. The encrypted data stays in the registry under an opaque tag until you delete that tag there.</p>
-    <p class="err" id="rm-err" role="alert"></p>
-    <div class="row end"><button class="btn text" id="rm-keep" data-i18n="keepIt">Keep it</button><button class="btn danger" id="rm-go">Remove PuTTY</button></div>
-  </dialog>
 
   <!-- Command palette -->
   
@@ -1196,7 +1190,7 @@ label.inline-field { flex-direction: row; align-items: center; gap: 8px; margin:
   
 
 
-
+<div class="supercf" role="dialog" aria-modal="false" aria-labelledby="sc-title" style="left: 968px; top: 221px;"><h3 id="sc-title"><span class="sc-warn" aria-hidden="true">⚠</span>Remove PuTTY 0.82</h3><ul class="sc-items"><li>PuTTY leaves the catalog. Stores stop showing it the next time they refresh.</li></ul><p class="sc-details">Computers that already installed it keep it. The encrypted data stays in the registry under an opaque tag until you delete that tag there.</p><p class="sc-note">This cannot be undone.</p><div class="sc-keys"><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 1</button><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 2</button></div><div class="sc-track"><div class="sc-fill" aria-hidden="true"></div><input type="range" class="sc-slider" min="0" max="100" value="0" step="1" disabled="" aria-label="Slide all the way to confirm"></div><div class="sc-row"><p class="sc-status" role="status" aria-live="polite">Turn both keys to unlock the slider.</p><button type="button" class="btn tonal sc-exit">Emergency exit</button></div></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2f5fb3","options":["#2f5fb3","#1b6b52","#b3261e","#6b3fa0"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1360,"height":880}}'>
