@@ -1,7 +1,15 @@
 name: Release
 
 on:
+  # Every push to main publishes a normal release with its own build tag.
+  # Tags are not a trigger, so the tags this workflow creates never start it again.
+  push:
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
