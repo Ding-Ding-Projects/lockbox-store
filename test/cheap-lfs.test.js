@@ -171,3 +171,63 @@ test('copy everything now brings packages published earlier into the second dest
     await reg.close();
   }
 });
+
+const png = (marker) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(`IHDR-${marker}-`), crypto.randomBytes(2000)]);
+
+test('screenshots go to the second destination and are read from it when the registry copy is gone', async () => {
+  const reg = await startFakeRegistry();
+  const gh = fakeGitHub();
+  gh.addRepo('alice/vault');
+  const lfs = client(gh);
+  try {
+    const src = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-lfs-'));
+    await fsp.writeFile(path.join(src, 'setup.exe'), crypto.randomBytes(20000));
+    const writer = new RegistryClient({ host: reg.host, username: reg.user, password: reg.token });
+    const shotBytes = png('mirrored-shot');
+    const { entry } = await lockbox.publishPackage({
+      client: writer, repo: 'alice/catalog', password: 'catalog pw', sourceDir: src, mirror: { lfs },
+      meta: { id: 'shots', name: 'Shots', version: '1', command: 'setup.exe' }, screenshots: [{ bytes: shotBytes, caption: 'Main window' }],
+    });
+    const shot = entry.screenshots[0];
+    assert.equal(shot.mirror.name, `${shot.tag}.001.lbx`);
+    assert.equal(`sha256:${shot.mirror.sha256}`, shot.digest);
+    // Only ciphertext reached GitHub.
+    const stored = await lfs.download((await lfs.find(shot.mirror.name)).asset);
+    assert.equal(stored.includes(Buffer.from('mirrored-shot')), false);
+    // Registry copy gone: the screenshot still opens, from the second destination.
+    assert.ok(reg.manifests.delete(`alice/catalog@${shot.tag}`));
+    await assert.rejects(lockbox.readScreenshot({ client: writer, repo: 'alice/catalog', password: 'catalog pw', shot }), /missing from the registry/);
+    const back = await lockbox.readScreenshot({ client: writer, repo: 'alice/catalog', password: 'catalog pw', shot, mirror: { lfs } });
+    assert.ok(back.equals(shotBytes));
+    // A changed copy is refused.
+    await assert.rejects(lockbox.readScreenshot({ client: writer, repo: 'alice/catalog', password: 'catalog pw', shot: { ...shot, digest: `sha256:${'0'.repeat(64)}`, mirror: { ...shot.mirror, sha256: '0'.repeat(64) } }, mirror: { lfs } }), /does not match/);
+  } finally {
+    await reg.close();
+  }
+});
+
+test('copy everything now also copies screenshots published before the second destination was on', async () => {
+  const reg = await startFakeRegistry();
+  const gh = fakeGitHub();
+  gh.addRepo('alice/vault');
+  const lfs = client(gh);
+  try {
+    const src = await fsp.mkdtemp(path.join(os.tmpdir(), 'lbx-lfs-'));
+    await fsp.writeFile(path.join(src, 'setup.exe'), crypto.randomBytes(20000));
+    const writer = new RegistryClient({ host: reg.host, username: reg.user, password: reg.token });
+    await lockbox.publishPackage({
+      client: writer, repo: 'alice/catalog', password: 'catalog pw', sourceDir: src, mirror: { lfs },
+      meta: { id: 'later', name: 'Later', version: '1', command: 'setup.exe' },
+    });
+    // Screenshot added afterwards without the second destination, so it has no copy yet.
+    await lockbox.setScreenshots({ client: writer, repo: 'alice/catalog', password: 'catalog pw', id: 'later', add: [{ bytes: png('late-shot'), caption: '' }] });
+    const out = await lockbox.mirrorExisting({ client: writer, repo: 'alice/catalog', password: 'catalog pw', lfs });
+    assert.deepEqual(out.results.map((r) => [r.state, r.shots]), [['copied', 1]]);
+    const shot = out.catalog.packages[0].screenshots[0];
+    assert.equal(`sha256:${shot.mirror.sha256}`, shot.digest);
+    const again = await lockbox.mirrorExisting({ client: writer, repo: 'alice/catalog', password: 'catalog pw', lfs });
+    assert.deepEqual(again.results.map((r) => r.state), ['already']);
+  } finally {
+    await reg.close();
+  }
+});

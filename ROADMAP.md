@@ -43,7 +43,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Motion: page transitions, ripples, list entrances and real switches, all stopped by Motion off or reduced motion
 - [x] Screenshots refreshed in light and dark themes
 - [ ] Web store started with Docker on a real Docker Desktop install (the e2e run uses Test it here)
-- [ ] Screenshots copied to the second destination
+- [x] Screenshots copied to the second destination
 
 ## Phase 3: delivery
 

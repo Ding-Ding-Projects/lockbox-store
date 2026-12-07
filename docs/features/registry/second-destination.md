@@ -7,6 +7,7 @@ Lockbox can keep a second, encrypted copy of every package in a private GitHub r
 ## What is uploaded
 
 - **Packages.** The exact encrypted layer that went to the registry, split into parts of at most 500 MB each (never more than 1.5 GB). Part names are the package's random tag plus a number, for example `p-53a9…46b4.001.lbx`.
+- **Screenshots.** The same encrypted, padded image that went to the registry, one file per screenshot named after its random tag (`p-….001.lbx`). The Store reads a screenshot from here when Prefer this copy is on, or when the registry copy is missing. A copy whose checksum does not match the catalog is refused.
 - **The catalog.** A separate encryption of the same catalog, stored as `catalog.lbx`. A new copy is uploaded under a temporary name and then swapped in, so a failed upload leaves the last good copy readable.
 
 Only ciphertext leaves the computer. Package names, versions and commands are inside the encrypted catalog, never in file or release names.
@@ -25,7 +26,7 @@ Settings > Second destination > Set up:
 
 1. **GitHub sign-in.** Lockbox uses the GitHub CLI (`gh`) sign-in on this computer. Sign in with GitHub opens `gh auth login --web --scopes repo` in a terminal window; finish it in your browser and choose Check sign-in. The token stays in Lockbox's background process for up to ten minutes at a time and is never sent to the window, written to disk or logged by Lockbox.
 2. **Private repository.** Enter `owner/name` and choose Check, or Create private repository. Lockbox only accepts a repository that is private, that the signed-in account can write to, and that has at least one commit (GitHub needs one before it can hold releases). A created repository is read back to confirm all three.
-3. **Use it.** Turn on Copy every new package here and choose Save. Copy everything now copies the current version of every package already in the catalog, straight from the registry, and records the copies in the catalog. Earlier versions kept in a package's history are not copied.
+3. **Use it.** Turn on Copy every new package here and choose Save. Copy everything now copies the current version of every package already in the catalog, straight from the registry, and records the copies in the catalog. It also copies any screenshot that does not have a copy yet, including screenshots added after the package was first copied. Earlier versions kept in a package's history are not copied.
 
 ## When something fails
 
@@ -35,6 +36,6 @@ Settings > Second destination > Set up:
 
 ## Verification
 
-- `test/cheap-lfs.test.js`: verified uploads, release spill at the per-release limit, removal of an upload that does not verify (with and without a reported digest), private-repository creation and refusal of a public one, publish with parts, install fallback, tamper detection, a failed copy that keeps the publish, and Copy everything now.
+- `test/cheap-lfs.test.js`: verified uploads, release spill at the per-release limit, removal of an upload that does not verify (with and without a reported digest), private-repository creation and refusal of a public one, publish with parts, install fallback, tamper detection, a failed copy that keeps the publish, Copy everything now, screenshots copied at publish and read back after the registry copy is removed, and Copy everything now copying screenshots added later.
 - `test/e2e.js`: the built window signs in, creates and checks a private repository against a local GitHub stand-in, turns the destination on, copies everything, confirms only ciphertext reached GitHub, and installs a package whose registry copy was deleted.
 - Not yet verified against the real GitHub service.

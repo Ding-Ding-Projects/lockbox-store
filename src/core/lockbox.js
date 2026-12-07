@@ -288,7 +288,7 @@ async function publishPackage({ client, repo, password, sourceDir, meta, catalog
       }
     }
     let shots = [];
-    if (screenshots.length) { onProgress({ stage: 'screenshots' }); shots = await uploadScreenshots({ client, repo, password, shots: screenshots }); }
+    if (screenshots.length) { onProgress({ stage: 'screenshots' }); shots = await uploadScreenshots({ client, repo, password, shots: screenshots, lfs: mirror?.lfs || null }); }
     onProgress({ stage: 'catalog' });
     const entry = {
       ...clean, createdAt, tag, layerDigest, size: layerSize, payloadSize: packed.totalBytes,
@@ -444,6 +444,25 @@ async function installPackage({ client, repo, password, entry, mirror = null, wo
   }
 }
 
+// Copies a package's screenshots that are not yet in the second destination, checking each digest.
+// Returns the same object when nothing changed.
+async function mirrorPackageShots({ client, repo, lfs, p, results }) {
+  const shots = p.screenshots || [];
+  if (!shots.length || shots.every((s) => shotMirrorUsable(s, lfs))) return p;
+  const next = [];
+  let copied = 0; let failed = 0;
+  for (const s of shots) {
+    if (shotMirrorUsable(s, lfs)) { next.push(s); continue; }
+    try {
+      const blob = await readShotFromRegistry(client, repo, s);
+      next.push({ ...s, mirror: await mirrorShotBuffer(lfs, s.tag, blob) }); copied += 1;
+    } catch { next.push(s); failed += 1; }
+  }
+  if (!copied) { if (failed) results.push({ id: p.id, name: p.name, state: 'failed', error: 'Its screenshots could not be copied.' }); return p; }
+  results.push({ id: p.id, name: p.name, state: 'copied', parts: 0, shots: copied });
+  return { ...p, screenshots: next };
+}
+
 // Copies every current package that is not yet in the second destination,
 // straight from the registry layer, and records the copies in the catalog.
 // Earlier versions kept in history are not copied.
@@ -455,7 +474,8 @@ async function mirrorExisting({ client, repo, password, lfs, partBytes, onProgre
   for (const p of catalog.packages) {
     const m = p.mirror;
     if (m && m.repository === lfs.repository && m.prefix === lfs.prefix && m.layerDigest === p.layerDigest) {
-      packages.push(p); results.push({ id: p.id, name: p.name, state: 'already' }); continue;
+      const withShots = await mirrorPackageShots({ client, repo, lfs, p, results });
+      packages.push(withShots); if (withShots === p) results.push({ id: p.id, name: p.name, state: 'already' }); continue;
     }
     try {
       const opened = await openRegistryLayer(client, repo, p);
@@ -468,7 +488,8 @@ async function mirrorExisting({ client, repo, password, lfs, partBytes, onProgre
         makeStream: () => tee, onProgress: (x) => onProgress({ ...x, id: p.id, name: p.name }),
       });
       if (`sha256:${hash.digest('hex')}` !== p.layerDigest) throw new Error('The registry layer does not match the catalog, so it was not recorded.');
-      packages.push({ ...p, mirror: record }); results.push({ id: p.id, name: p.name, state: 'copied', parts: record.parts.length });
+      const withShots = await mirrorPackageShots({ client, repo, lfs, p: { ...p, mirror: record }, results: [] });
+      packages.push(withShots); results.push({ id: p.id, name: p.name, state: 'copied', parts: record.parts.length, shots: (withShots.screenshots || []).filter((s) => shotMirrorUsable(s, lfs)).length });
     } catch (err) {
       packages.push(p); results.push({ id: p.id, name: p.name, state: 'failed', error: err.message });
     }
@@ -490,7 +511,7 @@ function sniffImage(buf) {
   if (buf.length > 12 && buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
   return null;
 }
-async function uploadScreenshots({ client, repo, password, shots = [] }) {
+async function uploadScreenshots({ client, repo, password, shots = [], lfs = null }) {
   if (shots.length > MAX_SHOTS) throw new Error(`A package can have at most ${MAX_SHOTS} screenshots.`);
   const out = [];
   for (const shot of shots) {
@@ -503,11 +524,31 @@ async function uploadScreenshots({ client, repo, password, shots = [] }) {
     const tag = `p-${crypto.randomBytes(10).toString('hex')}`;
     const digest = digestOf(buf);
     await uploadImage(client, repo, tag, 'shot', { digest, size: buf.length, buffer: buf });
-    out.push({ tag, digest, size: buf.length, mime: SHOT_MIME[type], width: shot.width || null, height: shot.height || null, caption: String(shot.caption || '').trim().slice(0, 200) });
+    const rec = { tag, digest, size: buf.length, mime: SHOT_MIME[type], width: shot.width || null, height: shot.height || null, caption: String(shot.caption || '').trim().slice(0, 200) };
+    if (lfs) rec.mirror = await mirrorShotBuffer(lfs, tag, buf).catch(() => null);
+    out.push(rec);
   }
   return out;
 }
-async function readScreenshot({ client, repo, password, shot }) {
+// The same encrypted, padded screenshot image, stored as one file in the second destination.
+async function mirrorShotBuffer(lfs, tag, buf) {
+  const name = `${tag}.001.lbx`;
+  const up = await lfs.upload(name, buf);
+  return { kind: 'cheaplfs', repository: lfs.repository, prefix: lfs.prefix, name, size: buf.length, sha256: up.sha256 };
+}
+function shotMirrorUsable(shot, lfs) {
+  const m = shot.mirror;
+  return Boolean(lfs && m && m.name && m.repository === lfs.repository && m.prefix === lfs.prefix && `sha256:${m.sha256}` === shot.digest);
+}
+async function readShotFromMirror(lfs, shot) {
+  const found = await lfs.find(shot.mirror.name);
+  if (!found) throw new Error('This screenshot is missing from the second destination.');
+  if (found.asset.size > MAX_SHOT_BYTES * 2) throw new Error('This screenshot is larger than allowed.');
+  const blob = await lfs.download(found.asset);
+  if (digestOf(blob) !== shot.digest) throw new Error('The screenshot from the second destination does not match its digest.');
+  return blob;
+}
+async function readShotFromRegistry(client, repo, shot) {
   const found = await client.getManifest(repo, shot.tag);
   if (!found) throw new Error('This screenshot is missing from the registry.');
   const layer = found.manifest.layers?.[0];
@@ -515,6 +556,21 @@ async function readScreenshot({ client, repo, password, shot }) {
   if (layer.size > MAX_SHOT_BYTES * 2) throw new Error('This screenshot is larger than allowed.');
   const blob = await readAll(await client.getBlobStream(repo, layer.digest), MAX_SHOT_BYTES * 2);
   if (digestOf(blob) !== layer.digest) throw new Error('The downloaded screenshot does not match its digest.');
+  return blob;
+}
+// Reads a screenshot from the registry, or from the second destination when the
+// registry copy is missing (or first, when the second destination is preferred).
+async function readScreenshot({ client, repo, password, shot, mirror = null }) {
+  const lfs = mirror?.lfs;
+  const canMirror = shotMirrorUsable(shot, lfs);
+  let blob;
+  if (canMirror && mirror.prefer) blob = await readShotFromMirror(lfs, shot);
+  else {
+    try { blob = await readShotFromRegistry(client, repo, shot); } catch (err) {
+      if (!canMirror) throw err;
+      blob = await readShotFromMirror(lfs, shot);
+    }
+  }
   const size = parseInt(blob.subarray(124, 136).toString('ascii').replace(/\0.*$/, '').trim(), 8);
   const bytes = await decryptBuffer(password, blob.subarray(BLOCK, BLOCK + size));
   if (!sniffImage(bytes)) throw new Error('This screenshot is not an image.');
@@ -523,7 +579,7 @@ async function readScreenshot({ client, repo, password, shot }) {
 // Replaces a package's screenshot list: keep (in the given order, with
 // captions) plus newly uploaded ones. Nothing else in the entry changes.
 // order (optional): the final sequence as 'k:<tag>' for a kept shot or 'a:<n>' for the nth added one.
-async function setScreenshots({ client, repo, password, id, keep = [], add = [], order = null }) {
+async function setScreenshots({ client, repo, password, id, keep = [], add = [], order = null, lfs = null }) {
   const catalog = await readCatalog(client, repo, password);
   if (!catalog) throw new Error('This repository has no catalog yet.');
   const entry = catalog.packages.find((p) => p.id === id);
@@ -531,7 +587,7 @@ async function setScreenshots({ client, repo, password, id, keep = [], add = [],
   const have = new Map((entry.screenshots || []).map((s) => [s.tag, s]));
   const kept = keep.filter((k) => have.has(k.tag)).map((k) => ({ ...have.get(k.tag), caption: String(k.caption ?? have.get(k.tag).caption ?? '').trim().slice(0, 200) }));
   if (kept.length + add.length > MAX_SHOTS) throw new Error(`A package can have at most ${MAX_SHOTS} screenshots.`);
-  const added = await uploadScreenshots({ client, repo, password, shots: add });
+  const added = await uploadScreenshots({ client, repo, password, shots: add, lfs });
   let shots = [...kept, ...added];
   if (Array.isArray(order) && order.length === shots.length) {
     const byKey = new Map([...kept.map((k) => [`k:${k.tag}`, k]), ...added.map((a, i) => [`a:${i}`, a])]);

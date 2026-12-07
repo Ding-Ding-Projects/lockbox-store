@@ -419,7 +419,7 @@ function registerIpc() {
   handle('shots:from-paths', async ({ paths = [] }) => Promise.all(paths.slice(0, 8).map(prepareShot)));
   handle('shots:get', async ({ shot, repository }) => {
     if (shotCache.has(shot.digest)) return shotCache.get(shot.digest);
-    const bytes = await lockbox.readScreenshot({ client: client('pull'), repo: repository || loadSettings().repository, password: catalogPassword({}), shot });
+    const bytes = await lockbox.readScreenshot({ client: client('pull'), repo: repository || loadSettings().repository, password: catalogPassword({}), shot, mirror: mirrorOption() });
     const url = `data:${shot.mime || 'image/png'};base64,${bytes.toString('base64')}`;
     if (shotCache.size > 60) shotCache.clear();
     shotCache.set(shot.digest, url);
@@ -428,7 +428,7 @@ function registerIpc() {
   handle('builder:shots', async (input) => {
     const st = loadSettings();
     const pw = catalogPassword(input);
-    const out = await lockbox.setScreenshots({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id, keep: input.keep || [], add: shotsFromTokens(input.add) });
+    const out = await lockbox.setScreenshots({ client: pushCreds(input), repo: input.repository || st.repository, password: pw, id: input.id, keep: input.keep || [], add: shotsFromTokens(input.add), order: input.order || null, lfs: mirrorOption()?.lfs || null });
     for (const s of input.add || []) shotStore.delete(s.token);
     out.catalogMirrorError = await syncMirrorCatalog(pw, out.catalog);
     return out;

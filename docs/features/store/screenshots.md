@@ -32,7 +32,7 @@ A catalog is a store. Anyone with write access can add more apps to it, change t
 
 ## Known limits
 
-- **Copy everything now** for the second destination copies packages and the catalog, not screenshots. When the registry is unavailable, an app installs from the second destination, but its gallery shows "could not be loaded".
+- **Second destination.** When it is set up, each screenshot is also uploaded there as the same encrypted file, and Copy everything now copies any screenshot that has no copy yet. When the registry is unavailable, the gallery loads from the second destination; a copy whose checksum does not match the catalog is refused.
 
 ## Verification
 
