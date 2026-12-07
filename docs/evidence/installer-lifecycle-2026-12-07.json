@@ -1,0 +1,75 @@
+{
+  "what": "Squirrel installer lifecycle on a fresh Windows 11 Enterprise evaluation virtual machine (VMware Workstation 26.0.1), current-user account, reset to a clean snapshot first",
+  "date": "2026-12-07",
+  "source": "local build of the working tree that adds installer event handling (versions 0.2.98 and 0.2.99)",
+  "installers": {
+    "0.2.98": "17ef21ca1ac629364ee9b26a55a0d072c7fc1aa5679c5fe9e1de4e888221bff2",
+    "0.2.99": "171db5feedb859b0526e522fdf1ca8b60e258a6aea5ea7556d07d0748072c194"
+  },
+  "steps": [
+    {
+      "phase": "install",
+      "at": "2026-12-07T02:19:18.4641433-05:00",
+      "exitCode": 0,
+      "seconds": 25,
+      "appFolders": [
+        "app-0.2.98"
+      ],
+      "rootExists": true,
+      "startShortcuts": [
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Ding Ding Projects\\Lockbox Store.lnk"
+      ],
+      "desktopShortcuts": [
+        "Lockbox Store.lnk"
+      ],
+      "commandExists": true,
+      "commandText": "@echo off\r\nrem Lockbox Store command (added by the installer)\r\n\"%LOCALAPPDATA%\\lockbox_store\\lockbox-store.exe\" %*\r\n",
+      "windowsAppsOnUserPath": true,
+      "where": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\lockbox-store.cmd",
+      "runningProcesses": 0,
+      "windowsOpen": 0
+    },
+    {
+      "phase": "update",
+      "at": "2026-12-07T02:20:10.5163400-05:00",
+      "exitCode": 0,
+      "seconds": 28,
+      "appFolders": [
+        "app-0.2.99"
+      ],
+      "rootExists": true,
+      "startShortcuts": [
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Ding Ding Projects\\Lockbox Store.lnk"
+      ],
+      "desktopShortcuts": [
+        "Lockbox Store.lnk"
+      ],
+      "commandExists": true,
+      "commandText": "@echo off\r\nrem Lockbox Store command (added by the installer)\r\n\"%LOCALAPPDATA%\\lockbox_store\\lockbox-store.exe\" %*\r\n",
+      "windowsAppsOnUserPath": true,
+      "where": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\lockbox-store.cmd",
+      "runningProcesses": 0,
+      "windowsOpen": 0
+    },
+    {
+      "phase": "uninstall",
+      "at": "2026-12-07T02:21:02.6365385-05:00",
+      "exitCode": 0,
+      "appFolders": [
+        "app-0.2.99"
+      ],
+      "rootExists": true,
+      "startShortcuts": [],
+      "desktopShortcuts": [],
+      "commandExists": false,
+      "commandText": "",
+      "windowsAppsOnUserPath": true,
+      "where": "not found",
+      "runningProcesses": 0,
+      "windowsOpen": 0
+    }
+  ],
+  "notes": [
+    "The uninstall step left the app-0.2.99 folder in place 20 seconds after Update.exe returned; Squirrel removes it once its processes exit. Not re-checked later."
+  ]
+}

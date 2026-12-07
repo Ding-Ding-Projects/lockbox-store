@@ -21,3 +21,7 @@
 ## Verification
 
 `test/core.test.js` publishes two versions, checks history, refuses a different password, refuses anonymous publishing, and removes a package.
+
+## Install only
+
+Ticking **Install only** for a package makes the Store close every program the installer starts once it finishes (for example a vendor app that opens itself after setup). It only closes programs started by that installer during that run. If Windows does not report its process list within 45 seconds, nothing is closed and the install output says so; the install result itself is unaffected.

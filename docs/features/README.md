@@ -2,7 +2,7 @@
 
 | Category | Articles |
 | --- | --- |
-| [Store](store/README.md) | [Installing a package](store/installing.md) |
+| [Store](store/README.md) | [Installing a package](store/installing.md), [Installing Lockbox Store and keeping it up to date](store/app-updates.md) |
 | [Builder](builder/README.md) | [Building and publishing a package](builder/packaging.md) |
 | [Security](security/README.md) | [Encryption and passwords](security/encryption.md) |
 | [Appearance](appearance/README.md) | [Accent colour, colour picker and rainbow](appearance/accent-colour.md) |

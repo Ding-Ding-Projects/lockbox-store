@@ -31,7 +31,7 @@ function resolveCommand(filesDir, command, args = '') {
 const STOP_LAUNCHED_PS = [
   'function Stop-Launched([int]$rootId, [datetime]$since) {',
   '  Start-Sleep -Seconds 2',
-  '  $all = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, CreationDate, Name)',
+  '  try { $all = @(Get-CimInstance Win32_Process -OperationTimeoutSec 20 -ErrorAction Stop | Select-Object ProcessId, ParentProcessId, CreationDate, Name) } catch { [Console]::Out.WriteLine("LOCKBOX-CLOSE-FAILED"); return }',
   '  $set = @{}; $set[$rootId] = $true; $found = @()',
   '  do { $added = $false',
   '    foreach ($p in $all) { $id = [int]$p.ProcessId; if (-not $set.ContainsKey($id) -and $set.ContainsKey([int]$p.ParentProcessId) -and $p.CreationDate -ge $since) { $set[$id] = $true; $found += $p; $added = $true } }',
@@ -51,7 +51,7 @@ function parseSuccessCodes(value) {
   return codes.length ? codes : [0];
 }
 
-function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], noLaunch = false, timeoutMs = 60 * 60 * 1000, onOutput, signal, spawnImpl = spawn }) {
+function runInstaller({ filesDir, command, args, requiresAdmin = false, successCodes = [0, 3010], noLaunch = false, timeoutMs = 60 * 60 * 1000, closeTimeoutMs = 45 * 1000, onOutput, signal, spawnImpl = spawn }) {
   const plan = resolveCommand(filesDir, command, args);
   const codes = parseSuccessCodes(successCodes);
   const started = Date.now();
@@ -113,15 +113,26 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
       clearTimeout(timer);
       // Install only, not elevated: close what the installer started, from here.
       let closed = [];
+      let closeFailed = false;
       if (noLaunch && !requiresAdmin && child.pid && !stopped && !timedOut) {
+        // Windows answers the process list through WMI. If WMI stops answering,
+        // give up after closeTimeoutMs instead of holding the install open forever.
         closed = await new Promise((res) => {
           const ps = runPowerShell(`${STOP_LAUNCHED_PS}\nStop-Launched ${child.pid} ${psDate(started)}`, spawnImpl);
           let out = '';
+          let settled = false;
+          let guard = null;
+          const settle = (v) => { if (!settled) { settled = true; clearTimeout(guard); res(v); } };
+          guard = setTimeout(() => { closeFailed = true; try { ps.kill(); } catch { /* already gone */ } settle([]); }, closeTimeoutMs);
           ps.stdout?.on('data', (c) => { out += c.toString('utf8'); });
-          ps.on('error', () => res([]));
-          ps.on('close', () => res(out.split(/\r?\n/).filter((l) => l.startsWith('LOCKBOX-CLOSED ')).map((l) => l.slice(15).trim())));
+          ps.on('error', () => { closeFailed = true; settle([]); });
+          ps.on('close', () => {
+            if (out.includes('LOCKBOX-CLOSE-FAILED')) closeFailed = true;
+            settle(out.split(/\r?\n/).filter((l) => l.startsWith('LOCKBOX-CLOSED ')).map((l) => l.slice(15).trim()));
+          });
         });
         if (closed.length && onOutput) onOutput(`Closed after install (install only): ${closed.join(', ')}\n`, 'stdout');
+        if (closeFailed && onOutput) onOutput('Install only: Windows did not report which programs the installer started, so nothing was closed.\n', 'stderr');
       }
       signal?.removeEventListener('abort', onAbort);
       const ok = !error && !timedOut && !stopped && codes.includes(exitCode);
@@ -137,6 +148,7 @@ function runInstaller({ filesDir, command, args, requiresAdmin = false, successC
         outputTail: tail.slice(),
         noLaunch: Boolean(noLaunch),
         closedAfter: closed,
+        closeFailed,
         error: error ? error.message : stopped ? 'The test was stopped before the installer finished.' : timedOut ? `The installer did not finish within ${Math.round(timeoutMs / 60000)} minutes and was stopped.` : null,
       });
     };

@@ -912,6 +912,72 @@ dialog.lightbox::before { display: none; }
   .pkg { transform: none; }
 }
 
+/* ---------- Controls: fields, dropdowns, checkboxes, disclosures ---------- */
+.lbs { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23889' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea {
+  background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: 14px;
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .06), 0 1px 2px hsl(0 0% 0% / .06);
+  transition: border-color .25s, box-shadow .25s, background-color .25s;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):hover, select:hover, textarea:hover { border-color: hsl(var(--hue) 80% 60% / .55); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):focus, select:focus, textarea:focus {
+  outline: none; border-color: hsl(var(--hue) 90% 60%); box-shadow: 0 0 0 4px hsl(var(--hue) 90% 60% / .18), 0 10px 26px -16px var(--glow);
+}
+select { appearance: none; padding-right: 38px; cursor: pointer; background-image: var(--chev); background-repeat: no-repeat; background-position: right 14px center; }
+select option { background: var(--surface); color: var(--on-surface); }
+/* The search field sits inside its glass pill without a second box. */
+.search-wrap input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]) { background: none; border: 0; box-shadow: none; min-height: 40px; }
+.search-wrap input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):focus { box-shadow: none; }
+
+input[type=checkbox]:not(.switch) {
+  appearance: none; width: 22px; height: 22px; margin: 0; border-radius: 7px; cursor: pointer; display: inline-grid; place-items: center; flex: none;
+  background: var(--glass-strong); border: 1.5px solid hsl(var(--hue) 30% 60% / .55); transition: background .2s, border-color .2s, box-shadow .2s, transform .2s var(--vv-spring);
+}
+input[type=checkbox]:not(.switch)::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg) scale(0); transition: transform .25s var(--vv-spring); }
+input[type=checkbox]:not(.switch):hover { border-color: hsl(var(--hue) 90% 60%); box-shadow: 0 0 0 4px hsl(var(--hue) 90% 60% / .14); }
+input[type=checkbox]:not(.switch):checked { background: var(--grad); border-color: transparent; box-shadow: 0 6px 14px -6px var(--glow); }
+input[type=checkbox]:not(.switch):checked::after { transform: translateY(-1px) rotate(45deg) scale(1); }
+input[type=checkbox]:not(.switch):focus-visible { outline: 2px solid hsl(var(--hue) 90% 60%); outline-offset: 2px; }
+
+details > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border-radius: 10px; padding: 4px 8px 4px 2px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: ""; width: 22px; height: 22px; border-radius: 8px; flex: none; background: var(--glass-strong) var(--chev) no-repeat center; border: 1px solid var(--glass-line);
+  transform: rotate(-90deg); transition: transform .3s var(--vv-spring), background-color .2s;
+}
+details[open] > summary::before { transform: rotate(0deg); }
+details > summary:hover::before { border-color: hsl(var(--hue) 90% 60% / .6); }
+
+/* ---------- Tags and notes ---------- */
+.tag { border-radius: 999px; padding: 0 10px; letter-spacing: .01em; }
+.tag.upd { background: var(--grad-soft), var(--glass-strong); color: var(--on-surface); border: 1px solid hsl(var(--hue) 90% 60% / .45); box-shadow: 0 4px 12px -8px var(--glow); }
+.tag.upd::before { content: "↑"; margin-right: 6px; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; color: #fff; background: var(--grad); }
+.pkg-text .tag.upd { white-space: nowrap; display: inline-flex; line-height: 22px; border-radius: 999px; }
+.tag.ok { background: linear-gradient(135deg, hsl(150 70% 42%), hsl(170 70% 38%)); color: #fff; box-shadow: 0 4px 12px -6px hsl(150 70% 40% / .7); }
+.tag.err { background: linear-gradient(135deg, hsl(355 80% 55%), hsl(15 85% 52%)); color: #fff; }
+.tag.admin, .chip.small { background: hsl(38 95% 55% / .16); color: color-mix(in oklab, hsl(36 95% 48%) 65%, var(--on-surface)); border: 1px solid hsl(38 95% 55% / .45); border-radius: 999px; font-weight: 700; padding: 1px 9px 1px 7px; }
+.tag.admin::before, .chip.small::before { content: "⛨"; margin-right: 4px; }
+.warnchip, .warn { background: hsl(38 95% 55% / .12); border: 1px solid hsl(38 95% 55% / .4); border-left: 4px solid hsl(38 95% 55%); border-radius: 14px; color: var(--on-surface); }
+.chip-count { background: var(--grad-soft), var(--glass-strong); border: 1px solid var(--glass-line); border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Demonstration banner: a glass pill, not a block in the corner ---------- */
+.demo-banner {
+  top: 3px; right: 16px; border-radius: 999px; padding: 2px 12px 2px 10px; font-size: 11px; line-height: 18px; background: hsl(38 95% 50% / .18); color: var(--on-surface);
+  border: 1px solid hsl(38 95% 55% / .5); backdrop-filter: blur(14px); box-shadow: 0 8px 24px -14px hsl(38 95% 40% / .8); font-weight: 600;
+}
+.demo-banner::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: hsl(38 95% 55%); box-shadow: 0 0 0 3px hsl(38 95% 55% / .25); animation: demo-pulse 2.4s ease-in-out infinite; }
+@keyframes demo-pulse { 50% { box-shadow: 0 0 0 7px hsl(38 95% 55% / 0); } }
+
+/* ---------- Builder file icons and code chips ---------- */
+.vb-file .ficon { background: var(--grad); color: #fff; box-shadow: 0 8px 18px -10px var(--glow); }
+.vb-file .ficon.k-msi { background: linear-gradient(135deg, hsl(150 70% 42%), hsl(190 70% 42%)); }
+.vb-file .ficon.k-ps1, .vb-file .ficon.k-cmd, .vb-file .ficon.k-bat { background: linear-gradient(135deg, hsl(38 95% 52%), hsl(15 90% 52%)); }
+.cmdline { background: hsl(225 30% 8% / .85); border: 1px solid var(--glass-line); border-radius: 16px; }
+
+.lbs[data-motion="off"] .demo-banner::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .demo-banner::before { animation: none; } input[type=checkbox]:not(.switch)::after, details > summary::before { transition: none; } }
+@media (max-width: 720px) { .demo-banner { top: auto; bottom: 88px; left: 12px; right: 12px; text-align: center; } }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -974,7 +1040,7 @@ dialog.lightbox::before { display: none; }
             <button class="btn filled" type="button" id="store-bulk-install" data-i18n="installSelected">Install selected</button>
           </div>
           <div class="store-grid" id="store-grid">
-            <ul class="pkg-list" id="pkg-list" aria-label="Packages"><li style="--i: 0;"><input type="checkbox" class="pick" aria-label="Select 7-Zip" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 324;">7</span><span class="pkg-text"><strong>7-Zip</strong><small>24.09 · Igor Pavlov · 1.6 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 1;"><input type="checkbox" class="pick" aria-label="Select Notepad++"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 58;">N</span><span class="pkg-text"><strong>Notepad++</strong><small>8.7.4 · Don Ho · 5.8 MB</small><span class="tag upd">Update available: 8.7.1 → 8.7.4</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 2;"><input type="checkbox" class="pick" aria-label="Select Office Tools"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 166;">O</span><span class="pkg-text"><strong>Office Tools</strong><small>2.4.0 · Example Ltd · 114.4 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 3;"><input type="checkbox" class="pick" aria-label="Select PuTTY" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 221;">P</span><span class="pkg-text"><strong>PuTTY</strong><small>0.82 · Simon Tatham · 3.5 MB</small></span></button></li><li style="--i: 4;"><input type="checkbox" class="pick" aria-label="Select VLC media player" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 295;">V</span><span class="pkg-text"><strong>VLC media player</strong><small>3.0.21 · VideoLAN · 42.0 MB</small><span class="tag upd">Update available: 3.0.20 → 3.0.21</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li></ul>
+            <ul class="pkg-list" id="pkg-list" aria-label="Packages"><li style="--i: 0;"><input type="checkbox" class="pick" aria-label="Select 7-Zip" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 324;">7</span><span class="pkg-text"><strong>7-Zip</strong><small>24.09 · Igor Pavlov · 1.6 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 1;"><input type="checkbox" class="pick" aria-label="Select Notepad++"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 58;">N</span><span class="pkg-text"><strong>Notepad++</strong><small>8.7.4 · Don Ho · 5.8 MB</small><span class="tag upd" title="Update available: 8.7.1 → 8.7.4"><span class="sr-only">Update available: </span>8.7.1 → 8.7.4</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 2;"><input type="checkbox" class="pick" aria-label="Select Office Tools"><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 166;">O</span><span class="pkg-text"><strong>Office Tools</strong><small>2.4.0 · Example Ltd · 114.4 MB</small></span><span class="chip small" title="Requires administrator">Admin</span></button></li><li style="--i: 3;"><input type="checkbox" class="pick" aria-label="Select PuTTY" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 221;">P</span><span class="pkg-text"><strong>PuTTY</strong><small>0.82 · Simon Tatham · 3.5 MB</small></span></button></li><li style="--i: 4;"><input type="checkbox" class="pick" aria-label="Select VLC media player" checked=""><button class="pkg" aria-pressed="false"><span class="avatar" aria-hidden="true" style="--h: 295;">V</span><span class="pkg-text"><strong>VLC media player</strong><small>3.0.21 · VideoLAN · 42.0 MB</small><span class="tag upd" title="Update available: 3.0.20 → 3.0.21"><span class="sr-only">Update available: </span>3.0.20 → 3.0.21</span></span><span class="chip small" title="Requires administrator">Admin</span></button></li></ul>
             <div class="side">
               <aside class="detail card" id="detail" aria-live="polite"><p class="muted">Select a package to see its details.</p></aside>
               <section class="card queue" id="queue" aria-labelledby="queue-h">

@@ -13,6 +13,9 @@ Lockbox Store draws every screen with one visual layer on top of the base styles
 - **Dialogs.** Every dialog is a glass sheet with an accent gradient along its top edge, and the window behind it is blurred.
 - **Web store builder.** The site editor panels are glass, palette blocks carry gradient icons and lift on hover, and the live preview frame glows in the accent colour.
 - **Phone layout.** At narrow widths the rail becomes a bottom bar with the same sliding glow, and the hero stacks its figures in a grid.
+- **Fields and controls.** Text fields and dropdowns are rounded glass with a glowing focus ring, and dropdowns have their own chevron instead of the Windows arrow. Checkboxes are rounded and fill with the accent gradient and an animated tick. Expandable sections ("Files", "History", installer options) open with a rotating chevron button.
+- **Tags and notes.** An available update shows the two versions in a pill with an up arrow (screen readers hear "Update available" too). Administrator tags are amber pills with a shield, notes have an amber edge, and "Recommended" is a green gradient pill. Runnable files in the Builder have gradient icon tiles.
+- **Demonstration banner.** In screenshots made with demonstration data, the notice is a slim amber pill at the top edge (above the bottom bar on narrow screens) with a softly pulsing dot.
 - **Buttons, tabs and search.** Filled buttons use the accent gradient with a shine on hover; the selected tab has a glowing bar; the search field glows while focused.
 
 ## Motion

@@ -93,6 +93,7 @@ function applySettings() {
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
   $('#s-sounds').checked = s.sounds;
+  $('#s-autoupdate').checked = s.autoUpdate !== false;
   $('#s-keep').checked = s.keepFiles;
   $('#s-work').value = s.workFolder;
   $('#s-secrets').textContent = state.hasSaved.length
@@ -118,6 +119,25 @@ $('#s-language').addEventListener('change', (e) => setSetting({ language: e.targ
 $('#s-theme').addEventListener('change', (e) => setSetting({ theme: e.target.value }));
 $('#s-motion').addEventListener('change', (e) => setSetting({ motion: e.target.checked }));
 $('#s-sounds').addEventListener('change', (e) => setSetting({ sounds: e.target.checked }));
+$('#s-autoupdate').addEventListener('change', (e) => setSetting({ autoUpdate: e.target.checked }));
+
+// Automatic updates: the main process reports each state; the restart only happens when the person asks.
+const UPDATE_TEXT = { idle: 'updIdle', checking: 'updChecking', downloading: 'updDownloading', ready: 'updReady', none: 'updNone', error: 'updError', unsupported: 'updUnsupported' };
+function showUpdate(st) {
+  if (!st) return;
+  const key = UPDATE_TEXT[st.state] || 'updIdle';
+  const extra = (st.state === 'error' || st.state === 'unsupported') && st.message ? ` ${st.message}` : '';
+  $('#update-status').textContent = t(key) + extra;
+  $('#update-restart').hidden = st.state !== 'ready';
+  $('#update-check').disabled = ['checking', 'downloading', 'ready', 'unsupported'].includes(st.state);
+  if (st.state === 'ready' && !showUpdate.told) { showUpdate.told = true; toast(t('updReady')); }
+}
+if (api.updates) {
+  api.updates.onState(showUpdate);
+  call(api.updates.get()).then(showUpdate).catch(() => {});
+  $('#update-check').addEventListener('click', async () => showUpdate(await call(api.updates.check())));
+  $('#update-restart').addEventListener('click', () => call(api.updates.restart()));
+}
 $('#s-keep').addEventListener('change', (e) => setSetting({ keepFiles: e.target.checked }));
 $('#s-work').addEventListener('change', (e) => setSetting({ workFolder: e.target.value.trim() }));
 $('#s-forget').addEventListener('click', async () => {
@@ -228,7 +248,7 @@ function renderList() {
       },
       avatar(p.name),
       el('span', { class: 'pkg-text' }, el('strong', {}, p.name), el('small', {}, `${p.version} · ${p.publisher || p.id} · ${fmtBytes(p.size)}`),
-        hasUpdate(p) ? el('span', { class: 'tag upd' }, `${t('updateAvailable')}: ${state.installed.packages[p.id].version} → ${p.version}`) : null),
+        hasUpdate(p) ? el('span', { class: 'tag upd', title: `${t('updateAvailable')}: ${state.installed.packages[p.id].version} → ${p.version}` }, el('span', { class: 'sr-only' }, `${t('updateAvailable')}: `), `${state.installed.packages[p.id].version} → ${p.version}`) : null),
       inst(p).requiresAdmin ? el('span', { class: 'chip small', title: 'Requires administrator' }, 'Admin') : null));
     ul.append(li);
   });

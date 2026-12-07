@@ -2,7 +2,7 @@
 // Electron main process: owns the window, settings, protected secrets and all
 // registry, encryption and install work. The renderer only talks through IPC.
 
-const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Notification, nativeImage, autoUpdater } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -17,6 +17,8 @@ const { listTree } = require('./core/tar');
 const cheapLfs = require('./core/cheap-lfs');
 const webstore = require('./core/webstore');
 const accent = require('./core/accent');
+const squirrel = require('./core/squirrel');
+const { createUpdater } = require('./core/updates');
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -24,6 +26,7 @@ const DEFAULTS = {
   theme: 'system',
   motion: true,
   sounds: true,
+  autoUpdate: true,
   registry: 'registry-1.docker.io',
   repository: '',
   pullUser: '',
@@ -42,6 +45,7 @@ const DEFAULTS = {
 };
 
 let win;
+let updater = null;
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
 const secretsPath = () => path.join(app.getPath('userData'), 'secrets.bin');
 
@@ -81,7 +85,8 @@ async function saveSettings(patch) {
     } else if (k === 'appearanceHistory') {
       // The window may only clear History; entries are written here, never taken from a message.
       next.appearanceHistory = [];
-    } else next[k] = v;
+    } else if (k === 'autoUpdate') next[k] = v !== false;
+    else next[k] = v;
   }
   await fsp.mkdir(path.dirname(settingsPath()), { recursive: true });
   await fsp.writeFile(settingsPath(), JSON.stringify(next, null, 2));
@@ -228,7 +233,15 @@ function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents
 
 function registerIpc() {
   handle('settings:get', async () => ({ settings: loadSettings(), hasSaved: Object.keys(loadSecrets()), protectedStorage: safeStorage.isEncryptionAvailable() }));
-  handle('settings:set', async (patch) => saveSettings(patch));
+  handle('settings:set', async (patch) => {
+    const next = await saveSettings(patch);
+    if (updater && Object.prototype.hasOwnProperty.call(patch || {}, 'autoUpdate')) updater.schedule(next.autoUpdate !== false);
+    return next;
+  });
+  const noUpdater = { state: 'unsupported', message: 'they are off in test and screenshot runs.' };
+  handle('update:get', async () => (updater ? updater.get() : noUpdater));
+  handle('update:check', async () => (updater ? updater.check() : noUpdater));
+  handle('update:restart', async () => (updater ? updater.restart() : false));
   handle('settings:reset', async () => { await fsp.rm(settingsPath(), { force: true }); return loadSettings(); });
   handle('secret:set', async ({ name, value }) => {
     if (!['catalogPassword', 'pullToken', 'pushToken'].includes(name)) throw new Error('Unknown secret.');
@@ -773,11 +786,31 @@ function createWindow() {
   if (process.env.LOCKBOX_CAPTURE) win.webContents.once('did-finish-load', () => setTimeout(() => captureAll(process.env.LOCKBOX_CAPTURE).catch((e) => { console.error(e); app.exit(1); }), 800));
 }
 
+// Updates start once the window exists. The installed app checks a few seconds
+// after start and then every four hours while Automatic updates is on.
+function startUpdates() {
+  const squirrelInstalled = fs.existsSync(path.resolve(path.dirname(process.execPath), '..', 'Update.exe'));
+  updater = createUpdater({ autoUpdater, packaged: app.isPackaged, squirrelInstalled, send: (st) => { if (win && !win.isDestroyed()) win.webContents.send('update:state', st); } });
+  const enabled = loadSettings().autoUpdate !== false;
+  updater.schedule(enabled);
+  if (enabled) setTimeout(() => updater.check(), 8000).unref();
+}
+
 const isolated = process.env.LOCKBOX_CAPTURE || process.env.LOCKBOX_E2E;
-if (isolated) app.setPath('userData', path.join(os.tmpdir(), `lockbox-capture-${process.pid}`));
-if (!isolated && !app.requestSingleInstanceLock()) app.quit();
-else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { registerIpc(); createWindow(); });
-  app.on('window-all-closed', () => app.quit());
+const squirrelEvent = squirrel.eventOf(process.argv);
+if (squirrelEvent && squirrelEvent !== 'firstrun') {
+  // The installer is running us: do the setup work for this event and quit without a window.
+  const run = (file, args) => new Promise((resolve) => {
+    const c = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true });
+    c.on('close', resolve); c.on('error', resolve);
+  });
+  squirrel.handle(process.argv, { execPath: process.execPath, run }).finally(() => app.quit());
+} else {
+  if (isolated) app.setPath('userData', path.join(os.tmpdir(), `lockbox-capture-${process.pid}`));
+  if (!isolated && !app.requestSingleInstanceLock()) app.quit();
+  else {
+    app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+    app.whenReady().then(() => { registerIpc(); createWindow(); if (!isolated) startUpdates(); });
+    app.on('window-all-closed', () => app.quit());
+  }
 }

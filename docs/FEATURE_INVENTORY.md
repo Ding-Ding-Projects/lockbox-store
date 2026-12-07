@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started: 113.
+Summary: 132 features. Finished: 4. Partial: 28. Not applicable: 1. Not started: 99.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -83,16 +83,16 @@ Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started:
 | `product-evidence` | Not started | |
 | `screen-recording` | Not started | |
 | `design-reference-parity` | Not started | |
-| `design-folder` | Not started | |
+| `design-folder` | Partial | Design canvas boards and the visual layer source live in design/ and are committed with the code |
 | `layout-clipping-matrix` | Not started | |
 | `public-screenshot-gallery` | Not started | |
-| `landing-site` | Not started | |
+| `landing-site` | Partial | Website with walkthrough, command helper and article search, deployed by the Website workflow; not checked against every website requirement |
 | `mobile-site` | Not started | |
-| `installer-download-button` | Not started | |
+| `installer-download-button` | Partial | The website links the latest release download; not checked against the full requirement |
 | `feature-articles` | Not started | |
 | `vendored-fonts` | Not started | |
 | `shared-link-embed` | Not started | |
-| `homepage-link` | Not started | |
+| `homepage-link` | Finished | The repository About homepage points at https://ding-ding-projects.github.io/lockbox-store/ |
 | `vocabulary-unlock-boundary` | Not started | |
 | `private-website-app` | Not started | |
 | `website-pdf-edition` | Not started | |
@@ -100,18 +100,18 @@ Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started:
 | `discord-status-bridge` | Not started | |
 | `panic-webhooks` | Not started | |
 | `tidbyt-displays` | Not started | |
-| `build-entrypoints` | Not started | |
+| `build-entrypoints` | Partial | build.bat and build-installer.bat exist and fetch Node.js through Chocolatey; no dedicated build window yet |
 | `fresh-build-run-command` | Not started | |
 | `interactive-setup` | Not started | |
 | `dependency-fetcher` | Not started | |
 | `bundled-dependencies` | Not started | |
-| `squirrel-installer` | Not started | |
-| `install-on-path` | Not started | |
+| `squirrel-installer` | Partial | Squirrel.Windows installer from Electron Forge. The app handles the install, update and uninstall events (shortcuts, the lockbox-store command, no window during setup) |
+| `install-on-path` | Partial | The installer adds a lockbox-store command in the per-user WindowsApps folder, and uninstall removes it |
 | `local-installer-release` | Not started | |
 | `self-signing` | Not started | |
-| `auto-updates` | Not started | |
+| `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update; each build has its own version |
 | `app-icon` | Not started | |
-| `release-workflow` | Not started | |
+| `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |
 | `release-timing` | Not started | |
 | `release-line-counts` | Not started | |
 | `release-dim-sum-photo` | Not started | |
@@ -122,14 +122,14 @@ Summary: 132 features. Finished: 0. Partial: 18. Not applicable: 1. Not started:
 | `tabbed-readme` | Not started | |
 | `human-time-estimate` | Not started | |
 | `sanitized-instruction-copy` | Not started | |
-| `agents-md-vocabulary-block` | Not started | |
+| `agents-md-vocabulary-block` | Finished | AGENTS.md carries the standard block |
 | `vocabulary-hash-lock` | Not started | |
-| `roadmap-checklist` | Not started | |
-| `feature-docs` | Not started | |
+| `roadmap-checklist` | Finished | ROADMAP.md is a checklist, ticked only for verified work |
+| `feature-docs` | Partial | One folder per category under docs/features, each with an index; not every feature has its own article yet |
 | `postman-collections` | Not started | |
 | `wiki-website-sync` | Not started | |
-| `handoff-record` | Not started | |
-| `closeout-prompt` | Not started | |
+| `handoff-record` | Partial | HANDOFF.md is kept current; GitHub issue handoff sections not kept |
+| `closeout-prompt` | Finished | CLOSEOUT_PROMPT.md is rewritten at the end of each working session |
 | `discussion-records` | Not started | |
 | `project-board` | Not started | |
 | `operational-skill` | Not started | |

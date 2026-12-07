@@ -23,6 +23,13 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
+      # Each build gets its own package version (0.2.<run number>), so an installed copy
+      # always sees a newer release and Squirrel can update it.
+      - name: Set build version
+        shell: pwsh
+        run: |
+          $base = (Get-Content package.json | ConvertFrom-Json).version -replace '\.\d+$', ''
+          npm version "$base.$env:GITHUB_RUN_NUMBER" --no-git-tag-version --allow-same-version
       - run: npx electron-forge make --platform=win32 --arch=x64
       - name: Publish release
         shell: pwsh
@@ -30,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version
-          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version-build.$env:GITHUB_RUN_NUMBER" }
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
           $dir = 'out/make/squirrel.windows/x64'
           $files = Get-ChildItem $dir -File | ForEach-Object { $_.FullName }
           $exists = gh release view $tag 2>$null

@@ -12,6 +12,12 @@ contextBridge.exposeInMainWorld('lockbox', {
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   isCapture: process.argv.includes('--lockbox-capture'),
   getSettings: () => invoke('settings:get'),
+  updates: {
+    get: () => invoke('update:get'),
+    check: () => invoke('update:check'),
+    restart: () => invoke('update:restart'),
+    onState: (fn) => on('update:state', fn),
+  },
   setSettings: (patch) => invoke('settings:set', patch),
   resetSettings: () => invoke('settings:reset'),
   setSecret: (name, value) => invoke('secret:set', { name, value }),
