@@ -197,6 +197,62 @@ module.exports = async function runE2E(win, app) {
     const edited = (await lockbox.readCatalog(writer, 'alice/catalog', 'e2e password')).packages.find((x) => x.id === 'gamma');
     check('edit removes a screenshot and renames another', edited?.screenshots?.length === 1 && edited.screenshots[0].caption === 'Renamed caption', JSON.stringify(edited?.screenshots));
 
+    // Web store builder: blocks, inspector, live preview, generate and test.
+    await js(`document.querySelector('.rail-item[data-view=builder]').click(); document.querySelector('#bt-web').click(); true`);
+    await until(`document.querySelectorAll('#wsb-palette .wsb-pal').length === 10 && document.querySelectorAll('#wsb-layers li[data-id]').length > 0`, 'web store builder');
+    check('web store builder shows pages, blocks and a palette of 10 block types', true, await js(`[...document.querySelectorAll('#wsb-layers li[data-id]')].map((li) => li.textContent.trim().slice(0, 20)).join(' | ')`));
+    const previewFrame = () => win.webContents.mainFrame.framesInSubtree.find((f) => /webstore-preview\.html/.test(f.url));
+    const pjs = async (code) => previewFrame().executeJavaScript(code);
+    await until(`!!document.querySelector('#wsb-frame')`, 'preview frame');
+    const pwait = async (code, label, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (previewFrame() && await pjs(code)) return true; } catch { /* frame loading */ } await sleep(250); } throw new Error(`Timed out waiting for ${label}`); };
+    await pwait(`document.querySelectorAll('[data-block-type]').length > 0 && /Alpha Tool|Gamma Tool/.test(document.body.textContent)`, 'preview with the real catalog');
+    check('live preview renders the real catalog', true);
+    const before = await js(`document.querySelectorAll('#wsb-layers li[data-id]').length`);
+    await js(`document.querySelector('#wsb-palette [data-type="text"]').click(); true`);
+    await until(`document.querySelectorAll('#wsb-layers li[data-id]').length === ${before + 1}`, 'block added');
+    check('adding a block selects it and opens its inspector', await js(`/Text/.test(document.querySelector('#wsb-inspector .wsb-ihead').textContent) && !!document.querySelector('#wsb-layers li.sel')`));
+    await js(`document.querySelector('#wsb-layers li[data-id^="hero"] .wsb-lname').click(); true`);
+    check('selecting the hero keeps it selected and shows its dropdowns', await js(`!!document.querySelector('#wsb-layers li.sel[data-id^="hero"]') && !!document.querySelector('#wsb-inspector select') && window.siteBuilder.state.selected.startsWith('hero')`));
+    await js(`[...document.querySelectorAll('#wsb-layers li[data-id^="text"] .wsb-lname')].pop().click(); true`);
+    await js(`(() => { const i = document.querySelector('#wsb-inspector input'); i.value = 'Hello from the end-to-end run'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); return true; })()`);
+    await pwait(`/Hello from the end-to-end run/.test(document.body.textContent)`, 'preview text update');
+    check('typing in the inspector updates the live preview', true);
+    const order1 = await js(`[...document.querySelectorAll('#wsb-layers li[data-id]')].map((li) => li.dataset.id).join(',')`);
+    await js(`document.querySelector('#wsb-layers li.sel button[aria-label^="Move"][aria-label$="up"]').click(); true`);
+    const order2 = await js(`[...document.querySelectorAll('#wsb-layers li[data-id]')].map((li) => li.dataset.id).join(',')`);
+    check('a block moves up in the list', order1 !== order2 && order1.split(',').length === order2.split(',').length);
+    await js(`document.querySelector('#wsb-undo').click(); true`);
+    check('undo puts it back', (await js(`[...document.querySelectorAll('#wsb-layers li[data-id]')].map((li) => li.dataset.id).join(',')`)) === order1);
+    await js(`document.querySelector('#wsb-it-site').click(); true`);
+    await js(`(() => { const i = document.querySelector('#wsb-inspector input'); i.value = 'E2E Web Store'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); [...document.querySelectorAll('#wsb-inspector .wsb-seg button')].find((b) => b.textContent === 'Dark').click(); return true; })()`);
+    await pwait(`document.querySelector('.ws-root').dataset.theme === 'dark' && /E2E Web Store/.test(document.querySelector('.ws-brand').textContent)`, 'site settings in preview');
+    check('site name and dark theme reach the preview', true);
+    await js(`(() => { document.querySelector('#wsb-widths [data-w="390px"]').click(); return true; })()`);
+    await until(`document.querySelector('#wsb-frame-wrap').getBoundingClientRect().width <= 392`, 'phone width', 5000).catch(() => {});
+    check('phone width narrows the preview', await js(`document.querySelector('#wsb-frame-wrap').getBoundingClientRect().width <= 392`), await js(`String(document.querySelector('#wsb-frame-wrap').getBoundingClientRect().width)`));
+    const wsDir = path.join(work, 'webstore');
+    const wsPort = 21000 + Math.floor(Math.random() * 20000);
+    await js(`(() => { document.querySelector('#wsb-it-host').click(); return true; })()`);
+    await js(`(() => {
+      const ins = document.querySelectorAll('#wsb-inspector input');
+      const folder = document.querySelector('#wsb-inspector input[aria-label="Web store folder"]'); folder.value = ${JSON.stringify(wsDir)}; folder.dispatchEvent(new Event('change'));
+      const port = document.querySelector('#wsb-inspector input[aria-label="port"]'); port.value = '${wsPort}'; port.dispatchEvent(new Event('change'));
+      const pass = document.querySelector('#wsb-inspector input[aria-label="Passcode"]'); pass.value = 'e2e-passcode-42'; pass.dispatchEvent(new Event('change'));
+      document.querySelector('#wsb-generate').click(); return true; })()`);
+    await until(`!!document.querySelector('#wsb-passcode')`, 'web store generated', 30000);
+    check('Generate writes the store folder', fs.existsSync(path.join(wsDir, 'server.js')) && fs.existsSync(path.join(wsDir, 'compose.yaml')) && /E2E Web Store/.test(fs.readFileSync(path.join(wsDir, 'site.json'), 'utf8')), await js(`document.querySelector('#wsb-result').textContent.slice(0, 200)`));
+    await js(`document.querySelector('#wsb-test').click(); true`);
+    await until(`!!document.querySelector('.wsb-live')`, 'test store running', 40000);
+    const base = `http://127.0.0.1:${wsPort}`;
+    const login = await fetch(`${base}/login`, { method: 'POST', body: 'passcode=e2e-passcode-42', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, redirect: 'manual' });
+    const cookie = (login.headers.get('set-cookie') || '').split(';')[0];
+    const wsCat = cookie ? await (await fetch(`${base}/api/catalog`, { headers: { cookie } })).json() : {};
+    check('Test it here runs the store and it serves the catalog after sign-in', Array.isArray(wsCat.packages) && wsCat.packages.some((x) => x.name === 'Gamma Tool'), JSON.stringify(wsCat).slice(0, 200));
+    check('the running store lists its LAN links', await js(`document.querySelectorAll('.wsb-live .wsb-url').length >= 1`), await js(`document.querySelector('.wsb-live').textContent.slice(0, 160)`));
+    await js(`document.querySelector('#wsb-stop').click(); true`);
+    await until(`!document.querySelector('.wsb-live')`, 'test store stopped', 15000);
+    await js(`document.querySelector('#wsb-widths [data-w="100%"]').click(); true`);
+
     // Quick sign-in from a saved docker login, then assisted creation of a new catalog.
     const dcfg = path.join(work, 'docker');
     await fsp.mkdir(dcfg);

@@ -37,6 +37,9 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Rich option controls: folder and file browsers with common locations, token editors with on/off toggles and suggestions
 - [x] Screenshots: up to 8 per app, metadata removed, encrypted and padded; gallery and viewer in the Store; editing in the Builder and edit dialog
 - [x] Add an app from the Store or the Builder catalog; Edit this app and New version from an app's Store page
+- [x] Web store builder: pages, 10 block types, drag-and-drop layers, rich inspector, live preview with the real catalog, undo and redo, import and export, templates
+- [x] Web store hosting: generated server, Dockerfile and compose file, passcode sign-in, verified downloads, Test it here and Start with Docker with network links
+- [ ] Web store started with Docker on a real Docker Desktop install (the e2e run uses Test it here)
 - [ ] Screenshots copied to the second destination
 
 ## Phase 3: delivery

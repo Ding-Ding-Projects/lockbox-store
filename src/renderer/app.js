@@ -1043,7 +1043,9 @@ function setBuilderTab(tab) {
   selectTab($('#builder-tabs'), 'tab', tab);
   $('#btab-publish').hidden = tab !== 'publish';
   $('#btab-catalog').hidden = tab !== 'catalog';
+  $('#btab-web').hidden = tab !== 'web';
   if (tab === 'catalog') renderCatalog();
+  if (tab === 'web' && window.siteBuilder) window.siteBuilder.open();
 }
 $$('#builder-tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setBuilderTab(b.dataset.tab)));
 tabKeys($('#builder-tabs'));
@@ -1787,6 +1789,20 @@ if (api.isCapture) {
       rp.access.set('registry-1.docker.io example/website', { read: true, write: true, catalogExists: false });
       $('#rp-who').textContent = tf('rpSignedIn', { user: 'example', source: 'Docker Desktop', registry: 'registry-1.docker.io' });
       $('#repo-dlg').showModal(); renderRepos();
+    }
+    if (what === 'web' || what === 'web-host') {
+      state.settings.repository = 'example/catalog';
+      state.catalog = DEMO;
+      onUnlocked();
+      show('builder'); setBuilderTab('web');
+      const pick = (tries) => {
+        const sb = window.siteBuilder;
+        if (!sb?.state.ready) { if (tries > 0) setTimeout(() => pick(tries - 1), 100); return; }
+        const first = sb.state.design.siteDef.pages[0].blocks[0];
+        if (what === 'web') sb.select(first.id, true);
+        else { sb.state.itab = 'host'; document.querySelector('#wsb-it-host').click(); }
+      };
+      pick(50);
     }
     if (what === 'create') {
       Object.assign(cr, { step: 3, useDetected: true, busy: true });

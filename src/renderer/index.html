@@ -103,6 +103,7 @@
         <div class="tabs" role="tablist" aria-label="Builder" id="builder-tabs">
           <button role="tab" id="bt-publish" aria-controls="btab-publish" aria-selected="true" data-tab="publish" data-i18n="tabPublish">Publish</button>
           <button role="tab" id="bt-catalog" aria-controls="btab-catalog" aria-selected="false" data-tab="catalog"><span data-i18n="tabCatalog">Catalog</span> <span class="count-badge" id="bt-count"></span></button>
+          <button role="tab" id="bt-web" aria-controls="btab-web" aria-selected="false" data-tab="web" data-i18n="tabWeb">Web store</button>
         </div>
         <section id="btab-catalog" role="tabpanel" aria-labelledby="bt-catalog" hidden>
           <div class="card" id="mgr-locked">
@@ -232,6 +233,50 @@
           <div class="row"><button class="btn filled" type="submit" id="b-publish" data-i18n="publish">Encrypt and publish</button><span class="err" id="b-err" role="alert"></span></div>
           <ol class="stages" id="b-stages" hidden></ol>
         </form>
+        </section>
+        <section id="btab-web" role="tabpanel" aria-labelledby="bt-web" hidden>
+          <div class="wsb-bar">
+            <div class="seg" role="group" aria-label="Template">
+              <span class="muted wsb-seg-label" data-i18n="wsTemplate">Start from</span>
+              <button type="button" class="chip" data-template="storefront" data-i18n="wsTplStorefront">Storefront</button>
+              <button type="button" class="chip" data-template="minimal" data-i18n="wsTplMinimal">Minimal</button>
+              <button type="button" class="chip" data-template="showcase" data-i18n="wsTplShowcase">Showcase</button>
+            </div>
+            <span class="grow"></span>
+            <button class="icon-btn" type="button" id="wsb-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+            <button class="icon-btn" type="button" id="wsb-redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+            <div class="seg" role="group" aria-label="Preview width" id="wsb-widths">
+              <button type="button" class="chip sel" data-w="100%" aria-pressed="true" title="Desktop">🖥 <span data-i18n="wsDesktop">Desktop</span></button>
+              <button type="button" class="chip" data-w="820px" aria-pressed="false" title="Tablet">▭ <span data-i18n="wsTablet">Tablet</span></button>
+              <button type="button" class="chip" data-w="390px" aria-pressed="false" title="Phone">▯ <span data-i18n="wsPhone">Phone</span></button>
+            </div>
+            <button class="btn text" type="button" id="wsb-import" data-i18n="wsImport">Import design</button>
+            <button class="btn text" type="button" id="wsb-export" data-i18n="wsExport">Export design</button>
+          </div>
+          <div class="wsb">
+            <aside class="wsb-left card" aria-label="Pages and blocks">
+              <div class="wsb-h"><h3 data-i18n="wsPages">Pages</h3><button class="icon-btn" type="button" id="wsb-add-page" title="Add a page" aria-label="Add a page">＋</button></div>
+              <ul class="wsb-pages" id="wsb-pages"></ul>
+              <div class="wsb-h"><h3 data-i18n="wsLayers">Blocks on this page</h3></div>
+              <ol class="wsb-layers" id="wsb-layers" aria-describedby="wsb-layers-help"></ol>
+              <p class="hint" id="wsb-layers-help" data-i18n="wsLayersHelp">Drag to reorder, or select a block and press Alt+Up or Alt+Down.</p>
+              <div class="wsb-h"><h3 data-i18n="wsAddBlock">Add a block</h3></div>
+              <div class="wsb-palette" id="wsb-palette"></div>
+            </aside>
+            <div class="wsb-stage">
+              <div class="wsb-frame-wrap" id="wsb-frame-wrap"><iframe id="wsb-frame" title="Live preview of the web store" src="webstore-preview.html"></iframe></div>
+              <p class="hint" data-i18n="wsPreviewHelp">Live preview with your real catalog. Select a block in the preview to edit it.</p>
+            </div>
+            <aside class="wsb-right card" aria-label="Inspector">
+              <div class="tabs small" role="tablist" aria-label="Inspector" id="wsb-itabs">
+                <button role="tab" aria-selected="true" data-itab="block" id="wsb-it-block" data-i18n="wsBlock">Block</button>
+                <button role="tab" aria-selected="false" data-itab="page" id="wsb-it-page" data-i18n="wsPage">Page</button>
+                <button role="tab" aria-selected="false" data-itab="site" id="wsb-it-site" data-i18n="wsSite">Site</button>
+                <button role="tab" aria-selected="false" data-itab="host" id="wsb-it-host" data-i18n="wsHost">Host</button>
+              </div>
+              <div id="wsb-inspector" class="wsb-inspector"></div>
+            </aside>
+          </div>
         </section>
       </section>
 
@@ -463,5 +508,6 @@
   <script src="regex.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="site-builder.js"></script>
 </body>
 </html>

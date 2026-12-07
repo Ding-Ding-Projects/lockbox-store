@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="/store.css">
+</head>
+<body style="margin:0">
+  <div class="ws-root ws-login" id="login-root">
+    <form method="post" action="/login">
+      <h1 id="login-title">Sign in</h1>
+      <p class="ws-muted">Enter the passcode for this store.</p>
+      <p class="ws-err" id="wrong" hidden>That passcode is not right. Try again.</p>
+      <label>Passcode<input name="passcode" type="password" autocomplete="current-password" required autofocus></label>
+      <button class="ws-btn filled" type="submit">Sign in</button>
+    </form>
+  </div>
+  <script src="/login.js"></script>
+</body>
+</html>

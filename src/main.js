@@ -15,6 +15,7 @@ const { detectInstaller } = require('./core/detect');
 const { runInstaller } = require('./core/runner');
 const { listTree } = require('./core/tar');
 const cheapLfs = require('./core/cheap-lfs');
+const webstore = require('./core/webstore');
 const { execFile, spawn } = require('node:child_process');
 
 const DEFAULTS = {
@@ -289,6 +290,109 @@ function registerIpc() {
 
   // Visual builder: choose the file to run from inside the installer folder.
   // Rich option controls: folder, file and save-file browsers for argument values.
+
+  // ---------- web store builder ----------
+  const webDesignPath = () => path.join(app.getPath('userData'), 'webstore.json');
+  const lanUrls = (port) => Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${port}/`);
+  let webTest = null;
+  function stopWebTest() { if (webTest) { try { webTest.child.kill(); } catch { /* already gone */ } webTest = null; } }
+  app.on('before-quit', stopWebTest);
+  async function waitHealthy(port, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      try { const r = await fetch(`http://127.0.0.1:${port}/healthz`); if (r.ok) return true; } catch { /* not yet */ }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    return false;
+  }
+  handle('webstore:defaults', async () => ({ blocks: webstore.BLOCK_DEFAULTS, fonts: webstore.FONTS, templates: Object.keys(webstore.TEMPLATES) }));
+  handle('webstore:template', async ({ name, title }) => webstore.templateSite(name, title));
+  handle('webstore:load', async () => readJson(webDesignPath(), null));
+  handle('webstore:save', async ({ siteDef, options }) => {
+    const site = webstore.validateSite(siteDef);
+    await fsp.writeFile(webDesignPath(), JSON.stringify({ siteDef: site, options: options || {} }));
+    return site;
+  });
+  handle('webstore:pick-image', async ({ maxWidth = 1920 } = {}) => {
+    const r = await dialog.showOpenDialog(win, { title: 'Choose an image', properties: ['openFile'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }] });
+    if (r.canceled) return null;
+    const raw = await fsp.readFile(r.filePaths[0]);
+    if (!lockbox.sniffImage(raw)) throw new Error('That file is not a PNG, JPEG or WebP image.');
+    let img = nativeImage.createFromBuffer(raw);
+    if (img.isEmpty()) throw new Error('That image could not be read.');
+    if (img.getSize().width > maxWidth) img = img.resize({ width: maxWidth, quality: 'best' });
+    const isPng = lockbox.sniffImage(raw) === 'png';
+    const bytes = isPng && maxWidth <= 512 ? img.toPNG() : img.toJPEG(85);
+    return `data:image/${isPng && maxWidth <= 512 ? 'png' : 'jpeg'};base64,${bytes.toString('base64')}`;
+  });
+  handle('webstore:export', async ({ siteDef }) => {
+    const r = await dialog.showSaveDialog(win, { title: 'Export the web store design', defaultPath: 'web-store-design.json', filters: [{ name: 'JSON', extensions: ['json'] }] });
+    if (r.canceled) return { cancelled: true };
+    await fsp.writeFile(r.filePath, JSON.stringify(webstore.validateSite(siteDef), null, 2));
+    return { path: r.filePath };
+  });
+  handle('webstore:import', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Import a web store design', properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }] });
+    if (r.canceled) return null;
+    const raw = await fsp.readFile(r.filePaths[0], 'utf8');
+    if (raw.length > 8 * 1024 * 1024) throw new Error('That design file is too large.');
+    return webstore.validateSite(JSON.parse(raw));
+  });
+  handle('webstore:generate', async ({ outDir, siteDef, options = {}, writeSecrets = true, passcode = '' }) => {
+    const st = loadSettings();
+    const sec = loadSecrets();
+    const secrets = writeSecrets ? {
+      registry: st.registry, repository: st.repository, pullUser: st.pullUser || '', pullToken: sec.pullToken || '',
+      catalogPassword: catalogPassword({}), passcode: passcode || undefined,
+    } : { passcode: passcode || undefined };
+    const out = await webstore.generateWebStore({ outDir, siteDef, options, secrets });
+    return { outDir: out.outDir, files: out.files, port: out.port, passcode: out.passcode, wroteSecrets: out.wroteSecrets };
+  });
+  handle('webstore:test-start', async ({ dir }) => {
+    stopWebTest();
+    const cfg = readJson(path.join(dir, 'config.json'), null);
+    if (!cfg || !fs.existsSync(path.join(dir, 'server.js'))) throw new Error('Generate the web store first.');
+    const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1', PORT: String(cfg.port), CACHE_DIR: path.join(app.getPath('temp'), 'lockbox-webstore-test') };
+    const envFile = fs.readFileSync(path.join(dir, '.env'), 'utf8');
+    if (!/^CATALOG_PASSWORD=.+$/m.test(envFile)) {
+      const st = loadSettings();
+      Object.assign(env, { REGISTRY: st.registry, REPOSITORY: st.repository, PULL_USER: st.pullUser || '', PULL_TOKEN: loadSecrets().pullToken || '', CATALOG_PASSWORD: catalogPassword({}) });
+    }
+    const child = spawn(process.execPath, ['server.js'], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    webTest = { child, port: cfg.port };
+    let log = '';
+    const ready = await new Promise((resolve) => {
+      const t = setTimeout(() => resolve(false), 20000);
+      const on = (d) => { log += d; send('webstore:log', String(d)); if (log.includes('LOCKBOX-WEBSTORE-READY')) { clearTimeout(t); resolve(true); } };
+      child.stdout.on('data', on); child.stderr.on('data', on);
+      child.on('exit', (code) => { clearTimeout(t); if (webTest?.child === child) webTest = null; send('webstore:log', `\nThe test store stopped (exit code ${code}).\n`); resolve(false); });
+    });
+    if (!ready) { stopWebTest(); throw new Error(`The web store did not start. ${log.trim().split('\n').slice(-3).join(' ')}`); }
+    return { port: cfg.port, local: `http://127.0.0.1:${cfg.port}/`, lan: lanUrls(cfg.port) };
+  });
+  handle('webstore:test-stop', async () => { stopWebTest(); return true; });
+  handle('webstore:docker-up', async ({ dir }) => {
+    const cfg = readJson(path.join(dir, 'config.json'), null);
+    if (!cfg) throw new Error('Generate the web store first.');
+    const code = await new Promise((resolve) => {
+      const child = spawn('docker', ['compose', 'up', '-d', '--build'], { cwd: dir, windowsHide: true });
+      child.stdout.on('data', (d) => send('webstore:log', String(d)));
+      child.stderr.on('data', (d) => send('webstore:log', String(d)));
+      child.on('error', (err) => { send('webstore:log', `${err.message}\n`); resolve(-1); });
+      child.on('close', resolve);
+    });
+    if (code === -1) throw new Error('Docker was not found. Install Docker Desktop, start it, and try again.');
+    if (code !== 0) throw new Error(`docker compose exited with code ${code}. See the log above.`);
+    send('webstore:log', 'Waiting for the store to answer…\n');
+    if (!(await waitHealthy(cfg.port, 180000))) throw new Error('The container started but the store did not answer within 3 minutes. Check docker compose logs.');
+    return { port: cfg.port, local: `http://127.0.0.1:${cfg.port}/`, lan: lanUrls(cfg.port) };
+  });
+  handle('webstore:open', async ({ url, dir }) => {
+    if (url && /^http:\/\/[\d.]+:\d+\/$/.test(url)) await shell.openExternal(url);
+    else if (dir) await shell.openPath(dir);
+    return true;
+  });
+
   handle('dialog:pick', async ({ mode = 'folder', title = '', defaultPath = '', filters = [] }) => {
     if (mode === 'save') {
       const r = await dialog.showSaveDialog(win, { title, defaultPath: defaultPath || undefined, filters: filters.length ? filters : undefined });
@@ -600,11 +704,13 @@ async function captureAll(dir) {
     ['create-catalog', `window.__capture('create')`],
     ['repo-picker', `window.__capture('repos')`],
     ['phone-builder', `window.__capture('builder')`, [390, 844]],
+    ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
+    ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
   ];
-  for (const [name, js, size] of shots) {
+  for (const [name, js, size, wait] of shots) {
     win.setContentSize(...(size || [1360, 880]));
     await win.webContents.executeJavaScript(`window.__captureTheme(${JSON.stringify(theme)}); ${js}`);
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, wait || 1200));
     win.webContents.invalidate();
     await new Promise((r) => setTimeout(r, 300));
     const img = await win.webContents.capturePage();

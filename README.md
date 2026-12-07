@@ -20,6 +20,8 @@ One password protects the whole catalog. The registry only ever stores encrypted
 | ![Install queue](docs/screenshots/store-queue-dark.png) | ![Installed tab](docs/screenshots/store-installed-light.png) |
 | **Builder** | **Install failure, kept until dismissed** |
 | ![Builder](docs/screenshots/builder-dark.png) | ![Install failure](docs/screenshots/install-failure-light.png) |
+| **Web store builder** | **Host the web store on your network** |
+| ![Web store builder](docs/screenshots/web-builder-light.png) | ![Web store host panel](docs/screenshots/web-builder-host-light.png) |
 
 Screenshots are captured from the real app with demonstration data and are labelled as such inside the image. More are in [docs/screenshots](docs/screenshots).
 
