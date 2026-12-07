@@ -1323,6 +1323,52 @@ dialog.cl-dlg[open] { display: flex; }
 .vv-hero:has(> .fold-box .fold-btn.folded) { padding: 0; gap: 0; margin-bottom: 12px; background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; overflow: visible; }
 .vv-hero:has(> .fold-box .fold-btn.folded)::before, .vv-hero:has(> .fold-box .fold-btn.folded)::after { display: none; }
 
+/* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
+.gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
+.gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
+  background: none; color: var(--muted); cursor: pointer; }
+.gi-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+  font: italic 700 12px/1 Georgia, 'Times New Roman', serif; transition: transform .2s var(--vv-spring), background .2s; }
+.gi-btn:hover .gi-ico, .gi-btn[aria-expanded="true"] .gi-ico { color: #fff; background: hsl(var(--hue) 80% 55%); border-color: transparent; transform: scale(1.1); }
+.gi-btn:focus-visible { outline: 3px solid hsl(var(--hue) 90% 60%); outline-offset: -4px; }
+.gi-panel { flex-basis: 100%; width: 100%; margin-top: 10px; padding: 14px 16px 16px; border-radius: 20px; background: var(--glass-strong);
+  border: 1px solid var(--glass-line); box-shadow: 0 12px 32px -18px rgba(0,0,0,.6); animation: gi-in .3s var(--vv-emph) both; }
+@keyframes gi-in { from { opacity: 0; transform: translateY(-6px); } }
+.gi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gi-head h4 { margin: 0; font-size: 15px; }
+.gi-head h4:focus { outline: none; }
+.gi-panel h5 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.gi-panel p { margin: 4px 0; color: var(--on-surface); }
+.gi-steps { margin: 0; padding-left: 20px; }
+.gi-steps li { margin: 2px 0; }
+.gi-example { padding: 8px 12px; border-radius: 14px; background: color-mix(in oklab, hsl(var(--hue) 80% 55%) 10%, transparent); }
+.gi-play { margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--glass-line); }
+.gi-play-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gi-play-row textarea { flex-basis: 100%; min-height: 96px; font: 12px/1.4 var(--mono); }
+.gi-play-row input:not([type]), .gi-play-row select { min-width: 180px; min-height: 40px; }
+.gi-result { font-weight: 600; overflow-wrap: anywhere; }
+.gi-result.bad { color: hsl(0 80% 65%); }
+.gi-preview { width: 64px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-top: 8px; font-weight: 800; border: 1px solid var(--glass-line); }
+.gi-theme-light { background: #f6f4fb; color: #1b1830; } .gi-theme-dark { background: #16151c; color: #ece9f6; }
+.gi-theme-system { background: linear-gradient(90deg, #f6f4fb 50%, #16151c 50%); color: hsl(var(--hue) 80% 55%); }
+.gi-motion::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--hue) 80% 55%); }
+.gi-motion.on::after { animation: gi-bounce 1s ease-in-out infinite alternate; }
+@keyframes gi-bounce { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@media (max-width: 600px) { .gi-wrap.gi-wide { min-width: 0; width: 100%; } }
+.gi-wrap:has(> [hidden]) { display: none; }
+.inline-field:has(.gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+.inline-field:has(.gi-wrap) > span { padding-bottom: 12px; }
+.gi-wrap > input, .gi-wrap > select, .gi-wrap > textarea { flex: none; }
+.row > .gi-wrap.gi-wide { flex: 1 1 220px; max-width: 420px; }
+.gi-wrap.gi-wide > input { max-width: none; width: 100%; }
+.gi-play-row input:not([type]) { flex: 1 1 240px; }
+/* A wrapped control keeps its own size: its flex settings belong to the row, so the wrapper takes them. */
+.gi-wrap > :not(.gi-btn) { flex: none; }
+.gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
+.gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1357,7 +1403,7 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-9oehw settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-9oehw"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-j844s settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-j844s"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="app name"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1368,7 +1414,7 @@ dialog.cl-dlg[open] { display: flex; }
           
           
           
-          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" value="Crate Shop"><button class="btn tonal" id="dn-save" type="button">Save name</button><button class="btn text" id="dn-reset" type="button">Reset to Lockbox Store</button></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 11:26 AM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (49532463ba6a1f8c052ce78e13ff26b61a96aaaf)">4953246</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 11:26 AM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (c7ea90751a161d51252dbbe92a9d0cb57fc05f7a)">c7ea907</code></li></ol></details></div></div>
+          <div class="setting setting-wide dn-tile" id="dn-tile" data-keywords="app name rename title display name label 程式名稱 改名" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">✎</span><div class="dn-body"><h3 data-i18n="dnSetting">App name</h3><p id="dn-help">The name this app shows you: the window title, About, menus and its own messages. Only the name you see changes. The data folder, installer, updates and any report you send keep the name Lockbox Store.</p><div class="row dn-row"><span class="gi-wrap gi-wide"><button type="button" class="gi-btn" data-guide-for="dn-input" aria-expanded="false" aria-label="About App name" title="About App name"><span class="gi-ico" aria-hidden="true">i</span></button><input id="dn-input" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dn-help dn-msg" aria-label="App name" placeholder="Lockbox Store" data-guided="dn-input" value="Crate Shop"></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-save" aria-expanded="false" aria-label="About Save name" title="About Save name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="dn-save" type="button" data-guided="dn-save">Save name</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="dn-reset" aria-expanded="false" aria-label="About Reset app name" title="About Reset app name"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="dn-reset" type="button" data-guided="dn-reset">Reset to Lockbox Store</button></span></div><p class="dn-msg" id="dn-msg" role="status" aria-live="polite">The app is now called Crate Shop. Recorded in its name history.</p><details class="dn-hist" id="dn-hist" open=""><summary id="dn-hist-h">Name history</summary><p class="hint" id="dn-hist-help">Every rename and reset is its own entry in a local history kept in this app's data folder. It never leaves this computer.</p><ol class="dn-list" id="dn-list"><li><strong>Crate Shop</strong><span class="dn-when">Dec 7, 2026, 12:00 PM</span><code class="dn-sha" title="Change the app name from &quot;Pantry&quot; to &quot;Crate Shop&quot; (d827ff468133991a235031972a6690a3489f3c42)">d827ff4</code></li><li><strong>Pantry</strong><span class="dn-when">Dec 7, 2026, 12:00 PM</span><code class="dn-sha" title="Rename the app to &quot;Pantry&quot; (99d8dc90cc0f2c93c72fd62b938eae8e8424c9b7)">99d8dc9</code></li></ol></details></div></div>
           
           
           
@@ -1422,6 +1468,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

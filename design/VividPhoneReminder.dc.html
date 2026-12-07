@@ -1323,6 +1323,52 @@ dialog.cl-dlg[open] { display: flex; }
 .vv-hero:has(> .fold-box .fold-btn.folded) { padding: 0; gap: 0; margin-bottom: 12px; background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; overflow: visible; }
 .vv-hero:has(> .fold-box .fold-btn.folded)::before, .vv-hero:has(> .fold-box .fold-btn.folded)::after { display: none; }
 
+/* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
+.gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
+.gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
+  background: none; color: var(--muted); cursor: pointer; }
+.gi-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+  font: italic 700 12px/1 Georgia, 'Times New Roman', serif; transition: transform .2s var(--vv-spring), background .2s; }
+.gi-btn:hover .gi-ico, .gi-btn[aria-expanded="true"] .gi-ico { color: #fff; background: hsl(var(--hue) 80% 55%); border-color: transparent; transform: scale(1.1); }
+.gi-btn:focus-visible { outline: 3px solid hsl(var(--hue) 90% 60%); outline-offset: -4px; }
+.gi-panel { flex-basis: 100%; width: 100%; margin-top: 10px; padding: 14px 16px 16px; border-radius: 20px; background: var(--glass-strong);
+  border: 1px solid var(--glass-line); box-shadow: 0 12px 32px -18px rgba(0,0,0,.6); animation: gi-in .3s var(--vv-emph) both; }
+@keyframes gi-in { from { opacity: 0; transform: translateY(-6px); } }
+.gi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gi-head h4 { margin: 0; font-size: 15px; }
+.gi-head h4:focus { outline: none; }
+.gi-panel h5 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.gi-panel p { margin: 4px 0; color: var(--on-surface); }
+.gi-steps { margin: 0; padding-left: 20px; }
+.gi-steps li { margin: 2px 0; }
+.gi-example { padding: 8px 12px; border-radius: 14px; background: color-mix(in oklab, hsl(var(--hue) 80% 55%) 10%, transparent); }
+.gi-play { margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--glass-line); }
+.gi-play-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gi-play-row textarea { flex-basis: 100%; min-height: 96px; font: 12px/1.4 var(--mono); }
+.gi-play-row input:not([type]), .gi-play-row select { min-width: 180px; min-height: 40px; }
+.gi-result { font-weight: 600; overflow-wrap: anywhere; }
+.gi-result.bad { color: hsl(0 80% 65%); }
+.gi-preview { width: 64px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-top: 8px; font-weight: 800; border: 1px solid var(--glass-line); }
+.gi-theme-light { background: #f6f4fb; color: #1b1830; } .gi-theme-dark { background: #16151c; color: #ece9f6; }
+.gi-theme-system { background: linear-gradient(90deg, #f6f4fb 50%, #16151c 50%); color: hsl(var(--hue) 80% 55%); }
+.gi-motion::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--hue) 80% 55%); }
+.gi-motion.on::after { animation: gi-bounce 1s ease-in-out infinite alternate; }
+@keyframes gi-bounce { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@media (max-width: 600px) { .gi-wrap.gi-wide { min-width: 0; width: 100%; } }
+.gi-wrap:has(> [hidden]) { display: none; }
+.inline-field:has(.gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+.inline-field:has(.gi-wrap) > span { padding-bottom: 12px; }
+.gi-wrap > input, .gi-wrap > select, .gi-wrap > textarea { flex: none; }
+.row > .gi-wrap.gi-wide { flex: 1 1 220px; max-width: 420px; }
+.gi-wrap.gi-wide > input { max-width: none; width: 100%; }
+.gi-play-row input:not([type]) { flex: 1 1 240px; }
+/* A wrapped control keeps its own size: its flex settings belong to the row, so the wrapper takes them. */
+.gi-wrap > :not(.gi-btn) { flex: none; }
+.gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
+.gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1356,7 +1402,7 @@ dialog.cl-dlg[open] { display: flex; }
             <p class="sub" id="catalog-status" role="status" data-i18n="locked">Demonstration catalog · example/catalog · updated 06/12/2026, 09:05:00</p>
           </div>
           <button class="btn tonal" type="button" id="store-add" title="Package an installer and add it to this catalog"><span aria-hidden="true">＋</span> <span data-i18n="addApp">Add an app</span></button>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="store-search" aria-controls="fold-store-search-ycfbg store-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-store-search-ycfbg">
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="store-search" aria-controls="fold-store-search-z8lib store-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-store-search-z8lib">
             <input id="store-search" type="search" data-i18n-placeholder="searchPackages" placeholder="Search packages" aria-label="Search packages">
             <button class="icon-btn" id="store-regex-btn" aria-expanded="false" aria-controls="store-regex" title="Regular expression builder">.*</button>
           </div>
@@ -1366,7 +1412,7 @@ dialog.cl-dlg[open] { display: flex; }
 
         
 
-        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><span class="fold-box"><button type="button" class="fold-btn fold-btn-text folded" data-fold="store-stats" aria-controls="fold-store-stats-hlcx3 fold-store-stats-sbalo" aria-expanded="false" aria-label="Show Catalog at a glance" title="Show Catalog at a glance"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label" aria-hidden="true">Catalog at a glance</span></button></span><div class="vv-stats fold-away" id="fold-store-stats-hlcx3"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>4</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>2</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock fold-away" id="fold-store-stats-sbalo"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
+        <div class="store-body" id="store-body"><section class="vv-hero" aria-label="Catalog at a glance"><span class="fold-box"><button type="button" class="fold-btn fold-btn-text folded" data-fold="store-stats" aria-controls="fold-store-stats-5i57q fold-store-stats-n8vtl" aria-expanded="false" aria-label="Show Catalog at a glance" title="Show Catalog at a glance"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label" aria-hidden="true">Catalog at a glance</span></button></span><div class="vv-stats fold-away" id="fold-store-stats-5i57q"><div class="vv-stat" style="--i: 0;"><b>5</b><span>Apps</span></div><div class="vv-stat" style="--i: 1;"><b>4</b><span>On this computer</span></div><div class="vv-stat" style="--i: 2;"><b>2</b><span>Updates</span></div><div class="vv-stat" style="--i: 3;"><b>175 MB</b><span>Catalog size</span></div></div><div class="vv-lock fold-away" id="fold-store-stats-n8vtl"><svg viewBox="0 0 132 140" aria-hidden="true"><defs><linearGradient id="vv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: hsl(var(--hue) 90% 62%);"></stop><stop offset="1" style="stop-color: hsl(calc(var(--hue) + 110) 85% 58%);"></stop></linearGradient></defs><circle class="ring" cx="66" cy="74" r="60" fill="none" stroke="url(#vv-g)" stroke-width="2" stroke-dasharray="6 10" opacity=".7"></circle><circle class="ring2" cx="66" cy="74" r="48" fill="none" stroke="url(#vv-g)" stroke-width="1.5" stroke-dasharray="30 14" opacity=".5"></circle><path class="shackle" d="M48 64V50a18 18 0 0 1 36 0v14" fill="none" stroke="url(#vv-g)" stroke-width="9" stroke-linecap="round"></path><rect x="36" y="62" width="60" height="46" rx="12" fill="url(#vv-g)"></rect><circle cx="66" cy="82" r="6" fill="#fff"></circle><rect x="63" y="84" width="6" height="12" rx="3" fill="#fff"></rect><circle class="spark" cx="18" cy="30" r="3.5" fill="url(#vv-g)" style="--i: 0;"></circle><circle class="spark" cx="112" cy="40" r="3.5" fill="url(#vv-g)" style="--i: 1;"></circle><circle class="spark" cx="104" cy="118" r="3.5" fill="url(#vv-g)" style="--i: 2;"></circle><circle class="spark" cx="22" cy="112" r="3.5" fill="url(#vv-g)" style="--i: 3;"></circle></svg></div></section>
           <div class="tabs" role="tablist" aria-label="Store" id="store-tabs">
             <button role="tab" aria-selected="true" data-stab="all" data-i18n="tabAll">All</button>
             <button role="tab" aria-selected="false" data-stab="installed" data-i18n="tabInstalled">Installed</button>
@@ -1440,9 +1486,9 @@ dialog.cl-dlg[open] { display: flex; }
 
   <aside class="nc-panel" id="nc-panel" aria-labelledby="nc-h">
     <div class="row between"><h2 id="nc-h" data-i18n="notifications">Notifications</h2><button class="icon-btn" id="nc-close" type="button" data-i18n-aria="close" aria-label="Close">×</button></div>
-    <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="notification-filters" aria-controls="fold-notification-filters-5rtco nc-regex fold-notification-filters-6cpyx" aria-expanded="true" aria-label="Hide the search and filters" title="Hide the search and filters"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Filters</span></button></span><div class="search-wrap" id="fold-notification-filters-5rtco"><input id="nc-search" type="search" data-i18n-placeholder="ncSearch" placeholder="Search notifications" aria-label="Search notifications"><button class="icon-btn" id="nc-regex-btn" aria-expanded="false" aria-controls="nc-regex" title="Regular expression builder">.*</button></div>
+    <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="notification-filters" aria-controls="fold-notification-filters-ks5gc nc-regex fold-notification-filters-cewyy" aria-expanded="true" aria-label="Hide the search and filters" title="Hide the search and filters"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Filters</span></button></span><div class="search-wrap" id="fold-notification-filters-ks5gc"><input id="nc-search" type="search" data-i18n-placeholder="ncSearch" placeholder="Search notifications" aria-label="Search notifications"><button class="icon-btn" id="nc-regex-btn" aria-expanded="false" aria-controls="nc-regex" title="Regular expression builder">.*</button></div>
     
-    <div class="row wrap nc-tools" id="fold-notification-filters-6cpyx">
+    <div class="row wrap nc-tools" id="fold-notification-filters-cewyy">
       <label class="inline-field"><span data-i18n="ncShow">Show</span> <select id="nc-kind" aria-label="Which notifications"><option value="all" data-i18n="ncAll" selected="">All</option><option value="unread" data-i18n="ncUnread">Unread</option><option value="error" data-i18n="ncErrors">Errors</option><option value="warning" data-i18n="ncWarnings">Warnings</option><option value="success" data-i18n="ncSuccess">Successes</option><option value="info" data-i18n="ncInfo">Information</option></select></label>
       <button class="btn text small" type="button" id="nc-readall" data-i18n="ncReadAll">Mark all read</button>
     </div>
@@ -1455,11 +1501,13 @@ dialog.cl-dlg[open] { display: flex; }
       <button class="btn text small" type="button" id="nc-json" data-i18n="ncJson">Export JSON</button>
     </div>
     <p class="hint" id="nc-count" role="status" aria-live="polite">6 shown of 6, 2 selected</p>
-    <ul class="nc-list" id="nc-list" aria-label="Notifications"><li class="nc-item success unread" data-note="demo0"><input type="checkbox" aria-label="Select: Notepad++ installed"><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><strong>Notepad++ installed</strong><span>Exit code 0 after 6 s.</span><time datetime="2026-12-07T16:22:03.717Z">12/7/2026 11:22:03</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item error unread" data-note="demo1"><input type="checkbox" aria-label="Select: VLC failed"><span class="nc-ico" aria-hidden="true">✕</span><div class="nc-text"><strong>VLC failed</strong><span>The installer returned exit code 1603: a fatal error during installation.</span><time datetime="2026-12-07T16:14:03.717Z">12/7/2026 11:14:03</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item warning unread" data-note="demo2"><input type="checkbox" aria-label="Select: Second destination is not set up"><span class="nc-ico" aria-hidden="true">!</span><div class="nc-text"><strong>Second destination is not set up</strong><span>Packages are kept in the registry only.</span><time datetime="2026-12-07T15:46:03.717Z">12/7/2026 10:46:03</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item info" data-note="demo3"><input type="checkbox" aria-label="Select: Catalog refreshed." checked=""><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><span>Catalog refreshed.</span><time datetime="2026-12-07T15:21:03.717Z">12/7/2026 10:21:03</time></div></li><li class="nc-item success" data-note="demo4"><input type="checkbox" aria-label="Select: Exported 12 packages to lockbox-catalog.csv in Documents." checked=""><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><span>Exported 12 packages to lockbox-catalog.csv in Documents.</span><time datetime="2026-12-07T13:26:03.717Z">12/7/2026 08:26:03</time></div></li><li class="nc-item info" data-note="demo5"><input type="checkbox" aria-label="Select: Did you clean the mess yet?"><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><strong>Did you clean the mess yet?</strong><span>Your brother's expectations are sky high. Even an atom growing wrong will start a war!</span><time datetime="2026-12-07T13:06:03.717Z">12/7/2026 08:06:03</time></div></li></ul>
+    <ul class="nc-list" id="nc-list" aria-label="Notifications"><li class="nc-item success unread" data-note="demo0"><input type="checkbox" aria-label="Select: Notepad++ installed"><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><strong>Notepad++ installed</strong><span>Exit code 0 after 6 s.</span><time datetime="2026-12-07T16:56:25.284Z">12/7/2026 11:56:25</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item error unread" data-note="demo1"><input type="checkbox" aria-label="Select: VLC failed"><span class="nc-ico" aria-hidden="true">✕</span><div class="nc-text"><strong>VLC failed</strong><span>The installer returned exit code 1603: a fatal error during installation.</span><time datetime="2026-12-07T16:48:25.284Z">12/7/2026 11:48:25</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item warning unread" data-note="demo2"><input type="checkbox" aria-label="Select: Second destination is not set up"><span class="nc-ico" aria-hidden="true">!</span><div class="nc-text"><strong>Second destination is not set up</strong><span>Packages are kept in the registry only.</span><time datetime="2026-12-07T16:20:25.284Z">12/7/2026 11:20:25</time></div><button class="btn text small" type="button">Mark read</button></li><li class="nc-item info" data-note="demo3"><input type="checkbox" aria-label="Select: Catalog refreshed." checked=""><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><span>Catalog refreshed.</span><time datetime="2026-12-07T15:55:25.284Z">12/7/2026 10:55:25</time></div></li><li class="nc-item success" data-note="demo4"><input type="checkbox" aria-label="Select: Exported 12 packages to lockbox-catalog.csv in Documents." checked=""><span class="nc-ico" aria-hidden="true">✓</span><div class="nc-text"><span>Exported 12 packages to lockbox-catalog.csv in Documents.</span><time datetime="2026-12-07T14:00:25.284Z">12/7/2026 09:00:25</time></div></li><li class="nc-item info" data-note="demo5"><input type="checkbox" aria-label="Select: Did you clean the mess yet?"><span class="nc-ico" aria-hidden="true">ℹ</span><div class="nc-text"><strong>Did you clean the mess yet?</strong><span>Your brother's expectations are sky high. Even an atom growing wrong will start a war!</span><time datetime="2026-12-07T13:40:25.284Z">12/7/2026 08:40:25</time></div></li></ul>
   </aside>
   <div class="toasts" id="toasts" aria-live="polite"><div class="toast remind" role="status"><span class="remind-rice" aria-hidden="true"></span><div class="remind-text"><strong>Did you clean the mess yet?</strong><span>Your brother's expectations are sky high. Even an atom growing wrong will start a war!</span></div><div class="remind-actions"><button class="btn text" type="button">Cleaned</button><button class="btn text" type="button">Remind me in 3 hours</button><button class="btn text" type="button">Turn off</button></div><button class="toast-x" type="button" aria-label="Dismiss" title="Dismiss">×</button></div></div>
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

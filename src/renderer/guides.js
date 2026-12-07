@@ -1,0 +1,203 @@
+'use strict';
+// What each info button explains. One entry per control: its name, what it does, the steps, a worked
+// example and a playground that runs on sample values only. Text is [English, Cantonese].
+// This list is also the hand-written inventory the tests compare against the rendered buttons.
+(function () {
+  const ok = (en, yue) => ({ ok: true, text: [en, yue] });
+  const bad = (en, yue) => ({ ok: false, text: [en, yue] });
+  const SAMPLE_WORDS = '{\n  "schemaVersion": 1,\n  "entries": { "Store": "Shop floor", "Settings": "Control room" }\n}';
+  const sentence = 'Open the Store, then Settings.';
+  const hour = (h) => { const d = new Date(Date.UTC(2026, 0, 1, 9, 0)); d.setUTCHours(d.getUTCHours() + h); return `${String(d.getUTCHours()).padStart(2, '0')}:00`; };
+
+  window.GUIDES = {
+    language: {
+      target: '#s-language', name: ['Language', '語言'],
+      what: ['Chooses the language for every word in the app: English, Cantonese, or both side by side. Package names, paths and commands stay as they are.', '揀程式所有字用咩語言：英文、廣東話，或者兩樣並排。套件名、路徑同指令唔會變。'],
+      steps: [['Open the list.', '打開清單。'], ['Pick a language.', '揀一個語言。'], ['Every label changes at once; nothing restarts.', '所有標籤即刻轉，唔使重開。']],
+      example: { try: ['Pick "English + 廣東話".', '揀「English + 廣東話」。'], expect: ['Labels such as "Settings · 設定" with both languages.', '好似「Settings · 設定」咁兩種語言一齊顯示。'] },
+      play: { kind: 'select', sample: 'en', options: [['en', ['English', '英文']], ['yue', ['廣東話', '廣東話']], ['both', ['English + 廣東話', 'English + 廣東話']]],
+        result: (v) => (v === 'yue' ? ok('The heading would read "設定".', '標題會變做「設定」。') : v === 'both' ? ok('The heading would read "Settings · 設定".', '標題會變做「Settings · 設定」。') : ok('The heading would read "Settings".', '標題會變做「Settings」。')) },
+    },
+    theme: {
+      target: '#s-theme', name: ['Theme', '主題'],
+      what: ['Chooses light or dark colours, or follows the Windows setting. The accent colour is used in both.', '揀淺色或者深色，或者跟 Windows。兩款都用你揀嘅主題顏色。'],
+      steps: [['Open the list.', '打開清單。'], ['Pick System, Light or Dark.', '揀系統、淺色或深色。'], ['System changes by itself when Windows changes.', '揀系統嘅話，Windows 轉佢就跟住轉。']],
+      example: { try: ['Pick Dark.', '揀深色。'], expect: ['A dark sample card below.', '下面個樣本卡變深色。'] },
+      play: { kind: 'select', sample: 'system', options: [['system', ['System', '系統']], ['light', ['Light', '淺色']], ['dark', ['Dark', '深色']]],
+        preview: (box, v) => { box.className = `gi-preview gi-theme-${v}`; box.textContent = 'Aa'; },
+        result: (v) => (v === 'system' ? ok('Follows Windows: light by day if Windows is light.', '跟 Windows：Windows 係淺色就淺色。') : v === 'dark' ? ok('Dark surfaces, light text.', '深色底，淺色字。') : ok('Light surfaces, dark text.', '淺色底，深色字。')) },
+    },
+    accent: {
+      target: '#s-accent', name: ['Accent colour', '主題顏色'],
+      what: ['Sets the colour that buttons, highlights and the background glow are made from. Pick a preset, any colour with the picker, or a rainbow that cycles.', '設定按鈕、重點同背景光用嘅顏色。可以揀預設、用顏色揀選器揀任何顏色，或者彩虹循環。'],
+      steps: [['Choose Presets, Custom or Rainbow.', '揀預設、自訂或彩虹。'], ['Pick a colour.', '揀一個顏色。'], ['The whole app recolours at once; the history lets you go back.', '成個程式即刻轉色；歷史可以返轉頭。']],
+      example: { try: ['Move the hue to 140.', '將色相拉到 140。'], expect: ['A green sample swatch.', '樣本色塊變綠。'] },
+      play: { kind: 'range', label: ['Hue', '色相'], min: 0, max: 359, sample: 262,
+        preview: (box, v) => { box.className = 'gi-preview gi-swatch'; box.style.background = `hsl(${v} 80% 55%)`; },
+        result: (v) => ok(`Hue ${v}: ${v < 30 || v >= 330 ? 'red' : v < 70 ? 'orange or yellow' : v < 170 ? 'green' : v < 250 ? 'blue' : 'purple or pink'}.`, `色相 ${v}：${v < 30 || v >= 330 ? '紅' : v < 70 ? '橙或黃' : v < 170 ? '綠' : v < 250 ? '藍' : '紫或粉紅'}。`) },
+    },
+    motion: {
+      target: '#s-motion', name: ['Motion', '動畫'],
+      what: ['Turns animations and transitions on or off. When Windows asks for reduced motion, animations stay off whatever this says.', '開或者閂動畫同過場。Windows 要求減少動畫嘅話，無論呢度點揀都唔會郁。'],
+      steps: [['Turn the switch on or off.', '撳開關。'], ['Pages, lists and buttons stop or start animating at once.', '頁面、清單同按鈕即刻停或者開始郁。']],
+      example: { try: ['Turn the sample switch off.', '閂咗個樣本開關。'], expect: ['The sample dot stops moving.', '樣本點停咗唔郁。'] },
+      play: { kind: 'switch', sample: true, preview: (box, on) => { box.className = `gi-preview gi-motion${on ? ' on' : ''}`; },
+        result: (on) => (on ? ok('Animations on.', '有動畫。') : ok('Animations off: everything changes instantly.', '冇動畫：全部即時轉。')) },
+    },
+    sounds: {
+      target: '#s-sounds', name: ['Action sounds', '動作聲效'],
+      what: ['Plays a short sound when an install succeeds or fails. The sound never replaces the message on screen.', '安裝成功或者失敗嗰陣播一下短聲。聲效唔會代替畫面上嘅訊息。'],
+      steps: [['Turn the switch on or off.', '撳開關。'], ['The next install result plays a sound, or stays silent.', '下一次安裝結果就會有聲或者冇聲。']],
+      example: { try: ['Turn the sample switch off.', '閂咗個樣本開關。'], expect: ['"Silent" in the result.', '結果寫「無聲」。'] },
+      play: { kind: 'switch', sample: true, result: (on) => (on ? ok('A finished install would play a short chime (sample: no sound plays here).', '裝完會叮一聲（樣本：呢度唔會出聲）。') : ok('Silent: the message still appears.', '無聲：訊息照樣出。')) },
+    },
+    'update-check': {
+      target: '#update-check', name: ['Check for updates now', '即刻檢查更新'],
+      what: ['Asks for a newer version straight away instead of waiting for the background check. Nothing installs until you restart.', '即刻問有冇新版本，唔使等背景檢查。重開之前乜都唔會裝。'],
+      steps: [['Press Check now.', '撳「即刻檢查」。'], ['Read the result beside the button.', '睇按鈕隔籬嘅結果。'], ['If one was downloaded, Restart to update appears.', '下載咗嘅話，會出「重開更新」。']],
+      example: { try: ['Press the sample button twice.', '撳兩下樣本按鈕。'], expect: ['"Up to date" the second time.', '第二次寫「已經最新」。'] },
+      play: { kind: 'button', buttonText: ['Check now (sample)', '即刻檢查（樣本）'], initial: ok('Not checked yet.', '未檢查。'),
+        result: (n) => (n === 1 ? ok('Sample: version 9.9.9 found and downloading.', '樣本：搵到 9.9.9，下載緊。') : ok('Sample: up to date.', '樣本：已經最新。')) },
+    },
+    'update-restart': {
+      target: '#update-restart', name: ['Restart to update', '重開更新'],
+      what: ['Closes the app and starts the downloaded version. It only appears once an update is ready.', '關咗程式再開下載好嘅新版本。有更新準備好先會出現。'],
+      steps: [['Finish or pause what you are doing.', '做完或者暫停手上嘢。'], ['Press Restart to update.', '撳「重開更新」。'], ['The app reopens on the new version.', '程式用新版本重開。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['A note that the sample did not restart anything.', '話你知樣本冇重開任何嘢。'] },
+      play: { kind: 'button', buttonText: ['Restart (sample)', '重開（樣本）'], initial: ok('Update ready (sample).', '更新準備好（樣本）。'), result: () => ok('Sample only: in the real app the window would close and reopen on the new version.', '只係樣本：真程式會關咗再用新版本開。') },
+    },
+    'auto-update': {
+      target: '#s-autoupdate', name: ['Automatic updates', '自動更新'],
+      what: ['Downloads new versions in the background. They apply the next time the app starts, never in the middle of an install.', '喺背景下載新版本，下次開程式先用，唔會喺安裝中途轉。'],
+      steps: [['Turn the switch on or off.', '撳開關。'], ['When off, use Check now yourself.', '閂咗就自己撳「即刻檢查」。']],
+      example: { try: ['Turn the sample switch off.', '閂咗樣本開關。'], expect: ['"You check by hand" in the result.', '結果寫「你自己檢查」。'] },
+      play: { kind: 'switch', sample: true, result: (on) => (on ? ok('New versions download by themselves and apply on restart.', '新版本自己下載，重開先用。') : ok('You check by hand with Check now.', '你自己用「即刻檢查」。')) },
+    },
+    'remind-switch': {
+      target: '#s-remind', name: ['Clean-up reminder', '執嘢提醒'],
+      what: ['Shows a small note asking "Did you clean the mess yet?" at most once per interval. It never blocks or takes focus.', '每段時間最多彈一次細提示問「你執咗未？」。唔會擋住你，亦唔會搶焦點。'],
+      steps: [['Turn the switch on or off.', '撳開關。'], ['Pick how often under Every.', '喺「每」揀幾耐一次。']],
+      example: { try: ['Turn the sample switch off.', '閂咗樣本開關。'], expect: ['"No reminders".', '寫「冇提醒」。'] },
+      play: { kind: 'switch', sample: true, result: (on) => (on ? ok('Reminders on, at most once per interval.', '有提醒，每段時間最多一次。') : ok('No reminders.', '冇提醒。')) },
+    },
+    'remind-hours': {
+      target: '#s-remind-hours', name: ['Reminder interval', '提醒間隔'],
+      what: ['How long the app waits between clean-up reminders: 3 to 24 hours. Quiet hours and the switch still apply.', '兩次執嘢提醒之間等幾耐：3 至 24 個鐘。'],
+      steps: [['Open the list.', '打開清單。'], ['Pick an interval.', '揀間隔。'], ['The next reminder is counted from the last one.', '下一次由上一次計起。']],
+      example: { try: ['Pick 6 hours.', '揀 6 個鐘。'], expect: ['Last reminder 09:00, next 15:00.', '上次 09:00，下次 15:00。'] },
+      play: { kind: 'select', sample: '3', options: [3, 4, 6, 8, 12, 24].map((h) => [String(h), [`${h} hours`, `${h} 個鐘`]]),
+        result: (v) => ok(`Last reminder 09:00, next ${hour(Number(v))}${Number(v) >= 15 ? ' (next day)' : ''}.`, `上次 09:00，下次 ${hour(Number(v))}${Number(v) >= 15 ? '（第二日）' : ''}。`) },
+    },
+    'remind-reset': {
+      target: '#s-remind-reset', name: ['Reset reminder interval', '重設提醒間隔'],
+      what: ['Puts the reminder interval back to its default of 3 hours. The switch is not changed.', '將提醒間隔返做預設 3 個鐘，開關唔變。'],
+      steps: [['Press Reset.', '撳「重設」。'], ['The interval shows 3 hours again.', '間隔返做 3 個鐘。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['"Every 3 hours".', '寫「每 3 個鐘」。'] },
+      play: { kind: 'button', buttonText: ['Reset (sample)', '重設（樣本）'], initial: ok('Sample interval: every 12 hours.', '樣本間隔：每 12 個鐘。'), result: () => ok('Sample interval: every 3 hours (the default).', '樣本間隔：每 3 個鐘（預設）。') },
+    },
+    'dn-input': {
+      target: '#dn-input', name: ['App name', '程式名稱'],
+      what: ['The name the app shows you in its title, menus and messages, up to 60 characters. The data folder, installer and updates keep the shipped name.', '程式喺標題、選單同訊息顯示嘅名，最多 60 個字。資料夾、安裝程式同更新用返原本個名。'],
+      steps: [['Type a name.', '打個名。'], ['Press Save name.', '撳「儲存名稱」。'], ['Every rename is kept in Name history.', '每次改名都記喺名稱歷史。']],
+      example: { try: ['Type "Crate Shop".', '打「Crate Shop」。'], expect: ['"Crate Shop" is accepted.', '「Crate Shop」可以用。'] },
+      play: { kind: 'text', sample: 'Crate Shop',
+        result: (v) => { const n = String(v).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim(); if (n.length > 60) return bad(`Too long: ${n.length} of 60 characters.`, `太長：${n.length}／60 個字。`); if (!n || n === 'Lockbox Store') return ok('Empty or the shipped name: the app shows "Lockbox Store".', '空白或者原名：顯示「Lockbox Store」。'); return ok(`Accepted: the title would read "${n}".`, `可以：標題會寫「${n}」。`); } },
+    },
+    'dn-save': {
+      target: '#dn-save', name: ['Save name', '儲存名稱'],
+      what: ['Saves the typed name. It is first recorded in the local name history; if that cannot be written, the name is not changed.', '儲存打咗嘅名。會先記落本機名稱歷史；記唔到就唔會改。'],
+      steps: [['Type the name above.', '喺上面打名。'], ['Press Save name.', '撳「儲存名稱」。'], ['A message confirms the change.', '會有訊息確認。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['A sample history line.', '一行樣本歷史。'] },
+      play: { kind: 'button', buttonText: ['Save (sample)', '儲存（樣本）'], initial: ok('Sample name: "Pantry".', '樣本名：「Pantry」。'), result: (n) => ok(`Sample history entry ${n}: Rename the app to "Pantry". Nothing real was saved.`, `樣本歷史第 ${n} 項：改名做「Pantry」。真嘢冇儲存。`) },
+    },
+    'dn-reset': {
+      target: '#dn-reset', name: ['Reset app name', '重設程式名稱'],
+      what: ['Brings back the shipped name, Lockbox Store, in one step. The reset is recorded in the history too.', '一步返返原名 Lockbox Store，重設都會記入歷史。'],
+      steps: [['Press Reset.', '撳「重設」。'], ['The title shows Lockbox Store again.', '標題返做 Lockbox Store。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['"Lockbox Store".', '「Lockbox Store」。'] },
+      play: { kind: 'button', buttonText: ['Reset (sample)', '重設（樣本）'], initial: ok('Sample name: "Crate Shop".', '樣本名：「Crate Shop」。'), result: () => ok('Sample name: "Lockbox Store".', '樣本名：「Lockbox Store」。') },
+    },
+    'pw-pick': {
+      target: '#pw-pick', name: ['Choose a wording file', '揀字眼檔'],
+      what: ['Loads a JSON file of your own words for words the app shows. The whole file is checked first; a refused file changes nothing. You can also drop the file on the window.', '載入一個 JSON 檔，用你自己嘅字代替程式顯示嘅字。會先檢查成個檔；唔合格就乜都唔變。亦可以將檔案拖落視窗。'],
+      steps: [['Press Choose a wording file, or drop a .json file on the window.', '撳「揀字眼檔」，或者拖個 .json 落視窗。'], ['If it passes, the words change at once.', '合格就即刻轉字。'], ['Clear puts every original word back.', '「清除」會返晒原本嘅字。']],
+      example: { try: ['Edit the sample file below.', '改下面嘅樣本檔。'], expect: ['The sample sentence using your words, or the exact reason it was refused.', '樣本句用咗你啲字，或者講清楚點解唔收。'] },
+      play: { kind: 'textarea', label: ['Sample wording file', '樣本字眼檔'], sample: SAMPLE_WORDS, rows: 5,
+        result: (text) => { const V = window.Vocabulary; if (!V) return bad('Checker not loaded.', '檢查器未載入。'); const r = V.validate(text); if (!r.ok) return bad(`Refused: ${V.message(r.code, 'en')}`, `唔收：${V.message(r.code, 'yue')}`); const out = V.compile(r.entries)(sentence); return ok(`${r.count} replacements. "${sentence}" → "${out}"`, `${r.count} 個替換。「${sentence}」→「${out}」`); } },
+    },
+    'pw-clear': {
+      target: '#pw-clear', name: ['Clear wording file', '清除字眼檔'],
+      what: ['Removes your wording file from this computer and brings back every original word at once.', '喺呢部電腦刪除你嘅字眼檔，即刻返晒原本嘅字。'],
+      steps: [['Press Clear.', '撳「清除」。'], ['Every label shows its original word.', '所有標籤返做原本個字。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['"Store" again.', '返做「Store」。'] },
+      play: { kind: 'button', buttonText: ['Clear (sample)', '清除（樣本）'], initial: ok('Sample rail label: "Shop floor".', '樣本標籤：「Shop floor」。'), result: () => ok('Sample rail label: "Store". Your real file is untouched.', '樣本標籤：「Store」。你真正個檔冇郁。') },
+    },
+    changelog: {
+      target: '#cl-open', name: ["What's new", '更新內容'],
+      what: ['Opens every released version and what changed in it, each change linked to its commit. You can search and pick a date range.', '打開每個版本同改咗乜，每項都連住佢嘅提交。可以搜尋同揀日子範圍。'],
+      steps: [["Press What's new.", '撳「更新內容」。'], ['Search, or pick a date range.', '搜尋或者揀日子。'], ['Copy or export what you see.', '複製或者匯出。']],
+      example: { try: ['Type "fold" in the sample search.', '喺樣本搜尋打「fold」。'], expect: ['One matching sample change.', '一項樣本改動對得上。'] },
+      play: { kind: 'text', label: ['Sample search', '樣本搜尋'], sample: '',
+        result: (q) => { const items = ['Fold away search bars and filters', 'Use your own words from a JSON file', 'Rename the app from Settings']; const hit = items.filter((x) => x.toLowerCase().includes(String(q).toLowerCase())); return ok(`${hit.length} of 3: ${hit.join('; ') || 'none'}`, `3 項中 ${hit.length} 項：${hit.join('；') || '冇'}`); } },
+    },
+    'build-watch': {
+      target: '#s-buildwatch', name: ['Builds on the way', '建置進度'],
+      what: ['Shows the next version while it is being built, read from the public build record. It only reads; it never installs.', '新版本建置緊嗰陣顯示進度，資料嚟自公開建置紀錄。淨係睇，唔會裝。'],
+      steps: [['Turn the switch on.', '開咗個開關。'], ['When a build runs, Update coming soon appears with every job and step.', '有建置嗰陣會出「即將更新」，列晒每個工作同步驟。']],
+      example: { try: ['Turn the sample switch on.', '開咗樣本開關。'], expect: ['A sample build at step 3 of 5.', '樣本建置去到 5 步中第 3 步。'] },
+      play: { kind: 'switch', sample: false, result: (on) => (on ? ok('Sample: version 0.2.22 building, step 3 of 5.', '樣本：0.2.22 建置緊，5 步中第 3 步。') : ok('Build progress hidden.', '唔顯示建置進度。')) },
+    },
+    'keep-files': {
+      target: '#s-keep', name: ['Keep installer files', '保留安裝檔'],
+      what: ['Keeps the decrypted installer folder after an install instead of deleting it. Useful for checking what ran; it uses disk space.', '安裝完保留解密咗嘅安裝檔資料夾，唔刪。可以查返裝咗乜，但會用磁碟空間。'],
+      steps: [['Turn the switch on or off.', '撳開關。'], ['It applies to the next install.', '下次安裝開始生效。']],
+      example: { try: ['Turn the sample switch on.', '開咗樣本開關。'], expect: ['"Kept" in the result.', '結果寫「保留」。'] },
+      play: { kind: 'switch', sample: false, result: (on) => (on ? ok('Sample install folder kept: 114 MB stays on disk.', '樣本安裝資料夾保留：114 MB 留喺磁碟。') : ok('Sample install folder deleted after install.', '安裝完刪除樣本資料夾。')) },
+    },
+    'work-folder': {
+      target: '#s-work', name: ['Work folder', '工作資料夾'],
+      what: ['Where packages are decrypted before installing. Leave it empty to use the system temporary folder. Use a full path such as D:\\Lockbox.', '安裝前喺邊度解密套件。留空就用系統暫存資料夾。要用完整路徑，例如 D:\\Lockbox。'],
+      steps: [['Type a full folder path, or leave it empty.', '打完整資料夾路徑，或者留空。'], ['Press Tab or Enter to save.', '撳 Tab 或 Enter 儲存。']],
+      example: { try: ['Type D:\\Lockbox.', '打 D:\\Lockbox。'], expect: ['"Full path: accepted".', '「完整路徑：可以」。'] },
+      play: { kind: 'text', label: ['Sample folder', '樣本資料夾'], sample: 'D:\\Lockbox',
+        result: (v) => { const s = String(v).trim(); if (!s) return ok('Empty: the system temporary folder is used.', '空白：用系統暫存資料夾。'); if (/^[A-Za-z]:\\/.test(s) || /^\\\\[^\\]+\\/.test(s)) return /[<>"|?*]/.test(s.slice(2)) ? bad('A folder name cannot contain < > " | ? *', '資料夾名唔可以有 < > " | ? *') : ok('Full path: accepted.', '完整路徑：可以。'); return bad('Use a full path that starts with a drive, such as D:\\Lockbox.', '要用由磁碟機開頭嘅完整路徑，例如 D:\\Lockbox。'); } },
+    },
+    'docker-signin': {
+      target: '#s-docker', name: ['Docker sign-in', 'Docker 登入'],
+      what: ['Signs in to the registry that holds your catalog, using the sign-in already on this computer or an access token. Tokens are stored encrypted and never shown again.', '登入存放目錄嘅登記處，用部電腦已有嘅登入或者存取權杖。權杖會加密儲存，唔會再顯示。'],
+      steps: [['Press Sign in.', '撳「登入」。'], ['Use the existing sign-in, or paste a token in the protected box.', '用現有登入，或者喺受保護嘅格貼權杖。'], ['The result says which account is signed in.', '結果會講邊個帳戶登入咗。']],
+      example: { try: ['Type a sample user name.', '打一個樣本用戶名。'], expect: ['"Signed in as …" (sample only).', '「已登入：…」（只係樣本）。'] },
+      play: { kind: 'text', label: ['Sample user name', '樣本用戶名'], sample: 'example-user',
+        result: (v) => (/^[a-z0-9][a-z0-9._-]{1,38}$/i.test(String(v).trim()) ? ok(`Sample: signed in as ${String(v).trim()}. No real sign-in happened.`, `樣本：已登入 ${String(v).trim()}。冇真正登入。`) : bad('A user name is 2 to 39 letters, digits, dots, dashes or underscores.', '用戶名要 2 至 39 個字母、數字、點、連字號或底線。')) },
+    },
+    'create-catalog': {
+      target: '#s-create', name: ['Create a catalog', '建立目錄'],
+      what: ['A guided setup that makes the repository and an empty encrypted catalog, then opens it in the Builder.', '一步步建立儲存庫同一個空嘅加密目錄，再喺建立器打開。'],
+      steps: [['Press Start.', '撳「開始」。'], ['Choose a name and a passcode.', '揀名同密碼。'], ['Confirm; the empty catalog opens in the Builder.', '確認；空目錄喺建立器打開。']],
+      example: { try: ['Type a sample repository name.', '打一個樣本儲存庫名。'], expect: ['"Valid name" or what to fix.', '「名稱可以」或者要改乜。'] },
+      play: { kind: 'text', label: ['Sample repository', '樣本儲存庫'], sample: 'example/catalog',
+        result: (v) => (/^[a-z0-9]+(?:[._-][a-z0-9]+)*\/[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(String(v).trim()) ? ok('Valid name. Nothing is created from here.', '名稱可以。呢度唔會建立任何嘢。') : bad('Use owner/name in lower case, for example example/catalog.', '用細楷 擁有者/名稱，例如 example/catalog。')) },
+    },
+    'second-destination': {
+      target: '#s-lfs', name: ['Second destination', '第二個存放地'],
+      what: ['Also keeps every package, encrypted, in a private GitHub repository. Installs fall back to it when the registry copy is missing.', '每個套件另外加密存一份喺私人 GitHub 儲存庫。登記處冇嗰份嘅話，安裝會用呢度。'],
+      steps: [['Press Set up.', '撳「設定」。'], ['Sign in and pick or create a private repository.', '登入，揀或者建立私人儲存庫。'], ['Copy everything; new packages are kept there too.', '複製晒；新套件都會存埋。']],
+      example: { try: ['Turn the sample registry copy off.', '閂咗樣本登記處副本。'], expect: ['"Installed from the second destination".', '「由第二個存放地安裝」。'] },
+      play: { kind: 'switch', label: ['Sample registry copy present', '樣本登記處副本存在'], sample: true, result: (on) => (on ? ok('Sample install uses the registry copy.', '樣本安裝用登記處副本。') : ok('Sample install falls back to the second destination.', '樣本安裝改用第二個存放地。')) },
+    },
+    'forget-secrets': {
+      target: '#s-forget', name: ['Forget saved secrets', '忘記已存密碼'],
+      what: ['Deletes every saved password and token from this computer. You will be asked for them again next time.', '喺呢部電腦刪除所有已存密碼同權杖。下次會再問你。'],
+      steps: [['Press Forget saved secrets.', '撳「忘記已存密碼」。'], ['Confirm.', '確認。'], ['Sign-ins ask again next time.', '下次登入會再問。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['"0 saved" in the sample.', '樣本寫「0 個已存」。'] },
+      play: { kind: 'button', buttonText: ['Forget (sample)', '忘記（樣本）'], initial: ok('Sample: 2 saved secrets.', '樣本：2 個已存密碼。'), result: () => ok('Sample: 0 saved. Your real secrets are untouched.', '樣本：0 個已存。你真正嘅密碼冇郁。') },
+    },
+    'reset-settings': {
+      target: '#s-reset', name: ['Reset settings', '重設設定'],
+      what: ['Restores every setting to its default. Saved secrets, the app name history and installed apps are kept.', '將所有設定返做預設。已存密碼、名稱歷史同已裝程式會保留。'],
+      steps: [['Press Reset settings.', '撳「重設設定」。'], ['Confirm.', '確認。'], ['Language, theme, accent and switches return to their defaults.', '語言、主題、顏色同開關返做預設。']],
+      example: { try: ['Press the sample button.', '撳樣本按鈕。'], expect: ['Sample settings back to their defaults.', '樣本設定返做預設。'] },
+      play: { kind: 'button', buttonText: ['Reset (sample)', '重設（樣本）'], initial: ok('Sample: Dark theme, Cantonese, motion off.', '樣本：深色、廣東話、冇動畫。'), result: () => ok('Sample: System theme, English, motion on. Nothing real changed.', '樣本：系統主題、英文、有動畫。真嘢冇變。') },
+    },
+  };
+})();

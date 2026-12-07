@@ -569,6 +569,30 @@
       "w": 390,
       "x": 10220,
       "y": 0
+    },
+    "VividGuide.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Info button: an optional guide above each setting control",
+      "w": 1360,
+      "x": 10000,
+      "y": 0
+    },
+    "VividGuideName.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "A guide playground refusing a sample with its reason",
+      "w": 1360,
+      "x": 11800,
+      "y": 0
+    },
+    "VividPhoneGuide.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Info button guide on a narrow phone window",
+      "w": 390,
+      "x": 11050,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -658,7 +682,10 @@
     "sticky-vividpersonalwordingapplied",
     "sticky-vividphonepersonalwording",
     "sticky-vividfolds",
-    "sticky-vividphonefolds"
+    "sticky-vividphonefolds",
+    "sticky-vividguide",
+    "sticky-vividguidename",
+    "sticky-vividphoneguide"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1288,6 +1315,30 @@
       "w": 320,
       "x": 10650,
       "y": 0
+    },
+    "sticky-vividguide": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "Every settings control has a small info button directly above it. It opens an optional panel: what the control does, the steps, a worked example and a playground that runs on sample values only, here the real wording-file checker on a sample file. Escape or the close button puts focus back on the info button.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 11400,
+      "y": 0
+    },
+    "sticky-vividguidename": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "The App name guide checks a sample name with the same 60-character rule as the real field, and says exactly what is wrong. The real name is never touched; closing the panel throws the sample away.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 13200,
+      "y": 0
+    },
+    "sticky-vividphoneguide": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the guide opens in the page flow under its control and every part wraps; the info buttons keep a 44 px target.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 11480,
+      "y": 0
     }
   },
   "order": [
@@ -1361,7 +1412,10 @@
     "VividPersonalWordingApplied.dc.html",
     "VividPhonePersonalWording.dc.html",
     "VividFolds.dc.html",
-    "VividPhoneFolds.dc.html"
+    "VividPhoneFolds.dc.html",
+    "VividGuide.dc.html",
+    "VividGuideName.dc.html",
+    "VividPhoneGuide.dc.html"
   ],
   "pages": [
     {

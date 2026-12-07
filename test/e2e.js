@@ -740,6 +740,43 @@ module.exports = async function runE2E(win, app) {
     check('fold labels follow Cantonese', await js(`document.querySelector('[data-fold=store-stats]').textContent.includes('目錄一覽') && document.querySelector('[data-fold=settings-search]').getAttribute('aria-label').startsWith('顯示')`), await js(`document.querySelector('[data-fold=settings-search]').getAttribute('aria-label')`));
     await js(`setSetting({ language: 'en' }); localStorage.removeItem('lockbox.folds.v1'); true`);
     await sleep(300);
+    // Info buttons above every settings control.
+    await js(`if (document.querySelector('#wizard').open) document.querySelector('#wizard').close(); document.querySelector('.rail-item[data-view=settings]').click(); true`);
+    await sleep(500);
+    const giMissing = await js(`Object.entries(window.GUIDES).filter(([id, g]) => { const t = document.querySelector(g.target); const b = document.querySelector('[data-guide-for="' + id + '"]'); return !t || !b || b.nextElementSibling !== t || b.parentElement !== t.parentElement; }).map(([id]) => id)`);
+    check('every listed control has its own info button directly above it', giMissing.length === 0, giMissing.join(', '));
+    const giUncovered = await js(`[...document.querySelectorAll('#view-settings .setting')].flatMap((tile) => [...tile.querySelectorAll('input, select, button, textarea')]).filter((c) => !c.closest('.gi-panel') && !c.matches('.gi-btn, .fold-btn, .fold-chip button, input[type=file]') && !c.closest('[data-guided]') && !c.closest('.ap-tile, #dn-hist')).map((c) => c.id || c.className || c.tagName)`);
+    check('no settings control is left without an info button', giUncovered.length === 0, giUncovered.join(', '));
+    check('info buttons are named for their control and start closed', await js(`(() => { const b = document.querySelector('[data-guide-for=language]'); const cs = getComputedStyle(b); return b.getAttribute('aria-label') === 'About Language' && b.getAttribute('aria-expanded') === 'false' && parseFloat(cs.width) >= 44 && parseFloat(cs.height) >= 44; })()`), await js(`(() => { const b = document.querySelector('[data-guide-for=language]'); const r = b.getBoundingClientRect(); return b.getAttribute('aria-label') + ' ' + b.getAttribute('aria-expanded') + ' ' + r.width + 'x' + r.height; })()`));
+    await js(`document.querySelector('[data-guide-for=motion]').focus(); true`);
+    await press('Space');
+    await sleep(400);
+    check('the keyboard opens a guide panel with every part', await js(`(() => { const p = document.querySelector('#gi-panel-motion'); return !!p && document.querySelector('[data-guide-for=motion]').getAttribute('aria-expanded') === 'true' && p.querySelector('.gi-what').textContent.length > 20 && p.querySelectorAll('.gi-steps li').length >= 2 && !!p.querySelector('.gi-example') && !!p.querySelector('.gi-play input') && document.activeElement === p.querySelector('h4'); })()`));
+    const realMotion = await js(`document.querySelector('#s-motion').checked`);
+    await js(`(() => { const c = document.querySelector('#gi-panel-motion .gi-play input'); c.click(); return true; })()`);
+    await sleep(200);
+    check('the playground never changes the real setting', await js(`document.querySelector('#s-motion').checked === ${realMotion} && document.querySelector('#gi-panel-motion .gi-result').textContent.includes('off')`), await js(`document.querySelector('#gi-panel-motion .gi-result').textContent`));
+    await press('Escape');
+    await sleep(300);
+    check('Escape closes the panel and returns focus to its info button', await js(`!document.querySelector('#gi-panel-motion') && document.activeElement === document.querySelector('[data-guide-for=motion]') && document.querySelector('[data-guide-for=motion]').getAttribute('aria-expanded') === 'false'`));
+    await js(`document.querySelector('[data-guide-for=motion]').click(); true`);
+    await sleep(300);
+    check('reopening starts from the sample again', await js(`document.querySelector('#gi-panel-motion .gi-play input').checked === true`));
+    await js(`document.querySelector('[data-guide-for=pw-pick]').click(); true`);
+    await sleep(300);
+    check('opening another guide closes the first', await js(`!document.querySelector('#gi-panel-motion') && !!document.querySelector('#gi-panel-pw-pick')`));
+    check('the wording playground runs the real checker on its sample', await js(`/2 replacements/.test(document.querySelector('#gi-panel-pw-pick .gi-result').textContent) && /Shop floor/.test(document.querySelector('#gi-panel-pw-pick .gi-result').textContent)`), await js(`document.querySelector('#gi-panel-pw-pick .gi-result').textContent`));
+    await js(`(() => { const a = document.querySelector('#gi-panel-pw-pick textarea'); a.value = '{"schemaVersion": 1, "entries": {"Store": 5}}'; a.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+    await sleep(200);
+    check('a broken sample is refused with its reason', await js(`document.querySelector('#gi-panel-pw-pick .gi-result').classList.contains('bad') && /Refused/.test(document.querySelector('#gi-panel-pw-pick .gi-result').textContent)`), await js(`document.querySelector('#gi-panel-pw-pick .gi-result').textContent`));
+    await js(`document.querySelector('#gi-panel-pw-pick .gi-reset').click(); true`);
+    await sleep(200);
+    check('Reset brings the sample back', await js(`/2 replacements/.test(document.querySelector('#gi-panel-pw-pick .gi-result').textContent) && window.personalWording.state().loaded === false`), await js(`JSON.stringify(window.personalWording.state())`));
+    await js(`setSetting({ language: 'yue' }); true`);
+    await sleep(500);
+    check('info buttons and open panels follow Cantonese', await js(`document.querySelector('[data-guide-for=language]').getAttribute('aria-label') === '關於語言' && /練習區/.test(document.querySelector('#gi-panel-pw-pick').textContent)`), await js(`document.querySelector('[data-guide-for=language]').getAttribute('aria-label')`));
+    await js(`setSetting({ language: 'en' }); window.Guide.close('pw-pick', false); true`);
+    await sleep(300);
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

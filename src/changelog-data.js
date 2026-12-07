@@ -5,7 +5,7 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "1aa48d5f3370fcee590195a260cf80d2086108e7",
+  "generatedFrom": "eca9b4f5d99c61bb63f20f86e5785911508c630a",
   "versions": [
     {
       "version": "next",
@@ -26,6 +26,13 @@
           "category": "changed",
           "en": "Let people use their own words: personal wording from a JSON file",
           "yue": "用自己嘅字眼：自訂字眼檔"
+        },
+        {
+          "sha": "eca9b4f5d99c61bb63f20f86e5785911508c630a",
+          "date": "2026-12-07T11:31:18-05:00",
+          "category": "changed",
+          "en": "Fold away search bars, filters and catalog statistics",
+          "yue": "搜尋欄、篩選同目錄數字而家可以收埋。收埋咗嘅搜尋如果仲喺度篩緊， 會老實講出嚟，仲有個「清除」掣，唔會扮冇事。收埋嘅數字面板唔再留低 一大條空玻璃，睇落順眼好多。"
         }
       ]
     },

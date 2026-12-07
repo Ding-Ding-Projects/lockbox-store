@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 9. Partial: 35. Not applicable: 11. Not started: 78.
+Summary: 133 features. Finished: 9. Partial: 36. Not applicable: 11. Not started: 77.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Summary: 133 features. Finished: 9. Partial: 35. Not applicable: 11. Not started
 | `menu-shortcuts` | Partial | One registered shortcut table; menus show only active bindings, announced through aria-keyshortcuts, checked by test/shortcuts.test.js. Missing: filter fields inside drop-down lists. |
 | `rich-controls` | Not started | |
 | `guided-forms` | Partial | Builder is a four-step guided form with presets and validation |
-| `info-icon-guidance` | Not started | |
+| `info-icon-guidance` | Partial | Settings: all 26 controls (language, theme, accent, motion, sounds, update check, restart, automatic updates, reminder switch, interval and reset, app name field, save and reset, wording file pick and clear, what's new, builds on the way, keep files, work folder, Docker sign-in, create catalog, second destination, forget secrets, reset settings) have an info button directly above them, opening an explanation, steps, worked example and a sample-only playground; keyboard, focus return, 44 px targets, Cantonese; checked by a hand-written coverage test and end-to-end checks ([docs](features/appearance/info-buttons.md)). Missing: info buttons for Store, Builder, dialog, notification and changelog controls. |
 | `settings-explanations` | Partial | Every setting has a one-line explanation |
 | `settings-quick-add` | Not started | |
 | `data-folder-choice` | Not started | |

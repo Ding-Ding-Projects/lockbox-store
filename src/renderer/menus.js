@@ -100,12 +100,12 @@ ContextMenu.addProvider((target) => {
   if (!tile) return [];
   const name = tile.querySelector('h3')?.textContent || '';
   const rows = [{ section: name }];
-  const sw = tile.querySelector(':scope > input.switch');
+  const sw = tile.querySelector(':scope > input.switch, :scope > .gi-wrap > input.switch');
   if (sw) rows.push({ label: name, toggle: { get: () => sw.checked, set: (on) => { if (sw.checked !== on) { sw.checked = on; sw.dispatchEvent(new Event('change')); } } } });
-  const sel = tile.querySelector(':scope > select') || tile.querySelector('#s-remind-hours');
+  const sel = tile.querySelector(':scope > select, :scope > .gi-wrap > select') || tile.querySelector('#s-remind-hours');
   if (sel && sel.options.length <= 4) rows.push({ label: name, choice: { options: [...sel.options].map((o) => [o.value, o.textContent]), get: () => sel.value, set: (v) => { sel.value = v; sel.dispatchEvent(new Event('change')); } } });
   else if (sel) rows.push({ label: name, range: { min: 0, max: sel.options.length - 1, get: () => sel.selectedIndex, set: (i) => { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); }, format: (i) => sel.options[i]?.textContent || '' } });
-  const btn = tile.querySelector(':scope > button, :scope > div > .row > button:not([hidden])');
+  const btn = tile.querySelector(':scope > button, :scope > .gi-wrap > button:not(.gi-btn), :scope > div > .row > button:not([hidden]), :scope > div > .row > .gi-wrap > button:not(.gi-btn):not([hidden])');
   if (btn && !btn.disabled) rows.push({ label: btn.textContent.trim(), run: () => btn.click() });
   return rows.length > 1 ? rows : [];
 });

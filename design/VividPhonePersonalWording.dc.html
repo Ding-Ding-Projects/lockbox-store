@@ -1323,6 +1323,52 @@ dialog.cl-dlg[open] { display: flex; }
 .vv-hero:has(> .fold-box .fold-btn.folded) { padding: 0; gap: 0; margin-bottom: 12px; background: none; backdrop-filter: none; border-color: transparent; box-shadow: none; overflow: visible; }
 .vv-hero:has(> .fold-box .fold-btn.folded)::before, .vv-hero:has(> .fold-box .fold-btn.folded)::after { display: none; }
 
+/* ---------- Info buttons: one above each control, with an optional guide panel ---------- */
+.gi-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.gi-wrap.gi-wide { align-items: stretch; min-width: 220px; }
+.gi-wrap.gi-wide > .gi-btn { align-self: flex-end; }
+.gi-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -6px; padding: 0; border: 0; border-radius: 22px;
+  background: none; color: var(--muted); cursor: pointer; }
+.gi-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+  font: italic 700 12px/1 Georgia, 'Times New Roman', serif; transition: transform .2s var(--vv-spring), background .2s; }
+.gi-btn:hover .gi-ico, .gi-btn[aria-expanded="true"] .gi-ico { color: #fff; background: hsl(var(--hue) 80% 55%); border-color: transparent; transform: scale(1.1); }
+.gi-btn:focus-visible { outline: 3px solid hsl(var(--hue) 90% 60%); outline-offset: -4px; }
+.gi-panel { flex-basis: 100%; width: 100%; margin-top: 10px; padding: 14px 16px 16px; border-radius: 20px; background: var(--glass-strong);
+  border: 1px solid var(--glass-line); box-shadow: 0 12px 32px -18px rgba(0,0,0,.6); animation: gi-in .3s var(--vv-emph) both; }
+@keyframes gi-in { from { opacity: 0; transform: translateY(-6px); } }
+.gi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gi-head h4 { margin: 0; font-size: 15px; }
+.gi-head h4:focus { outline: none; }
+.gi-panel h5 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.gi-panel p { margin: 4px 0; color: var(--on-surface); }
+.gi-steps { margin: 0; padding-left: 20px; }
+.gi-steps li { margin: 2px 0; }
+.gi-example { padding: 8px 12px; border-radius: 14px; background: color-mix(in oklab, hsl(var(--hue) 80% 55%) 10%, transparent); }
+.gi-play { margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--glass-line); }
+.gi-play-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gi-play-row textarea { flex-basis: 100%; min-height: 96px; font: 12px/1.4 var(--mono); }
+.gi-play-row input:not([type]), .gi-play-row select { min-width: 180px; min-height: 40px; }
+.gi-result { font-weight: 600; overflow-wrap: anywhere; }
+.gi-result.bad { color: hsl(0 80% 65%); }
+.gi-preview { width: 64px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-top: 8px; font-weight: 800; border: 1px solid var(--glass-line); }
+.gi-theme-light { background: #f6f4fb; color: #1b1830; } .gi-theme-dark { background: #16151c; color: #ece9f6; }
+.gi-theme-system { background: linear-gradient(90deg, #f6f4fb 50%, #16151c 50%); color: hsl(var(--hue) 80% 55%); }
+.gi-motion::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--hue) 80% 55%); }
+.gi-motion.on::after { animation: gi-bounce 1s ease-in-out infinite alternate; }
+@keyframes gi-bounce { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@media (max-width: 600px) { .gi-wrap.gi-wide { min-width: 0; width: 100%; } }
+.gi-wrap:has(> [hidden]) { display: none; }
+.inline-field:has(.gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
+.inline-field:has(.gi-wrap) > span { padding-bottom: 12px; }
+.gi-wrap > input, .gi-wrap > select, .gi-wrap > textarea { flex: none; }
+.row > .gi-wrap.gi-wide { flex: 1 1 220px; max-width: 420px; }
+.gi-wrap.gi-wide > input { max-width: none; width: 100%; }
+.gi-play-row input:not([type]) { flex: 1 1 240px; }
+/* A wrapped control keeps its own size: its flex settings belong to the row, so the wrapper takes them. */
+.gi-wrap > :not(.gi-btn) { flex: none; }
+.gi-wrap:has(> .ap) { flex: 2 1 420px; min-width: 0; align-items: stretch; }
+.gi-wrap:has(> .ap) > .gi-btn { align-self: flex-end; }
+
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
 .lbs dialog[open] { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 860px; z-index: 60; }
@@ -1357,7 +1403,7 @@ dialog.cl-dlg[open] { display: flex; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Control room</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-9oehw settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-9oehw"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="wording"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-j844s settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><div class="search-wrap" id="fold-settings-search-j844s"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="wording"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1369,7 +1415,7 @@ dialog.cl-dlg[open] { display: flex; }
           
           
           
-          <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">❝</span><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows. Choose a JSON file here or drop it anywhere on the window: {"schemaVersion": 1, "entries": {"shown words": "your words"}}. It is checked in full first, stays on this computer, and never goes into exports, history or reports. Code, commands and paths keep their exact text.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><button class="btn tonal" id="pw-pick" type="button">Replace the file</button><button class="btn text" id="pw-clear" type="button">Clear</button></div><p class="pw-status" id="pw-status" role="status" aria-live="polite">Your wording file is applied: 5 replacements.</p></div></div>
+          <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">❝</span><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows. Choose a JSON file here or drop it anywhere on the window: {"schemaVersion": 1, "entries": {"shown words": "your words"}}. It is checked in full first, stays on this computer, and never goes into exports, history or reports. Code, commands and paths keep their exact text.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-pick" aria-expanded="false" aria-label="About Choose a wording file" title="About Choose a wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="pw-pick" type="button" data-guided="pw-pick">Replace the file</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-clear" aria-expanded="false" aria-label="About Clear wording file" title="About Clear wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="pw-clear" type="button" data-guided="pw-clear">Clear</button></span></div><p class="pw-status" id="pw-status" role="status" aria-live="polite">Your wording file is applied: 5 replacements.</p></div></div>
           
           
           
@@ -1422,6 +1468,8 @@ dialog.cl-dlg[open] { display: flex; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal="">My own words</p>
+  
+  
   
   
   

@@ -117,6 +117,7 @@ function applySettings() {
   window.displayNameView?.sync();
   window.personalWording?.sync();
   window.Fold?.refresh();
+  window.Guide?.refresh();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1913,6 +1914,14 @@ if (api.isCapture) {
     $('#toasts').replaceChildren();
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    if (what === 'guide' || what === 'guide-name') {
+      // An info button opened above a setting, with its worked example and sample playground.
+      show('settings'); const id = what === 'guide' ? 'pw-pick' : 'dn-input';
+      window.Guide.scan(); window.Guide.open(id);
+      const p = document.getElementById('gi-panel-' + id); if (p) p.closest('.setting').scrollIntoView({ block: 'start' });
+      if (what === 'guide-name') { const i = p.querySelector('.gi-play input'); i.value = 'A name that is far too long for the title bar of this little store'; i.dispatchEvent(new Event('input')); }
+      return;
+    }
     if (what === 'folds') {
       // A folded search that still filters, beside the catalog statistics opened up.
       demoStore(); const q = $('#store-search'); q.value = 'zip'; q.dispatchEvent(new Event('input', { bubbles: true }));
