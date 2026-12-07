@@ -9,7 +9,7 @@ The visual layer covers every screen, the remaining plain controls were redesign
 - Visual layer (`design/system/vivid.css`, identical copy in `src/renderer/vivid.css`) on every screen, now including fields, dropdowns, checkboxes, expandable sections, tags, notes and the demonstration banner. See `docs/features/appearance/visual-layer.md`.
 - 18 design boards generated from real screen markup by `node scripts/build-vivid-boards.js`; older boards on the canvas page "Earlier design". The private hosted copy of the canvas was republished.
 - Installer lifecycle (`src/core/squirrel.js`): on install and update the app creates Start menu and desktop shortcuts and a `lockbox-store` command in the per-user WindowsApps folder, without opening a window; on uninstall it removes them. Verified on a fresh Windows 11 virtual machine: install 0.2.98, update to 0.2.99, uninstall (`docs/evidence/installer-lifecycle-2026-12-07.json`).
-- Automatic updates (`src/core/updates.js`): Settings switch, Check now and Restart to update, fed from the GitHub releases. The release workflow now gives every build its own version (`0.2.<run number>`, tag `v0.2.<run number>`).
+- Automatic updates (`src/core/updates.js`): Settings switch, Check now and Restart to update, fed from the GitHub releases. The release workflow now gives every build its own version (`0.2.<run number>`, tag `v0.2.<run number>`); the first one is v0.2.12 from commit f45c327.
 - Accent colour history in Settings with restore.
 - "Install only" no longer hangs when Windows stops answering the process list (WMI): it gives up after 45 seconds, closes nothing and says so in the install output.
 - `npm test`: 50 of 50 pass with the one WMI-based test skipped (see below). `npm run e2e`: 59 of 59.
