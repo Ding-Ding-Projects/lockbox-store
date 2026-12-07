@@ -204,3 +204,23 @@ test('rules can be reordered, switched off and removed', async () => {
   assert.deepStrictEqual(v.overlay, {});
   assert.strictEqual(v.schedules.rules.length, 1);
 });
+
+test('a closed window is not asked, and the same failure is alerted only once', async () => {
+  let asked = 0;
+  const r = runner({ nowAt: '2026-12-07 12:00', routes: { 'https://cfg.example/s.json': () => { asked++; return { status: 500, body: '' }; } } });
+  const closed = { label: 'Evening', startTime: '19:00', endTime: '23:00', days: 'all', source: { kind: 'api', url: 'https://cfg.example/s.json' } };
+  await r.handlers['schedules:save-rule']({ rule: closed });
+  await r.s.refresh();
+  assert.strictEqual(asked, 0, 'a closed window needs no answer');
+  assert.ok(!r.sent.some(([n]) => n === 'schedules:failed'), 'no alert for a closed window');
+  await r.handlers['schedules:refresh']();
+  assert.strictEqual(asked, 1, 'Check sources now asks it anyway, to test the address');
+  const open = { label: 'All day', startTime: '00:00', endTime: '00:00', days: 'all', source: { kind: 'api', url: 'https://cfg.example/s.json' } };
+  await r.handlers['schedules:save-rule']({ rule: open });
+  const alerts = () => r.sent.filter(([n, l]) => n === 'schedules:failed' && l.some((f) => f.label === 'All day')).length;
+  const first = alerts();
+  await r.s.refresh();
+  await r.s.refresh();
+  assert.strictEqual(first, 1);
+  assert.strictEqual(alerts(), 1, 'an unchanged failure is not alerted again');
+});

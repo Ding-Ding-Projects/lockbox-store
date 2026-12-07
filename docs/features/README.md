@@ -10,6 +10,7 @@
 | [About and what's new](about/README.md) | [The changelog viewer](about/changelog.md), [Rename the app](about/app-name.md) |
 | [Menus and shortcuts](menus/README.md) | [Right-click menus and keyboard shortcuts](menus/context-menus.md) |
 | [Data folders](data/README.md) | [Profile folder, save folder, history and backup](data/data-folders.md) |
+| [Schedules](schedules/README.md) | [Scheduled settings](schedules/scheduled-settings.md) |
 | [Registry](registry/README.md) | [How packages are stored](registry/storage.md), [Second destination](registry/second-destination.md) |
 
 There is no HTTP API of its own, so no Postman collection applies. The app talks to the standard OCI distribution API of the registry, described in [How packages are stored](registry/storage.md).

@@ -58,9 +58,12 @@ function createSchedules({ handle, send, loadSettings, saveSettings, loadSecrets
   }
 
   // Asks every enabled external rule. An answer from an older round never replaces a newer one.
-  async function refresh() {
+  async function refresh({ all = false } = {}) {
     const gen = ++generation;
-    const rules = read().rules.filter((r) => r.enabled && r.source.kind !== 'local');
+    // Only rules in their time window are asked: a closed window needs no answer, and a source
+    // that is down outside the window is not worth an alert.
+    const t = now();
+    const rules = read().rules.filter((r) => r.enabled && r.source.kind !== 'local' && (all || schedule.inWindow(r, t)));
     const failures = [];
     await Promise.all(rules.map(async (rule) => {
       try {
@@ -72,19 +75,31 @@ function createSchedules({ handle, send, loadSettings, saveSettings, loadSecrets
         if (gen !== generation) return;
         // Keep the last valid answer; a failure never turns a schedule on.
         if (e.code === 'TOKEN' || e.code === 'AUTH') delete external[rule.id];
+        const before = status[rule.id];
         status[rule.id] = { ok: false, error: e.message, at: Date.now(), code: e.code || '' };
-        failures.push({ id: rule.id, label: rule.label, error: e.message });
+        // Alert once per failure; the same unchanged failure is shown in the list, not alerted again.
+        if (!before || before.ok || before.error !== e.message) failures.push({ id: rule.id, label: rule.label, error: e.message });
       }
     }));
     if (gen !== generation) return { stale: true };
     for (const id of Object.keys(external)) if (!rules.some((r) => r.id === id)) delete external[id];
+    for (const id of Object.keys(status)) if (!rules.some((r) => r.id === id)) delete status[id];
     apply();
     if (failures.length) send('schedules:failed', failures);
     return { failures };
   }
 
+  let askedOpen = new Set();
   function apply() {
-    const next = schedule.resolve(read(), now(), external);
+    const t = now();
+    const s = read();
+    // A source rule whose window has just opened is asked straight away instead of at the next refresh.
+    const open = new Set(s.rules.filter((r) => r.enabled && r.source.kind !== 'local' && schedule.inWindow(r, t)).map((r) => r.id));
+    const opened = [...open].some((id) => !askedOpen.has(id));
+    const closed = [...askedOpen].some((id) => !open.has(id));
+    askedOpen = open;
+    if (opened || closed) setTimeout(() => { refresh().catch(() => {}); }, 0);
+    const next = schedule.resolve(s, t, external);
     const changed = JSON.stringify(next) !== JSON.stringify(current);
     current = next;
     if (changed) { send('schedules:overlay', current); onOverlay(current); }
@@ -144,7 +159,8 @@ function createSchedules({ handle, send, loadSettings, saveSettings, loadSecrets
     });
     handle('schedules:toggle', async ({ id, enabled }) => { const s = read(); const r = s.rules.find((x) => x.id === id); if (r) r.enabled = enabled === true; return save(s); });
     handle('schedules:refresh-minutes', async ({ minutes }) => { const s = read(); s.refreshMinutes = Math.min(60, Math.max(1, Math.round(Number(minutes) || 5))); return save(s); });
-    handle('schedules:refresh', async () => { await refresh(); return view(); });
+    // Check sources now also asks sources whose window is closed, so a new token or address can be tested.
+    handle('schedules:refresh', async () => { await refresh({ all: true }); return view(); });
     handle('schedules:forget-token', async ({ baseUrl }) => { const k = tokenKey(baseUrl); if (k) await saveSecret(k, ''); await refresh(); return view(); });
   }
 

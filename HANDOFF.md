@@ -89,6 +89,13 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 - The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
 - Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.
 
+## Schedules
+
+- Rules and checks are pure functions in `src/core/schedule.js` (window rules, precedence, answer checks); the main-process runner is `src/schedules.js` (asks open sources, keeps the last good answer, one alert per failure, sends the overlay); the window side is `src/renderer/schedules.js` and the guides are in `src/renderer/guides-schedules.js`.
+- The renderer keeps `state.base` (saved) and `state.overlay` (from schedules); `state.settings` is their merge. Settings controls always show `state.base`.
+- Home Assistant tokens live in the protected secrets file under `homeAssistantToken:<origin>`, never in settings.
+- Scenes `schedules`, `schedules-phone` and `schedule-editor` seed sample schedules in the throwaway capture profile.
+
 ## Data folders
 
 - Main-process logic lives in `src/folders.js` (snapshot worker, folder checks and moves, history, backup) on top of `src/core/data-folders.js` (checks, verified copies, the pointer file and pending moves), `src/core/profile-repo.js` (the ignore file, commits, history, restore), `src/core/profile-remote.js` (GitHub and GitLab sends) and `src/core/gh-device.js` (the device flow). The window side is `src/renderer/folders.js`; guides are in `src/renderer/guides-folders.js`.

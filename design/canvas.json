@@ -713,6 +713,30 @@
       "w": 390,
       "x": 15010,
       "y": 0
+    },
+    "VividSchedules.dc.html": {
+      "h": 880,
+      "page": "schedules",
+      "title": "Schedules: settings that change by time, a Home Assistant switch or an address",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividScheduleEditor.dc.html": {
+      "h": 880,
+      "page": "schedules",
+      "title": "Schedule editor: when, which days, where the settings come from, what changes",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividPhoneSchedules.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Schedules on a narrow phone window",
+      "w": 390,
+      "x": 16000,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -820,7 +844,10 @@
     "sticky-vividfoldermove",
     "sticky-vividfolderhistory",
     "sticky-vividfolderbackup",
-    "sticky-vividphonedatafolders"
+    "sticky-vividphonedatafolders",
+    "sticky-vividschedules",
+    "sticky-vividscheduleeditor",
+    "sticky-vividphoneschedules"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1594,6 +1621,30 @@
       "w": 320,
       "x": 15440,
       "y": 0
+    },
+    "sticky-vividschedules": {
+      "fill": "yellow",
+      "page": "schedules",
+      "text": "Settings, Schedules: each row has its switch, times, days and source, a live status (applying now, outside its window, waiting for its source, last check failed) and the next change in 24-hour time. Edit, Move up, Move down and Remove sit on light round buttons; Remove asks for the full confirmation. The lower schedule wins when two set the same thing. Saved settings never change.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividscheduleeditor": {
+      "fill": "yellow",
+      "page": "schedules",
+      "text": "Name and on switch; From and Until (past midnight allowed, same time means all day); optional first and last day; every day or chosen weekdays; Chosen here, a Home Assistant switch (address, entity, token kept encrypted) or a settings address; then the settings, each with Keep. A wrong field is named and focused.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividphoneschedules": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px each schedule stacks: switch and text, then its four buttons on their own row, nothing cut off.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 16430,
+      "y": 0
     }
   },
   "order": [
@@ -1685,7 +1736,10 @@
     "VividFolderMove.dc.html",
     "VividFolderHistory.dc.html",
     "VividFolderBackup.dc.html",
-    "VividPhoneDataFolders.dc.html"
+    "VividPhoneDataFolders.dc.html",
+    "VividSchedules.dc.html",
+    "VividScheduleEditor.dc.html",
+    "VividPhoneSchedules.dc.html"
   ],
   "pages": [
     {
@@ -1723,6 +1777,10 @@
     {
       "id": "data",
       "name": "Data folders"
+    },
+    {
+      "id": "schedules",
+      "name": "Schedules"
     },
     {
       "id": "about",

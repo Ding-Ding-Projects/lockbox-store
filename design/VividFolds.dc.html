@@ -1519,6 +1519,66 @@ label.fd-mode, label.setting-inline { flex-direction: row; align-items: center; 
 label.fd-mode > input[type=radio] { flex: none; margin: 0; }
 label.setting-inline > .gi-wrap { flex: none; flex-direction: row; align-items: center; gap: 4px; }
 label.setting-inline > .gi-wrap > .gi-btn { margin: 0; }
+/* Schedules: the list in Settings and the schedule editor. */
+.sc-tile .sc-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
+.sc-tile .sc-body > * { min-width: 0; }
+.sc-tz { margin: 0; font-size: 12.5px; color: var(--muted); }
+.sc-active { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in oklab, var(--on-surface) 5%, transparent); }
+.sc-active.on { background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 16%, transparent); font-weight: 600; }
+.sc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sc-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in oklab, var(--on-surface) 4%, transparent); border: 1px solid transparent; transition: border-color .2s, background .2s, opacity .2s; animation: sc-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+.sc-item:nth-child(2) { animation-delay: .04s; } .sc-item:nth-child(3) { animation-delay: .08s; } .sc-item:nth-child(n+4) { animation-delay: .12s; }
+.sc-item.active { border-color: var(--md-primary, hsl(var(--hue) 80% 60%)); background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 10%, transparent); }
+.sc-item.off { opacity: .62; }
+.sc-item > .switch, .sc-item > .gi-wrap { flex: none; }
+.sc-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.sc-text b, .sc-text small { overflow-wrap: anywhere; }
+.sc-text small { font-size: 12.5px; color: var(--muted); }
+.sc-item.active .sch-status { color: var(--on-surface); font-weight: 600; }
+.sc-tools-row { display: flex; gap: 2px; flex: none; }
+.sc-tools-row .btn.icon { min-width: 40px; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: transparent; color: var(--on-surface); border: 1px solid color-mix(in oklab, var(--on-surface) 14%, transparent); box-shadow: none; transition: background .2s, border-color .2s, transform .2s; }
+.sc-tools-row .btn.icon:hover:not(:disabled), .sc-tools-row .btn.icon:focus-visible { background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 16%, transparent); border-color: var(--md-primary, hsl(var(--hue) 80% 60%)); transform: translateY(-1px); }
+.sc-tools-row .btn.icon:disabled { opacity: .3; cursor: default; }
+.sc-tools-row .btn.icon.danger { color: var(--error); border-color: color-mix(in oklab, var(--error) 40%, transparent); }
+.sc-tools-row .btn.icon.danger:hover { background: color-mix(in oklab, var(--error) 14%, transparent); border-color: var(--error); }
+html[data-motion="off"] .sc-tools-row .btn.icon { transition: none; }
+.sc-empty { color: var(--muted); font-size: 13px; padding: 10px 12px; border-radius: 14px; border: 1px dashed color-mix(in oklab, var(--on-surface) 18%, transparent); }
+.sc-tools { flex-wrap: wrap; align-items: center; gap: 8px; }
+.sc-tools .inline-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+@keyframes sc-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+#sc-dlg { width: min(720px, calc(100vw - 24px)); }
+#sc-dlg fieldset { border: 0; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; min-width: 0; }
+#sc-dlg legend { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+#sc-dlg .sc-grid, #sc-dlg .sc-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: end; }
+#sc-dlg .sc-grid { margin-bottom: 10px; }
+#sc-dlg label:not(.fd-mode):not(.setting-inline):not(.sc-day) { display: grid; gap: 4px; font-size: 13px; min-width: 0; }
+#sc-dlg input:not([type=checkbox]):not([type=radio]):not([type=color]), #sc-dlg select { width: 100%; min-height: 40px; box-sizing: border-box; }
+#sc-dlg [aria-invalid="true"] { outline: 2px solid #d93025; outline-offset: 2px; }
+.sc-daymode { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.sc-daylist { display: flex; flex-wrap: wrap; gap: 6px; transition: opacity .2s; }
+.sc-daylist.muted, #sc-values.muted { opacity: .5; }
+label.sc-day { position: relative; display: inline-flex; }
+label.sc-day input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+label.sc-day span { display: grid; place-items: center; min-width: 48px; min-height: 40px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid color-mix(in oklab, var(--on-surface) 16%, transparent); transition: background .2s, border-color .2s, transform .2s; }
+label.sc-day input:checked + span { background: var(--md-primary, hsl(var(--hue) 80% 60%)); border-color: transparent; color: #fff; transform: scale(1.04); }
+label.sc-day input:focus-visible + span { outline: 2px solid var(--md-primary, hsl(var(--hue) 80% 60%)); outline-offset: 2px; }
+label.sc-day input:disabled + span { cursor: default; }
+#sc-dlg .card { padding: 12px; border-radius: 14px; margin: 0 0 10px; display: grid; gap: 8px; background: color-mix(in oklab, var(--on-surface) 4%, transparent); animation: sc-in .3s ease both; }
+.sc-vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.sc-vgrid .sc-vname { grid-column: 1 / -1; }
+.sc-accent .row { display: flex; align-items: center; gap: 10px; }
+.sc-accent input[type=color] { width: 56px; height: 36px; padding: 0; border: 0; background: none; }
+#sc-err:empty { display: none; }
+@media (max-width: 520px) { .sc-item { flex-wrap: wrap; } .sc-text { flex-basis: calc(100% - 64px); } .sc-tools-row { width: 100%; justify-content: flex-end; } }
+@media (prefers-reduced-motion: reduce) { .sc-item, #sc-dlg .card { animation: none; } .sc-item, .sc-daylist, label.sc-day span { transition: none; } }
+html[data-motion="off"] .sc-item, html[data-motion="off"] #sc-dlg .card { animation: none; }
+html[data-motion="off"] label.sc-day span, html[data-motion="off"] .sc-item { transition: none; }
+/* The schedule list keeps the full tile width when its info button wraps it. */
+.sc-body .gi-wrap:has(> .sc-list) { display: flex; align-items: stretch; width: 100%; }
+.sc-body .gi-wrap:has(> .sc-list) > .gi-btn { align-self: flex-end; }
+/* Field pairs and whole groups in the schedule editor keep the full dialog width inside their info wrapper. */
+#sc-dlg .gi-wrap:has(> .sc-pair), #sc-dlg .gi-wrap:has(> fieldset) { display: flex; align-items: stretch; width: 100%; }
+#sc-dlg .gi-wrap:has(> .sc-pair) > .gi-btn, #sc-dlg .gi-wrap:has(> fieldset) > .gi-btn { align-self: flex-end; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }

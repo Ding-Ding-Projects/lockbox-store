@@ -72,7 +72,7 @@
         btn('sc-edit', t('scEdit'), '✎', () => openEditor(rule)),
         btn('sc-up', t('scUp'), '↑', () => act(S.move(rule.id, -1)), i === 0),
         btn('sc-down', t('scDown'), '↓', () => act(S.move(rule.id, 1)), i === rules.length - 1),
-        btn('sc-remove danger', t('scRemove'), '✕', (ev) => removeRule(rule, ev.currentTarget)),
+        btn('sc-remove danger text', t('scRemove'), '✕', (ev) => removeRule(rule, ev.currentTarget)),
       );
       li.append(sw, text, tools);
       list.append(li);

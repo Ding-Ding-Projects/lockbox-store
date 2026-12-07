@@ -401,8 +401,8 @@
       <label class="setting-inline"><input type="checkbox" class="switch" id="sc-enabled" checked><span><b data-i18n="scEnabled">On</b><small data-i18n="scEnabledHelp">Off keeps the schedule but never applies it.</small></span></label>
     </div>
     <fieldset class="sc-when" id="sc-when"><legend data-i18n="scWhen">When</legend>
-      <div class="sc-pair"><label><span data-i18n="scStartTime">From</span><input type="time" id="sc-start-time" required></label><label><span data-i18n="scEndTime">Until</span><input type="time" id="sc-end-time" required></label></div>
-      <div class="sc-pair"><label><span data-i18n="scStartDate">First day (optional)</span><input type="date" id="sc-start-date"></label><label><span data-i18n="scEndDate">Last day (optional)</span><input type="date" id="sc-end-date"></label></div>
+      <div class="sc-pair" id="sc-time-pair"><label><span data-i18n="scStartTime">From</span><input type="time" id="sc-start-time" required></label><label><span data-i18n="scEndTime">Until</span><input type="time" id="sc-end-time" required></label></div>
+      <div class="sc-pair" id="sc-date-pair"><label><span data-i18n="scStartDate">First day (optional)</span><input type="date" id="sc-start-date"></label><label><span data-i18n="scEndDate">Last day (optional)</span><input type="date" id="sc-end-date"></label></div>
       <p class="hint" id="sc-rules-note" data-i18n="scRulesNote">Times follow this computer's clock and time zone, including daylight saving. An end before the start runs past midnight into the next morning. The same start and end means the whole day. The days below are the days a window starts on.</p>
     </fieldset>
     <fieldset class="sc-days" id="sc-days"><legend data-i18n="scDays">Days</legend>

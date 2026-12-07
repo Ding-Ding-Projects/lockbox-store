@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "8baceb3a01b3686272b9be8e0077816725d1c980",
+  "generatedFrom": "a096578d6ef322595904e8550af5b24848080ec3",
   "versions": [
+    {
+      "version": "0.2.38",
+      "tag": "v0.2.38",
+      "released": "2026-12-07T23:26:30Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "a096578d6ef322595904e8550af5b24848080ec3",
+          "date": "2026-12-07T18:24:13-05:00",
+          "category": "added",
+          "en": "Add schedules: settings that change by time, Home Assistant or an address",
+          "yue": "設定加咗排程：按時間、Home Assistant 開關或者設定網址，改語言、主題、 動畫、聲效、搞笑程度、表情、顏色同 App 名。你儲存咗嘅設定一粒都唔郁， 排程完咗就返晒嚟。權杖加密收好，唔會走出嚟見人。夜貓模式終於識瞓覺。"
+        }
+      ]
+    },
     {
       "version": "0.2.37",
       "tag": "v0.2.37",

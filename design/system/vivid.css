@@ -928,7 +928,8 @@ label.fd-mode > input[type=radio] { flex: none; margin: 0; }
 label.setting-inline > .gi-wrap { flex: none; flex-direction: row; align-items: center; gap: 4px; }
 label.setting-inline > .gi-wrap > .gi-btn { margin: 0; }
 /* Schedules: the list in Settings and the schedule editor. */
-.sc-tile .sc-body { display: grid; gap: 8px; width: 100%; }
+.sc-tile .sc-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
+.sc-tile .sc-body > * { min-width: 0; }
 .sc-tz { margin: 0; font-size: 12.5px; color: var(--muted); }
 .sc-active { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in oklab, var(--on-surface) 5%, transparent); }
 .sc-active.on { background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 16%, transparent); font-weight: 600; }
@@ -943,7 +944,12 @@ label.setting-inline > .gi-wrap > .gi-btn { margin: 0; }
 .sc-text small { font-size: 12.5px; color: var(--muted); }
 .sc-item.active .sch-status { color: var(--on-surface); font-weight: 600; }
 .sc-tools-row { display: flex; gap: 2px; flex: none; }
-.sc-tools-row .btn.icon { min-width: 40px; min-height: 40px; }
+.sc-tools-row .btn.icon { min-width: 40px; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: transparent; color: var(--on-surface); border: 1px solid color-mix(in oklab, var(--on-surface) 14%, transparent); box-shadow: none; transition: background .2s, border-color .2s, transform .2s; }
+.sc-tools-row .btn.icon:hover:not(:disabled), .sc-tools-row .btn.icon:focus-visible { background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 16%, transparent); border-color: var(--md-primary, hsl(var(--hue) 80% 60%)); transform: translateY(-1px); }
+.sc-tools-row .btn.icon:disabled { opacity: .3; cursor: default; }
+.sc-tools-row .btn.icon.danger { color: var(--error); border-color: color-mix(in oklab, var(--error) 40%, transparent); }
+.sc-tools-row .btn.icon.danger:hover { background: color-mix(in oklab, var(--error) 14%, transparent); border-color: var(--error); }
+html[data-motion="off"] .sc-tools-row .btn.icon { transition: none; }
 .sc-empty { color: var(--muted); font-size: 13px; padding: 10px 12px; border-radius: 14px; border: 1px dashed color-mix(in oklab, var(--on-surface) 18%, transparent); }
 .sc-tools { flex-wrap: wrap; align-items: center; gap: 8px; }
 .sc-tools .inline-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
@@ -975,3 +981,9 @@ label.sc-day input:disabled + span { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .sc-item, #sc-dlg .card { animation: none; } .sc-item, .sc-daylist, label.sc-day span { transition: none; } }
 html[data-motion="off"] .sc-item, html[data-motion="off"] #sc-dlg .card { animation: none; }
 html[data-motion="off"] label.sc-day span, html[data-motion="off"] .sc-item { transition: none; }
+/* The schedule list keeps the full tile width when its info button wraps it. */
+.sc-body .gi-wrap:has(> .sc-list) { display: flex; align-items: stretch; width: 100%; }
+.sc-body .gi-wrap:has(> .sc-list) > .gi-btn { align-self: flex-end; }
+/* Field pairs and whole groups in the schedule editor keep the full dialog width inside their info wrapper. */
+#sc-dlg .gi-wrap:has(> .sc-pair), #sc-dlg .gi-wrap:has(> fieldset) { display: flex; align-items: stretch; width: 100%; }
+#sc-dlg .gi-wrap:has(> .sc-pair) > .gi-btn, #sc-dlg .gi-wrap:has(> fieldset) > .gi-btn { align-self: flex-end; }
