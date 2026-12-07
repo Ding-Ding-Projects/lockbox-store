@@ -165,6 +165,8 @@ function syncFunny(s) {
   const en = window.Voice.clampLevel(s.funnyEn); const yue = window.Voice.clampLevel(s.funnyYue);
   $('#s-funny-en').value = String(en); $('#s-funny-en-out').textContent = String(en);
   $('#s-funny-yue').value = String(yue); $('#s-funny-yue-out').textContent = String(yue);
+  $('#wiz-funny-en').value = String(en); $('#wiz-funny-en-out').textContent = String(en);
+  $('#wiz-funny-yue').value = String(yue); $('#wiz-funny-yue-out').textContent = String(yue);
   $('#s-dialog-emoji').checked = s.dialogEmoji !== false;
   document.documentElement.dataset.dialogEmoji = s.dialogEmoji !== false ? 'on' : 'off';
   funnySample(en, yue, s.language);
@@ -180,6 +182,12 @@ for (const k of ['en', 'yue']) {
   $(`#s-funny-${k}-reset`).addEventListener('click', () => { setSetting({ [k === 'en' ? 'funnyEn' : 'funnyYue']: window.Voice.DEFAULT }); toast(t(k === 'en' ? 'funnyResetEnDone' : 'funnyResetYueDone'), 'success'); });
 }
 $('#s-dialog-emoji').addEventListener('change', (e) => setSetting({ dialogEmoji: e.target.checked }));
+// Quick add: every quick entry named in quick-add.js writes the same stored key as its Settings row.
+for (const box of document.querySelectorAll('[data-quick-key]')) {
+  const out = document.getElementById(`${box.id}-out`);
+  box.addEventListener('input', () => { if (out) out.textContent = box.value; });
+  box.addEventListener('change', async () => { await setSetting({ [box.dataset.quickKey]: box.type === 'checkbox' ? box.checked : Number(box.value) }); toast(t('qaSaved'), 'success'); });
+}
 $('#s-remind').addEventListener('change', (e) => setSetting({ cleanReminder: e.target.checked }));
 $('#s-remind-hours').addEventListener('change', (e) => setSetting({ cleanReminderHours: Number(e.target.value) }));
 $('#s-remind-reset').addEventListener('click', () => setSetting({ cleanReminder: true, cleanReminderHours: 3 }));
@@ -488,6 +496,7 @@ $('#nc-json').addEventListener('click', () => exportNotes('json'));
 renderNoteBadge();
 // The end-to-end run raises notifications directly, so it can check how they behave.
 if (api.isE2E) window.__testNotify = (kind, body) => notify({ kind, body });
+if (api.isE2E) window.__testRemind = () => showReminder();
 
 // ---------- clean-up reminder ----------
 // A small note in the toast area. It never takes focus, never covers the screen and waits while a result,
@@ -512,7 +521,7 @@ function showReminder() {
     el('div', { class: 'remind-actions' },
       el('button', { class: 'btn text', type: 'button', onclick: close }, t('remindCleaned')),
       el('button', { class: 'btn text', type: 'button', onclick: close }, tf('remindLater', { h: hours })),
-      el('button', { class: 'btn text', type: 'button', onclick: () => { close(); setSetting({ cleanReminder: false }); toast(t('remindOffDone')); } }, t('remindOff'))),
+      el('button', { class: 'btn text', type: 'button', onclick: () => { close(); setSetting({ cleanReminder: false }); notify({ body: t('remindOffDone'), kind: 'info', actions: [[t('qaTurnOn'), async () => { await setSetting({ cleanReminder: true }); toast(t('qaRemindOn'), 'success'); }]] }); } }, t('remindOff'))),
     el('button', { class: 'toast-x', type: 'button', 'aria-label': t('dismiss'), title: t('dismiss'), onclick: close }, '×'));
   $('#toasts').append(n);
   timer = setTimeout(close, 30000);
@@ -1632,7 +1641,14 @@ $('#lfs-create').addEventListener('click', () => lfsDo($('#lfs-create'), async (
 $('#lfs-save').addEventListener('click', () => lfsDo($('#lfs-save'), async () => {
   await call(api.lfsSave({ enabled: $('#lfs-enabled').checked, repository: $('#lfs-repo').value.trim(), prefer: $('#lfs-prefer').checked }));
   await refreshSettings();
-  toast($('#lfs-enabled').checked ? t('lfsOn') : t('lfsOff'), 'success');
+  if ($('#lfs-enabled').checked) toast(t('lfsOn'), 'success');
+  else notify({ body: t('lfsOff'), kind: 'info', actions: [[t('qaTurnOn'), async () => {
+    $('#lfs-enabled').checked = true;
+    await call(api.lfsSave({ enabled: true, repository: $('#lfs-repo').value.trim(), prefer: $('#lfs-prefer').checked }));
+    await refreshSettings();
+    toast(t('qaLfsOn'), 'success');
+    await lfsRefresh();
+  }]] });
   await lfsRefresh();
 }));
 $('#lfs-copy').addEventListener('click', () => lfsDo($('#lfs-copy'), async () => {
@@ -2100,6 +2116,7 @@ if (api.isCapture) {
         $('#vb').scrollIntoView({ block: 'center' });
       }
     }
+    if (what === 'wizard-done') { openWizard(); wizStep = 2; renderWizard(); return; }
     if (what === 'signin') {
       $('#signin-dlg').showModal();
       $('#si-quick-p').textContent = t('quickFoundP'); $('#si-av').textContent = 'E';

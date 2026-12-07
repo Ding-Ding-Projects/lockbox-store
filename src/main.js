@@ -998,6 +998,8 @@ async function captureAll(dir) {
     ['phone-coming-soon', `window.__capture('coming-soon')`, [390, 844]],
     ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
+    ['wizard-done', `window.__capture('wizard-done')`],
+    ['phone-wizard-done', `window.__capture('wizard-done')`, [390, 844]],
     ['phone-settings', `window.__capture('settings'); setTimeout(() => document.querySelector('.funny-setting').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],

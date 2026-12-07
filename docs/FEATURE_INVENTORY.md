@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 10. Partial: 36. Not applicable: 11. Not started: 76.
+Summary: 133 features. Finished: 11. Partial: 36. Not applicable: 11. Not started: 75.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Summary: 133 features. Finished: 10. Partial: 36. Not applicable: 11. Not starte
 | `guided-forms` | Partial | Builder is a four-step guided form with presets and validation |
 | `info-icon-guidance` | Done | Every control written into the page has an info button directly above it that opens an explanation, steps, a worked example and a sample-only playground (keyboard, focus return, 44 px targets, Cantonese): Settings including its search, the Store including the package detail buttons, the Builder (Publish form, catalog, web store builder), the notification centre, the changelog and every dialog (wizard, Docker sign-in, second destination, create catalog, repository picker, test, screenshot viewer, package editor, command palette, install result). 217 guides, including the web store Host tab buttons, one shared guide per run-time list (catalog, installed, notifications, repositories, runnable files, detected installer, install options, argument chips, screenshots, web store pages, blocks, palette, stores and FAQ questions) and one shared guide per kind of web store inspector field; ten close and cancel buttons exempted with the reason listed, and toast buttons explained by the notification list guide because a toast leaves before a panel could be read. Checked by a hand-written coverage test that reads each area whole and was watched failing, and by end-to-end checks ([docs](features/appearance/info-buttons.md)). |
 | `settings-explanations` | Partial | Every setting has a one-line explanation |
-| `settings-quick-add` | Not started | |
+| `settings-quick-add` | Finished | Every message that points to Settings carries its entry right there: the first-run guide has both funny-level sliders, and the "turned off" notes for the clean-up reminder and the second destination have Turn back on. Each writes the same stored key as its Settings row and confirms without blocking; no pointer asks for a secret. Hand-written list in src/renderer/quick-add.js with a red-then-green test (missing pointer, wrong key) and e2e checks. See `docs/features/appearance/quick-add.md` |
 | `data-folder-choice` | Not started | |
 | `path-drop-helper` | Partial | Installer folder box accepts a dropped folder and has Browse |
 | `blank-editors` | Not started | |

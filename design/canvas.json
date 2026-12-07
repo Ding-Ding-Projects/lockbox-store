@@ -633,6 +633,22 @@
       "w": 390,
       "x": 12040,
       "y": 0
+    },
+    "VividWizardDone.dc.html": {
+      "h": 880,
+      "page": "onboarding",
+      "title": "First-run guide: funny levels set right here",
+      "w": 1360,
+      "x": 6480,
+      "y": 0
+    },
+    "VividPhoneWizardDone.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "First-run guide quick levels on a narrow phone window",
+      "w": 390,
+      "x": 13030,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -730,7 +746,9 @@
     "sticky-vividguidechangelog",
     "sticky-vividwebhost",
     "sticky-vividwebstores",
-    "sticky-vividphonesettings"
+    "sticky-vividphonesettings",
+    "sticky-vividwizarddone",
+    "sticky-vividphonewizarddone"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1424,6 +1442,22 @@
       "w": 320,
       "x": 12470,
       "y": 0
+    },
+    "sticky-vividwizarddone": {
+      "fill": "yellow",
+      "page": "onboarding",
+      "text": "The last page of the first-run guide says what the funny levels do and offers both sliders right there: no trip to Settings. Moving one saves the same setting as the Settings slider and confirms with a short note. The 👋 beside the title comes from the dialog emoji switch.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7880,
+      "y": 0
+    },
+    "sticky-vividphonewizarddone": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "The same page at 390 px: both sliders start at one line, their numbers line up, and Skip, Back and Close stay reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 13460,
+      "y": 0
     }
   },
   "order": [
@@ -1505,7 +1539,9 @@
     "VividGuideChangelog.dc.html",
     "VividWebHost.dc.html",
     "VividWebStores.dc.html",
-    "VividPhoneSettings.dc.html"
+    "VividPhoneSettings.dc.html",
+    "VividWizardDone.dc.html",
+    "VividPhoneWizardDone.dc.html"
   ],
   "pages": [
     {

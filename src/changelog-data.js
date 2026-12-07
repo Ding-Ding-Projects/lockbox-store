@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "428d6a7a4c538bfe359cf43f12a7c3d5c201edfa",
+  "generatedFrom": "4b7af017c9425edff9cc7a04e1fd88ce011a8f45",
   "versions": [
+    {
+      "version": "0.2.32",
+      "tag": "v0.2.32",
+      "released": "2026-12-07T21:20:34Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "4b7af017c9425edff9cc7a04e1fd88ce011a8f45",
+          "date": "2026-12-07T16:18:20-05:00",
+          "category": "added",
+          "en": "Add funny-level sliders and a dialog emoji switch",
+          "yue": "每個訊息而家可以揀心情：英文同廣東話各一條滑桿，由 1（板起塊面嘅會計師） 到 5（飲宴嘅阿叔），各自有重設掣。事實一字不改，只係前後加一句。程度 1 話「7-Zip 裝好咗」；程度 5 講同一樣嘢，再叫你食粒燒賣。對話框標題加一個 emoji，有開關，預設開住。第一版個格仔將滑桿擠到唔見咗，而家攤到全闊。"
+        }
+      ]
+    },
     {
       "version": "0.2.31",
       "tag": "v0.2.31",

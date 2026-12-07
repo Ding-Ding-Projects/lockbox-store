@@ -53,3 +53,20 @@
     },
   });
 })();
+
+// The same two levels as quick entries on the last page of the first-run guide.
+(function () {
+  const G = window.GUIDES;
+  const ok = (en, yue) => ({ ok: true, text: [en, yue] });
+  const quick = (lang) => ({
+    target: `#wiz-funny-${lang}`, name: lang === 'en' ? ['English level, right here', '英文程度，喺度改'] : ['Cantonese level, right here', '廣東話程度，喺度改'],
+    what: lang === 'en'
+      ? ['A quick entry for the English funny level, so you can set it without leaving the first-run guide. It is the same setting as the English slider in Settings.', '英文搞笑程度嘅快速輸入，唔使離開首次設定精靈就改到。同設定入面英文滑桿係同一個設定。']
+      : ['A quick entry for the Cantonese funny level, so you can set it without leaving the first-run guide. It is the same setting as the Cantonese slider in Settings.', '廣東話搞笑程度嘅快速輸入，唔使離開首次設定精靈就改到。同設定入面廣東話滑桿係同一個設定。'],
+    steps: [['Drag the slider or use the arrow keys.', '拉滑桿或者用方向鍵。'], ['Let go: it is saved and a short message confirms it.', '放手就儲存，有個短訊息確認。']],
+    example: { try: ['Set the sample to 2.', '將樣本較到 2。'], expect: ['Settings shows 2 for this language too.', '設定入面呢個語言都會顯示 2。'] },
+    play: { kind: 'range', label: ['Sample level', '樣本程度'], min: 1, max: 5, sample: 5, result: (v) => ok(`Saved as level ${v}; the Settings slider moves to ${v} as well.`, `儲存做程度 ${v}；設定入面嘅滑桿都會變 ${v}。`) },
+  });
+  G['wiz-funny-en'] = quick('en');
+  G['wiz-funny-yue'] = quick('yue');
+})();

@@ -330,7 +330,11 @@
     <div class="wiz-page" data-page="0"><p data-i18n="wizRole">Do you want to install software from a catalog, or publish software to one?</p>
       <div class="row" id="wiz-roles"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button><button class="btn tonal" data-role="create" data-i18n="roleCreate">Create a new catalog</button></div></div>
     <div class="wiz-page" data-page="1" hidden><label><span data-i18n="registry">Registry</span><input id="w-registry"></label><label><span data-i18n="repository">Repository</span><input id="w-repo" placeholder="yourname/catalog"></label><p class="hint" data-i18n="wizConnectHelp">Docker Hub is the default registry. Any registry that stores container images works.</p></div>
-    <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p><p class="hint" id="wiz-funny" data-i18n="wizFunny">Messages are written at funny level 5 in English and Cantonese, errors and warnings included. The level changes only the voice; the facts stay word for word. Change or reset either level in Settings, How funny messages are.</p></div>
+    <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p><p class="hint" id="wiz-funny" data-i18n="wizFunny">Messages are written at funny level 5 in English and Cantonese, errors and warnings included. The level changes only the voice; the facts stay word for word. Change either level right here, or later in Settings, How funny messages are.</p>
+      <div class="funny-ctl wiz-funny-ctl" data-quick-for="wiz-funny">
+        <label class="funny-row"><span data-i18n="qaFunnyEn">English level</span><input type="range" id="wiz-funny-en" min="1" max="5" step="1" data-quick-key="funnyEn"><output id="wiz-funny-en-out" for="wiz-funny-en">5</output></label>
+        <label class="funny-row"><span data-i18n="qaFunnyYue">Cantonese level</span><input type="range" id="wiz-funny-yue" min="1" max="5" step="1" data-quick-key="funnyYue"><output id="wiz-funny-yue-out" for="wiz-funny-yue">5</output></label>
+      </div></div>
     <div class="row end"><button class="btn text" id="wiz-skip" data-i18n="skip2">Skip</button><button class="btn text" id="wiz-back" data-i18n="back">Back</button><button class="btn filled" id="wiz-next" data-i18n="next">Next</button></div>
   </dialog>
 
@@ -591,6 +595,7 @@
   <script src="guides-webstore.js"></script>
   <script src="guides-lists.js"></script>
   <script src="guides-voice.js"></script>
+  <script src="quick-add.js"></script>
   <script src="guide.js"></script>
 </body>
 </html>

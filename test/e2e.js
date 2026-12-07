@@ -420,6 +420,21 @@ module.exports = async function runE2E(win, app) {
     check('the dialog emoji switch shows and hides the title emoji', /🐳/.test(emojiOn) && !/🐳/.test(emojiOff) && (await js(`window.lockbox.getSettings()`)).value.settings.dialogEmoji === false, `${emojiOn} | ${emojiOff}`);
     await js(`(() => { const s = document.querySelector('#s-dialog-emoji'); s.checked = true; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
     await sleep(200);
+    // Quick add: the first-run guide's funny levels and the "turned off" notes write the same stored keys as Settings.
+    await js(`(() => { const s = document.querySelector('#wiz-funny-yue'); s.value = '3'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(400);
+    check('the quick Cantonese level in the first-run guide saves the same setting as the Settings slider', (await js(`window.lockbox.getSettings()`)).value.settings.funnyYue === 3 && (await js(`document.querySelector('#s-funny-yue').value`)) === '3' && (await js(`[...document.querySelectorAll('#toasts .toast')].some((t) => t.textContent.includes('The same setting is in Settings'))`)));
+    await js(`document.querySelector('#s-funny-yue-reset').click(); true`);
+    await sleep(300);
+    await js(`window.__testRemind(); true`);
+    await sleep(300);
+    await js(`(() => { const b = [...document.querySelectorAll('#toasts .remind .remind-actions button')].pop(); b.click(); return true; })()`);
+    await sleep(500);
+    const offNow = (await js(`window.lockbox.getSettings()`)).value.settings.cleanReminder;
+    const turnOn = await js(`(() => { const t = [...document.querySelectorAll('#toasts .toast')].reverse().find((x) => x.textContent.includes('Clean-up reminder turned off')); const b = t && [...t.querySelectorAll('.toast-actions button')].find((x) => /Turn back on/.test(x.textContent)); if (b) b.click(); return !!b; })()`);
+    await sleep(500);
+    const onAgain = (await js(`window.lockbox.getSettings()`)).value.settings.cleanReminder;
+    check('turning the reminder off offers Turn back on right in the note, and it turns the Settings switch back on', offNow === false && turnOn && onAgain === true && (await js(`document.querySelector('#s-remind').checked`)), JSON.stringify({ offNow, turnOn, onAgain }));
     // At a narrow window the funny sliders, their resets and the emoji switch stay inside their tiles.
     const sizeBefore = win.getContentSize();
     await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
