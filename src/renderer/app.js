@@ -113,6 +113,7 @@ function applySettings() {
   document.documentElement.dataset.motion = s.motion ? 'on' : 'off';
   window.appearance?.sync(s.appearance, s.appearanceHistory);
   window.comingSoon?.sync();
+  window.changelogView?.sync();
   $('#s-language').value = s.language;
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
@@ -1456,6 +1457,7 @@ const COMMANDS = [
   ['Language: 廣東話', () => setSetting({ language: 'yue' })],
   ['Language: both', () => setSetting({ language: 'both' })],
   ['Show first-run guide', () => openWizard()],
+  ["What's new: the changelog of every version", () => window.changelogView?.open()],
 ];
 function openPalette() {
   const d = $('#palette');
@@ -1905,6 +1907,14 @@ if (api.isCapture) {
     $('#toasts').replaceChildren();
     const demoStore = () => { state.settings.repository = 'example/catalog'; state.catalog = DEMO; state.selected = null; onUnlocked(); show('store'); setStoreTab('all'); };
     if (what === 'clean-reminder') { demoStore(); showReminder(); return; }
+    if ($('#cl-dlg').open) $('#cl-dlg').close();
+    if (what === 'changelog' || what === 'changelog-calendar') {
+      show('settings');
+      const cv = window.changelogView; cv.open(); $('#cl-cal').hidden = true; $('#cl-cal-btn').setAttribute('aria-expanded', 'false');
+      const q = $('#cl-search'); q.value = ''; q.dispatchEvent(new Event('input'));
+      if (what === 'changelog-calendar') { q.value = 'menu'; q.dispatchEvent(new Event('input')); cv.setRange('2026-12-06', '2026-12-07'); $('#cl-cal-btn').click(); } else cv.setRange('', '', 'all');
+      return;
+    }
     window.ContextMenu?.close(false);
     if (what === 'context-menu' || what === 'context-menu-settings') {
       demoStore();

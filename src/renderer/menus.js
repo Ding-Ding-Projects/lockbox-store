@@ -130,6 +130,7 @@ ContextMenu.addProvider(() => [
   { label: t('cmGoSettings'), shortcut: 'go-settings', run: () => show('settings') },
   { label: t('notifications'), shortcut: 'notifications', run: () => openNotes() },
   { label: t('cmPalette'), shortcut: 'palette', run: () => openPalette() },
+  { label: t('clOpen'), run: () => window.changelogView?.open() },
   ...(unlocked() ? [{ label: t('refresh'), shortcut: 'refresh', run: () => $('#refresh-btn').click() }, { label: t('lock'), shortcut: 'lock', run: () => $('#lock-btn').click() }, { label: t('cmExportCsv'), run: () => exportList('csv') }] : []),
   { label: t('theme'), choice: { options: [['system', t('system')], ['light', t('light')], ['dark', t('dark')]], get: () => state.settings.theme, set: (v) => setSetting({ theme: v }) } },
   { label: t('language'), choice: { options: [['en', 'English'], ['yue', '廣東話'], ['both', 'EN + 粵']], get: () => state.settings.language, set: (v) => setSetting({ language: v }) } },

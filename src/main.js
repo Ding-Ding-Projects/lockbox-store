@@ -330,6 +330,16 @@ function registerIpc() {
     await fsp.writeFile(r.filePath, body);
     return { cancelled: false, count: clean.length, path: r.filePath };
   });
+  // Exports the changelog view the window shows, as Markdown or plain text. The text is built in the window from
+  // the bundled changelog only, so it holds versions, dates, change notes and commit SHAs, never catalog data.
+  handle('changelog:export', async ({ text, format, count }) => {
+    const ext = format === 'md' ? 'md' : 'txt';
+    const r = await dialog.showSaveDialog(win, { title: 'Export the changelog', defaultPath: 'lockbox-store-changelog.' + ext, filters: [{ name: ext === 'md' ? 'Markdown' : 'Text', extensions: [ext] }] });
+    if (r.canceled) return { cancelled: true };
+    await fsp.writeFile(r.filePath, String(text || '').slice(0, 2000000));
+    return { cancelled: false, count: Number(count) || 0, path: r.filePath };
+  });
+  handle('app:version', async () => app.getVersion());
   handle('catalog:export', async ({ catalog, format }) => {
     const ext = format === 'json' ? 'json' : 'csv';
     const r = await dialog.showSaveDialog(win, { title: 'Export the package list', defaultPath: `lockbox-catalog.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
@@ -782,6 +792,9 @@ async function captureAll(dir) {
     ['phone-context-menu', `window.__capture('context-menu')`, [390, 844]],
     ['coming-soon', `window.__capture('coming-soon')`],
     ['coming-soon-failed', `window.__capture('coming-soon-failed')`],
+    ['changelog', `window.__capture('changelog')`],
+    ['changelog-calendar', `window.__capture('changelog-calendar')`],
+    ['phone-changelog', `window.__capture('changelog')`, [390, 844]],
     ['phone-coming-soon', `window.__capture('coming-soon')`, [390, 844]],
     ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],

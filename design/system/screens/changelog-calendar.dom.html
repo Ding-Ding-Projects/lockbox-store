@@ -1,0 +1,127 @@
+<div class="demo-banner" role="note">Demonstration data: screenshots for documentation. Nothing was installed.</div>
+  
+  <div class="shell">
+    <nav class="rail has-glow" aria-label="Workspaces" data-i18n-aria="workspaces"><span class="rail-glow on" aria-hidden="true" style="top: 0px; left: 0px; margin-left: 0px; transform: translate(13.5px, 219.781px);"></span>
+      <div class="brand" aria-hidden="true">L</div>
+      <button class="rail-item" data-view="store"><span class="ico" aria-hidden="true">▦</span><span data-i18n="store">Store</span></button>
+      <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
+      <button class="rail-item" data-view="settings" aria-current=""><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications"><span class="ico" aria-hidden="true">🔔</span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- STORE -->
+      
+
+      <!-- BUILDER -->
+      
+
+      <!-- SETTINGS -->
+      <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
+        <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Settings</h1></div>
+          <div class="search-wrap"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div>
+        </header>
+        
+        <div class="settings card" id="settings-list">
+          <div class="setting" data-keywords="language cantonese english bilingual 語言" style="--i: 0;"><span class="vv-badge" aria-hidden="true" style="--o: 0;">文</span><div><h3 data-i18n="language">Language</h3><p data-i18n="languageHelp">English, Cantonese, or both side by side.</p></div>
+            <select id="s-language"><option value="en" selected="">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option></select></div>
+          <div class="setting" data-keywords="theme dark light 主題" style="--i: 1;"><span class="vv-badge" aria-hidden="true" style="--o: 37;">◐</span><div><h3 data-i18n="theme">Theme</h3><p data-i18n="themeHelp">Follow Windows, or choose light or dark.</p></div>
+            <select id="s-theme"><option value="system" data-i18n="system">System</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark" selected="">Dark</option></select></div>
+          <div class="setting setting-wide" data-keywords="accent colour color rainbow picker hue appearance 顏色 彩虹" style="--i: 2;"><span class="vv-badge" aria-hidden="true" style="--o: 74;">✺</span><div><h3 data-i18n="apAccent">Accent colour</h3><p data-i18n="apAccentHelp">Pick a colour, choose any colour with the picker, or let a rainbow cycle through every colour.</p></div><div id="s-accent" class="ap"><div class="ap-head"><div class="ap-swatches" role="radiogroup" aria-label="Accent colour"><button type="button" role="radio" class="ap-sw sel" aria-checked="true" aria-label="#2f5fb3" style="background: rgb(47, 95, 179);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#1b6b52" style="background: rgb(27, 107, 82);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#8a4b0f" style="background: rgb(138, 75, 15);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#6b3fa0" style="background: rgb(107, 63, 160);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#b3261e" style="background: rgb(179, 38, 30);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#006874" style="background: rgb(0, 104, 116);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#7d5260" style="background: rgb(125, 82, 96);"></button><button type="button" role="radio" class="ap-sw" aria-checked="false" aria-label="#4a6400" style="background: rgb(74, 100, 0);"></button><button type="button" role="radio" class="ap-sw ap-sw-rainbow" aria-checked="false" aria-label="Rainbow" title="Rainbow"></button></div><span class="ap-live" aria-hidden="true" title="#2f5fb3"></span></div><div class="seg" role="radiogroup" aria-label="Accent colour"><button type="button" role="radio" aria-checked="true" class="sel">Presets</button><button type="button" role="radio" aria-checked="false" class="">Any colour</button><button type="button" role="radio" aria-checked="false" class="">Rainbow</button></div><details class="ap-history"><summary>History (0)</summary><p class="hint">No colour changes yet.</p><p class="hint">Every colour change is kept here, newest first, up to 20. Restoring a look also keeps the one it replaced.</p></details></div></div>
+          <div class="setting" data-keywords="motion animation reduced 動畫" style="--i: 3;"><span class="vv-badge" aria-hidden="true" style="--o: 111;">≋</span><div><h3 data-i18n="motion">Motion</h3><p data-i18n="motionHelp">Animations and transitions. Windows reduced motion always wins.</p></div><input type="checkbox" id="s-motion" class="switch"></div>
+          <div class="setting" data-keywords="sound audio 聲效" style="--i: 4;"><span class="vv-badge" aria-hidden="true" style="--o: 148;">♪</span><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch" checked=""></div>
+          <div class="setting" data-keywords="update updates version restart 更新 版本" style="--i: 5;"><span class="vv-badge" aria-hidden="true" style="--o: 25;">⟳</span><div><h3 data-i18n="autoUpdate">Automatic updates</h3><p data-i18n="autoUpdateHelp">Download new versions in the background. They apply when you restart the app.</p><p class="update-status" id="update-status" role="status" aria-live="polite">Updates are not available here: they are off in test and screenshot runs.</p><div class="row"><button class="btn tonal" id="update-check" data-i18n="updateCheck" disabled="">Check now</button></div></div><input type="checkbox" id="s-autoupdate" class="switch" checked=""></div>
+          <div class="setting" id="s-remind-tile" data-keywords="clean mess reminder tidy brother 執嘢 提醒 執咗" style="--i: 6;"><span class="vv-badge" aria-hidden="true" style="--o: 62;">✧</span><div><h3 data-i18n="remindSetting">Clean-up reminder</h3><p data-i18n="remindHelp">A small note asks "Did you clean the mess yet?" at most once every few hours.</p><p class="remind-why" data-i18n="remindWhy">Your brother's expectations are sky high. Even an atom growing wrong will start a war!</p><div class="row"><label class="inline-field"><span data-i18n="remindEvery">Every</span> <select id="s-remind-hours" aria-label="Clean-up reminder interval"><option value="3" selected="">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label><button class="btn text" id="s-remind-reset" data-i18n="resetOne">Reset</button></div></div><input type="checkbox" id="s-remind" class="switch" aria-label="Clean-up reminder" checked=""></div>
+          <div class="setting" id="cl-tile" data-keywords="about version changelog what's new release notes history 關於 版本 更新內容" style="--i: 7;"><span class="vv-badge" aria-hidden="true" style="--o: 99;">•</span><div><h3 data-i18n="clSetting">About and what's new</h3><p id="cl-tile-help">Lockbox Store 0.2.0. Every released version and what changed in it, each linked to the change that made it.</p></div><button class="btn tonal" id="cl-open" type="button" data-i18n="clOpen">What's new</button></div>
+          <div class="setting setting-wide cs-tile" id="cs-tile" data-keywords="update coming soon build progress github console log job step 即將更新 建置 進度" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">⇡</span><div><h3 data-i18n="csSetting">Builds on the way</h3><p data-i18n="csSettingHelp">Show the next version while it is being built, read from the public build record. It never installs anything.</p></div><input type="checkbox" id="s-buildwatch" class="switch" aria-labelledby="cs-setting-label" checked=""><span class="sr-only" id="cs-setting-label" data-i18n="csSetting">Builds on the way</span><p class="sr-only" id="cs-live" role="status" aria-live="polite"></p></div>
+          <div class="setting" data-keywords="keep files installer cache 保留" style="--i: 9;"><span class="vv-badge" aria-hidden="true" style="--o: 13;">⧉</span><div><h3 data-i18n="keepFiles">Keep installer files</h3><p data-i18n="keepFilesHelp">Keep the decrypted installer folder after installing, instead of deleting it.</p></div><input type="checkbox" id="s-keep" class="switch"></div>
+          <div class="setting" data-keywords="work folder temp download 資料夾" style="--i: 10;"><span class="vv-badge" aria-hidden="true" style="--o: 50;">▤</span><div><h3 data-i18n="workFolder">Work folder</h3><p data-i18n="workFolderHelp">Where packages are decrypted before installing. Empty means the system temporary folder.</p></div><input id="s-work" placeholder="%TEMP%\lockbox-install"></div>
+          <div class="setting" data-keywords="docker hub sign in login token account 登入" style="--i: 11;"><span class="vv-badge" aria-hidden="true" style="--o: 87;">⇥</span><div><h3 data-i18n="dockerSignIn">Docker sign-in</h3><p data-i18n="dockerSignInHelp">Use the sign-in already on this computer, or an access token.</p></div><button class="btn tonal" id="s-docker" data-i18n="signIn">Sign in</button></div>
+          <div class="setting" data-keywords="create new catalog repository 建立" style="--i: 12;"><span class="vv-badge" aria-hidden="true" style="--o: 124;">✚</span><div><h3 data-i18n="createH">Create a catalog</h3><p data-i18n="createHelp">A guided setup that makes the repository and an empty encrypted catalog.</p></div><button class="btn tonal" id="s-create" data-i18n="start">Start</button></div>
+          <div class="setting" data-keywords="second destination backup mirror cheap lfs github release encrypted 備份 第二" style="--i: 13;"><span class="vv-badge" aria-hidden="true" style="--o: 1;">⇄</span><div><h3 data-i18n="lfsH">Second destination</h3><p id="s-lfs-p" data-i18n="lfsHelp">Also keep every package, encrypted, in a private GitHub repository. Installs use it when the registry copy is missing.</p></div><button class="btn tonal" id="s-lfs" data-i18n="setUp">Set up</button></div>
+          <div class="setting" data-keywords="password forget saved 密碼" style="--i: 14;"><span class="vv-badge" aria-hidden="true" style="--o: 38;">⚿</span><div><h3 data-i18n="savedSecrets">Saved secrets</h3><p id="s-secrets">Nothing is saved. Passwords and tokens are kept only while the app is open.</p></div><button class="btn tonal" id="s-forget" data-i18n="forget">Forget saved secrets</button></div>
+          <div class="setting" data-keywords="reset defaults 重設" style="--i: 15;"><span class="vv-badge" aria-hidden="true" style="--o: 75;">↺</span><div><h3 data-i18n="reset">Reset settings</h3><p data-i18n="resetHelp">Restore every setting to its default. Saved secrets are kept.</p></div><button class="btn text" id="s-reset" data-i18n="reset">Reset settings</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- First-run wizard -->
+  
+
+  <!-- Docker quick sign-in -->
+  
+
+  <!-- Second destination (Cheap LFS) -->
+  
+
+  <!-- Assisted creation -->
+  
+
+  <!-- Repository picker -->
+  
+
+  <!-- Confirm a test install -->
+  
+
+  <!-- Screenshot viewer -->
+  
+
+  <!-- Edit a package -->
+  
+
+  <!-- Remove confirmation -->
+
+  <!-- Command palette -->
+  <dialog id="cl-dlg" class="cl-dlg" aria-labelledby="cl-h" open="">
+    <div class="cl-head row between"><h2 id="cl-h" data-i18n="clTitle">What's new in Lockbox Store</h2><button class="icon-btn" id="cl-close" type="button" data-i18n-aria="close" aria-label="Close">×</button></div>
+    <div class="cl-tools">
+      <div class="search-wrap cl-search"><input id="cl-search" type="search" data-i18n-placeholder="clSearch" placeholder="Search the changelog" aria-label="Search the changelog" value="menu"><button class="icon-btn" id="cl-regex-btn" type="button" aria-expanded="false" aria-controls="cl-regex" title="Regular expression builder">.*</button></div>
+      
+      <div class="cl-dates" role="group" aria-labelledby="cl-dates-h">
+        <span class="sr-only" id="cl-dates-h">Date range</span>
+        <label class="inline-field"><span data-i18n="clPreset">Range</span> <select id="cl-preset"><option value="all" data-i18n="clP_all">All time</option><option value="today" data-i18n="clP_today">Today</option><option value="7d" data-i18n="clP_7d">Last 7 days</option><option value="30d" data-i18n="clP_30d">Last 30 days</option><option value="month" data-i18n="clP_month">This month</option><option value="90d" data-i18n="clP_90d">Last 3 months</option><option value="year" data-i18n="clP_year">This year</option><option value="custom" data-i18n="clP_custom" selected="">Custom</option></select></label>
+        <label class="inline-field"><span data-i18n="clFrom">From</span> <input id="cl-from" class="cl-date" inputmode="numeric" autocomplete="off" aria-describedby="cl-date-msg" placeholder="e.g. 12/07/2026" aria-invalid="false" value="12/06/2026"></label>
+        <label class="inline-field"><span data-i18n="clTo">To</span> <input id="cl-to" class="cl-date" inputmode="numeric" autocomplete="off" aria-describedby="cl-date-msg" placeholder="e.g. 12/07/2026" aria-invalid="false" value="12/07/2026"></label>
+        <button class="icon-btn" id="cl-cal-btn" type="button" aria-expanded="true" aria-controls="cl-cal" data-i18n-aria="clCalendar" aria-label="Choose dates on a calendar">📅</button>
+        <button class="btn text small" id="cl-clear" type="button" data-i18n="clClear">Clear filters</button>
+      </div>
+      <p class="cl-date-msg" id="cl-date-msg" role="status" aria-live="polite">Type a date as 12/07/2026 or 2026-12-07.</p>
+      <div class="cl-cal" id="cl-cal"><div class="cl-cal-head"><button type="button" class="icon-btn" aria-label="Previous month">‹</button><select aria-label="Month"><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11" selected="">December</option></select><select aria-label="Year"><option value="2025">2025</option><option value="2026" selected="">2026</option><option value="2027">2027</option></select><button type="button" class="icon-btn" aria-label="Next month">›</button></div><p class="hint">Pick the first day, then the last day. Arrow keys move, Enter picks.</p><table class="cl-grid" role="grid" aria-label="December 2026"><thead><tr><th scope="col" abbr="Sun">Sun</th><th scope="col" abbr="Mon">Mon</th><th scope="col" abbr="Tue">Tue</th><th scope="col" abbr="Wed">Wed</th><th scope="col" abbr="Thu">Thu</th><th scope="col" abbr="Fri">Fri</th><th scope="col" abbr="Sat">Sat</th></tr></thead><tbody><tr><td role="gridcell"></td><td role="gridcell"></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-01" tabindex="-1" aria-label="Tuesday, December 1, 2026">1</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-02" tabindex="-1" aria-label="Wednesday, December 2, 2026">2</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-03" tabindex="-1" aria-label="Thursday, December 3, 2026">3</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-04" tabindex="-1" aria-label="Friday, December 4, 2026">4</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-05" tabindex="-1" aria-label="Saturday, December 5, 2026">5</button></td></tr><tr><td role="gridcell" aria-selected="true"><button type="button" class="cl-day in-range start has-changes" data-day="2026-12-06" tabindex="0" aria-label="Sunday, December 6, 2026">6</button></td><td role="gridcell" aria-selected="true"><button type="button" class="cl-day in-range end today has-changes" data-day="2026-12-07" tabindex="-1" aria-label="Monday, December 7, 2026" aria-current="date">7</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-08" tabindex="-1" aria-label="Tuesday, December 8, 2026">8</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-09" tabindex="-1" aria-label="Wednesday, December 9, 2026">9</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-10" tabindex="-1" aria-label="Thursday, December 10, 2026">10</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-11" tabindex="-1" aria-label="Friday, December 11, 2026">11</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-12" tabindex="-1" aria-label="Saturday, December 12, 2026">12</button></td></tr><tr><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-13" tabindex="-1" aria-label="Sunday, December 13, 2026">13</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-14" tabindex="-1" aria-label="Monday, December 14, 2026">14</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-15" tabindex="-1" aria-label="Tuesday, December 15, 2026">15</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-16" tabindex="-1" aria-label="Wednesday, December 16, 2026">16</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-17" tabindex="-1" aria-label="Thursday, December 17, 2026">17</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-18" tabindex="-1" aria-label="Friday, December 18, 2026">18</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-19" tabindex="-1" aria-label="Saturday, December 19, 2026">19</button></td></tr><tr><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-20" tabindex="-1" aria-label="Sunday, December 20, 2026">20</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-21" tabindex="-1" aria-label="Monday, December 21, 2026">21</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-22" tabindex="-1" aria-label="Tuesday, December 22, 2026">22</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-23" tabindex="-1" aria-label="Wednesday, December 23, 2026">23</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-24" tabindex="-1" aria-label="Thursday, December 24, 2026">24</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-25" tabindex="-1" aria-label="Friday, December 25, 2026">25</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-26" tabindex="-1" aria-label="Saturday, December 26, 2026">26</button></td></tr><tr><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-27" tabindex="-1" aria-label="Sunday, December 27, 2026">27</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-28" tabindex="-1" aria-label="Monday, December 28, 2026">28</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-29" tabindex="-1" aria-label="Tuesday, December 29, 2026">29</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-30" tabindex="-1" aria-label="Wednesday, December 30, 2026">30</button></td><td role="gridcell" aria-selected="false"><button type="button" class="cl-day" data-day="2026-12-31" tabindex="-1" aria-label="Thursday, December 31, 2026">31</button></td></tr></tbody></table><div class="row end"><button type="button" class="btn text small">Done</button></div></div>
+      <div class="row cl-actions">
+        <p class="cl-count" id="cl-count" role="status" aria-live="polite">1 change in 1 version</p>
+        <button class="btn text small" id="cl-copy" type="button" data-i18n="clCopy" data-i18n-title="clCopyHelp" title="Copies the text you selected, or the whole filtered view.">Copy</button>
+        <button class="btn tonal small" id="cl-export-md" type="button" data-i18n="clExportMd">Export Markdown</button>
+        <button class="btn tonal small" id="cl-export-txt" type="button" data-i18n="clExportTxt">Export text</button>
+      </div>
+    </div>
+    <div class="cl-list" id="cl-list" tabindex="0" aria-label="Changelog"><section class="cl-ver" data-version="next"><div class="cl-ver-head"><h3>Next version (not released yet)</h3></div><h4 class="cl-group group-added">Added</h4><ul class="cl-entries"><li class="cl-entry"><div class="cl-text"><p lang="en">Add right-click menus with filters, live controls and one shortcut table</p></div><button type="button" class="cl-sha mono" title="022ed53cb672c2d342be6883d435e28b50db4dc3" aria-label="Open change 022ed53 on GitHub">022ed53</button></li></ul></section></div>
+  </dialog>
+
+  
+
+  <!-- Install / publish result takeovers -->
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+

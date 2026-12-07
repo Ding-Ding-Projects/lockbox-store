@@ -489,6 +489,30 @@
       "w": 390,
       "x": 6540,
       "y": 0
+    },
+    "VividChangelog.dc.html": {
+      "h": 880,
+      "page": "about",
+      "title": "What is new: every released version, linked to its commit",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividChangelogCalendar.dc.html": {
+      "h": 880,
+      "page": "about",
+      "title": "Changelog search and date range with the calendar open",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividPhoneChangelog.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "What is new on a narrow phone window",
+      "w": 390,
+      "x": 7530,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -568,7 +592,10 @@
     "sticky-vividphonecomingsoon",
     "sticky-vividcontextmenu",
     "sticky-vividcontextmenusettings",
-    "sticky-vividphonecontextmenu"
+    "sticky-vividphonecontextmenu",
+    "sticky-vividchangelog",
+    "sticky-vividchangelogcalendar",
+    "sticky-vividphonechangelog"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1118,6 +1145,30 @@
       "w": 320,
       "x": 6970,
       "y": 0
+    },
+    "sticky-vividchangelog": {
+      "fill": "yellow",
+      "page": "about",
+      "text": "Settings, About and what is new opens the changelog of every released version and the next one on its way. Each change sits under its category and carries a short commit link to the change that made it. Search uses its own regex builder; the range has presets, typed dates and a calendar. Copy and Export keep the full commit SHAs.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividchangelogcalendar": {
+      "fill": "yellow",
+      "page": "about",
+      "text": "Search and the date range work together. The calendar jumps by month and year, picks a first and last day, marks days that have changes, and works fully from the keyboard. A half-typed or impossible date is reported inline and the typed text is kept.\nTry: accent and dark Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividphonechangelog": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the dialog fills the window, the date fields take a full row each and every action button is 44 px tall.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7960,
+      "y": 0
     }
   },
   "order": [
@@ -1181,7 +1232,10 @@
     "VividPhoneComingSoon.dc.html",
     "VividContextMenu.dc.html",
     "VividContextMenuSettings.dc.html",
-    "VividPhoneContextMenu.dc.html"
+    "VividPhoneContextMenu.dc.html",
+    "VividChangelog.dc.html",
+    "VividChangelogCalendar.dc.html",
+    "VividPhoneChangelog.dc.html"
   ],
   "pages": [
     {
@@ -1215,6 +1269,10 @@
     {
       "id": "menus",
       "name": "Menus"
+    },
+    {
+      "id": "about",
+      "name": "About and what is new"
     },
     {
       "id": "phone",

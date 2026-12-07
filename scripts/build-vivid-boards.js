@@ -71,6 +71,12 @@ const BOARDS = [
     note: 'On a setting the menu carries the real control: a switch that toggles in place, a choice row that moves with Left and Right, and the app-wide Theme, Language and Motion rows. Changes apply at once and the menu stays open.\nTry: accent and dark Tweaks.' },
   { file: 'VividPhoneContextMenu.dc.html', screen: 'phone-context-menu', page: 'phone', w: 390, h: 844, title: 'Right-click menu on a narrow phone window',
     note: 'At 390 px a long press opens the same menu, sized to the window with every row at least 48 px tall, so nothing is cut off.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividChangelog.dc.html', screen: 'changelog', page: 'about', title: 'What is new: every released version, linked to its commit',
+    note: 'Settings, About and what is new opens the changelog of every released version and the next one on its way. Each change sits under its category and carries a short commit link to the change that made it. Search uses its own regex builder; the range has presets, typed dates and a calendar. Copy and Export keep the full commit SHAs.\nTry: accent, dark and motion Tweaks.' },
+  { file: 'VividChangelogCalendar.dc.html', screen: 'changelog-calendar', page: 'about', title: 'Changelog search and date range with the calendar open',
+    note: 'Search and the date range work together. The calendar jumps by month and year, picks a first and last day, marks days that have changes, and works fully from the keyboard. A half-typed or impossible date is reported inline and the typed text is kept.\nTry: accent and dark Tweaks.' },
+  { file: 'VividPhoneChangelog.dc.html', screen: 'phone-changelog', page: 'phone', w: 390, h: 844, title: 'What is new on a narrow phone window',
+    note: 'At 390 px the dialog fills the window, the date fields take a full row each and every action button is 44 px tall.\nTry: accent, dark and motion Tweaks.' },
   { file: 'VividAppIcon.dc.html', screen: 'app-icon', page: 'icon', title: 'App icon: white lock on the accent gradient, every size',
     note: 'The app icon at every size Windows uses, on dark and light, and in a taskbar. Same lock as the brand tile; the window, taskbar, Start menu, desktop shortcut and installer all use it.\nTry: accent Tweak recolours it; motion Tweak stops the float.' },
 ];

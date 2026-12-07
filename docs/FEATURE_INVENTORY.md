@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 6. Partial: 33. Not applicable: 1. Not started: 93.
+Summary: 133 features. Finished: 6. Partial: 34. Not applicable: 1. Not started: 92.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Summary: 133 features. Finished: 6. Partial: 33. Not applicable: 1. Not started:
 | `local-history` | Partial | Local install history (time, duration, exit code, failures) with Clear history; catalog keeps 20 earlier versions with rollback. No general undo history |
 | `exports` | Partial | Package list exports to CSV and JSON; no other export formats yet |
 | `bulk-actions` | Partial | Store: select several packages to install as a queue or download only; Builder catalog: select and remove several. No bulk edit |
-| `changelog` | Not started | |
+| `changelog` | Partial | Settings, About and what's new opens every released version from the real tag and commit history, each entry linked to its full commit SHA (checked by build.bat), with search and its own regex builder, presets, typed dates and a calendar, copy and Markdown or text export ([docs](features/about/changelog.md)). Missing: following the joke-level sliders, which are not built yet. |
 | `offline-docs` | Not started | |
 | `rendered-provider-text` | Not started | |
 | `notifications` | Finished | Bottom-right corner toasts, errors and warnings stay until dismissed, 40 px dismiss buttons, actions; notification centre with search and regex builder, filters, select every match, invert, mark read, export CSV and JSON of the current view, delete behind super confirmation; checked end to end |

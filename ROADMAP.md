@@ -63,6 +63,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Right-click menus: every element has its own menu (right click, Shift+F10, menu key, long press) with a filter field, its own regex builder, live setting controls and the registered shortcuts beside each action
 - [ ] Right-click menus: per-element Edit appearance and Lock this element (listed with their reason, not built yet)
 - [ ] Filter fields inside drop-down lists
+- [x] Changelog viewer: every released version from the real history, commit links checked by build.bat, search with its regex builder, presets, typed dates, calendar, copy and export
+- [ ] Changelog viewer: follow the joke-level sliders once they exist
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

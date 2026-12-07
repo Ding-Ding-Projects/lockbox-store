@@ -20,6 +20,8 @@ node --version
 call npm install --no-audit --no-fund || exit /b 1
 if not exist "node_modules\electron\dist\electron.exe" node node_modules\electron\install.js
 call npm test || exit /b 1
+rem Every changelog entry must link to a commit that exists in this repository.
+if exist ".git" node scripts\build-changelog.js --check || exit /b 1
 if /i "%~1"=="run" call npm start
 echo Build finished.
 exit /b 0
