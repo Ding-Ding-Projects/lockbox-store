@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 132 features. Finished: 4. Partial: 29. Not applicable: 1. Not started: 98.
+Summary: 133 features. Finished: 4. Partial: 29. Not applicable: 1. Not started: 99.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -111,6 +111,7 @@ Summary: 132 features. Finished: 4. Partial: 29. Not applicable: 1. Not started:
 | `self-signing` | Not started | |
 | `auto-updates` | Partial | Automatic updates from GitHub releases with a Settings switch, Check now and Restart to update. Verified on a fresh machine: v0.2.12 downloaded and staged v0.2.13. Applying on restart not yet exercised |
 | `app-icon` | Partial | Lock icon from design/system/app-icon.svg on the window, the executable and the installer; not yet seen on an installed copy |
+| `installer-builder` | Not started | A full visual installer builder (Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extractor, zip) with converters and install tests. The shared implementation lives in a private repository and cannot be copied into this public one; it needs a public package or release to reuse, or its own public implementation |
 | `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |
 | `release-timing` | Not started | |
 | `release-line-counts` | Not started | |

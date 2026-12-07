@@ -65,3 +65,5 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 ## Phase 4: required product features not yet built
 
 The full list, with the state of each item, is in [docs/FEATURE_INVENTORY.md](docs/FEATURE_INVENTORY.md).
+
+- [ ] Installer builder: build Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extractor and zip installers from one project, convert existing installers, and prove each output with an install test (blocked on a public way to reuse the shared implementation)
