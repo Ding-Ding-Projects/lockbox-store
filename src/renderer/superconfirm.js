@@ -55,7 +55,7 @@ function superConfirm({ anchor, action, items = [], details = '', verb }) {
       make('h3', { id: 'sc-title' }, make('span', { class: 'sc-warn', 'aria-hidden': 'true' }, '⚠'), action),
       items.length ? make('ul', { class: 'sc-items' }, items.slice(0, 6).map((x) => make('li', {}, x)), items.length > 6 ? make('li', {}, i18n.tf('scMore', { n: items.length - 6 })) : null) : null,
       details ? make('p', { class: 'sc-details' }, details) : null,
-      make('p', { class: 'sc-note' }, t('scCannotUndo')),
+      make('p', { class: 'sc-note' }, window.voiceStyle ? window.voiceStyle(t('scCannotUndo'), 'warning') : t('scCannotUndo')),
       make('div', { class: 'sc-keys' }, k1, k2),
       make('div', { class: 'sc-track' }, fill, slider),
       make('div', { class: 'sc-row' }, status, exit));

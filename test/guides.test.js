@@ -14,7 +14,7 @@ function loadGuides() {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/vocabulary.js'), 'utf8'), { window, module: undefined, globalThis: window });
   window.Vocabulary = window.Vocabulary || globalThis.Vocabulary;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/changelog.js'), 'utf8'), { window, module: undefined, globalThis: window });
-  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js', 'guides-webstore.js', 'guides-lists.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
+  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js', 'guides-webstore.js', 'guides-lists.js', 'guides-voice.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
   loadGuides.exempt = window.GUIDE_EXEMPT;
   return window.GUIDES;
 }

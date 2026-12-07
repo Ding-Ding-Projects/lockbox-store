@@ -391,6 +391,44 @@ module.exports = async function runE2E(win, app) {
     reg.manifests.delete(`alice/catalog@${alphaEntry.tag}`);
     const res = await js(`window.lockbox.install({ entry: ${JSON.stringify(alphaEntry)} }).then((r) => r.ok ? r.value : r.error)`);
     check('install falls back to the second destination when the registry copy is gone', res.ok === true && res.source === 'cheaplfs', JSON.stringify({ ok: res.ok, source: res.source, message: res.message }));
+    // Funny levels: two sliders style the voice of every message; the message is kept word for word.
+    const setLevel = (id, v) => js(`(() => { const s = document.querySelector('#${id}'); s.value = '${v}'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    const sample5 = await js(`document.querySelector('#s-funny-sample').textContent`);
+    await setLevel('s-funny-en', 1);
+    await sleep(300);
+    const sample1 = await js(`document.querySelector('#s-funny-sample').textContent`);
+    check('moving the English funny slider changes the sample line', sample1 !== sample5 && sample1.length > 0, `${sample5} -> ${sample1}`);
+    check('the English funny level is saved', (await js(`window.lockbox.getSettings()`)).value.settings.funnyEn === 1);
+    await js(`window.__testNotify('success', 'ZQF plain fact.'); true`);
+    const plain = await js(`[...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent).reverse().find((x) => x.includes('ZQF plain fact.')) || ''`);
+    check('at level 1 a message carries only its facts', plain.replace('×', '').trim() === 'ZQF plain fact.', plain);
+    await setLevel('s-funny-en', 5);
+    await sleep(300);
+    await js(`window.__testNotify('success', 'ZQF loud fact.'); true`);
+    const loud = await js(`[...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent).reverse().find((x) => x.includes('ZQF loud fact.')) || ''`);
+    check('at level 5 the same kind of message gains a voice and keeps its facts word for word', loud.includes('ZQF loud fact.') && loud.replace('×', '').trim().length > 'ZQF loud fact.'.length + 5, loud);
+    await setLevel('s-funny-yue', 2);
+    await sleep(200);
+    await js(`document.querySelector('#s-funny-yue-reset').click(); true`);
+    await sleep(300);
+    const lv = (await js(`window.lockbox.getSettings()`)).value.settings;
+    check('the Cantonese reset puts only Cantonese back to 5', lv.funnyYue === 5 && lv.funnyEn === 5 && (await js(`document.querySelector('#s-funny-yue').value`)) === '5');
+    const emojiOn = await js(`getComputedStyle(document.querySelector('#si-h'), '::before').content`);
+    await js(`(() => { const s = document.querySelector('#s-dialog-emoji'); s.checked = false; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(300);
+    const emojiOff = await js(`getComputedStyle(document.querySelector('#si-h'), '::before').content`);
+    check('the dialog emoji switch shows and hides the title emoji', /🐳/.test(emojiOn) && !/🐳/.test(emojiOff) && (await js(`window.lockbox.getSettings()`)).value.settings.dialogEmoji === false, `${emojiOn} | ${emojiOff}`);
+    await js(`(() => { const s = document.querySelector('#s-dialog-emoji'); s.checked = true; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(200);
+    // At a narrow window the funny sliders, their resets and the emoji switch stay inside their tiles.
+    const sizeBefore = win.getContentSize();
+    await js(`document.querySelector('.rail-item[data-view=settings]').click(); true`);
+    win.setContentSize(380, 820);
+    await sleep(700);
+    const fit = await js(`(() => { const tile = document.querySelector('.funny-setting').getBoundingClientRect(); const ids = ['s-funny-en', 's-funny-yue', 's-funny-en-reset', 's-funny-yue-reset']; const bad = ids.filter((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width < 40 || r.left < tile.left - 1 || r.right > tile.right + 1; }); const sw = document.querySelector('#s-dialog-emoji').getBoundingClientRect(); const st = document.querySelector('#s-dialog-emoji').closest('.setting').getBoundingClientRect(); if (sw.right > st.right + 1 || sw.left < st.left - 1) bad.push('s-dialog-emoji'); return bad.join(',') || 'ok'; })()`);
+    check('at a narrow window the funny sliders, resets and emoji switch fit their tiles', fit === 'ok', fit);
+    win.setContentSize(sizeBefore[0], sizeBefore[1]);
+    await sleep(500);
     // Notifications: corner toasts, sticky errors, the centre with search and bulk actions, super confirmation.
     await js(`document.querySelector('#nc-open').click(); document.querySelector('#nc-close').click(); true`);
     const toastCount = await js(`document.querySelectorAll('#toasts .toast').length`);
@@ -677,7 +715,7 @@ module.exports = async function runE2E(win, app) {
     check('the celebration leaves by itself after about three seconds', await js(`document.querySelector('#pw-celebrate').hidden`));
     await js(`toast('Open the Store to install apps'); true`);
     await sleep(300);
-    check('text that appears later uses the wording too', await js(`[...document.querySelectorAll('#toasts *')].some((n) => n.textContent === 'Open the Shop floor to install apps')`));
+    check('text that appears later uses the wording too', await js(`[...document.querySelectorAll('#toasts *')].some((n) => n.textContent.includes('Open the Shop floor to install apps'))`));
     await js(`{ const b = document.createElement('button'); b.id = 'pw-probe'; b.title = 'Back to the Store'; b.setAttribute('aria-label', 'Settings and Store'); b.textContent = 'Store'; document.body.append(b); const c = document.createElement('code'); c.id = 'pw-code'; c.textContent = 'Store'; document.body.append(c); } true`);
     await sleep(200);
     check('tooltips and screen-reader names use the wording; code keeps its text', await js(`{ const b = document.querySelector('#pw-probe'); b.title === 'Back to the Shop floor' && b.getAttribute('aria-label') === 'Control room and Shop floor' && document.querySelector('#pw-code').textContent === 'Store'; }`));

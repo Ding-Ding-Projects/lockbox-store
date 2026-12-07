@@ -2,13 +2,13 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 133 features. Finished: 9. Partial: 36. Not applicable: 11. Not started: 77.
+Summary: 133 features. Finished: 10. Partial: 36. Not applicable: 11. Not started: 76.
 
 | Feature | State | Notes |
 | --- | --- | --- |
 | `job-experience-document-label` | Not applicable | This contract covers job-related apps only. Lockbox Store has no résumé, job or application workflow, so there is no product label to switch. |
 | `language` | Partial | English, Cantonese and both side by side for static labels; dynamic messages are English only |
-| `funny-emoji` | Not started | |
+| `funny-emoji` | Finished | Settings, How funny messages are: English and Cantonese sliders 1 to 5, default 5, independent resets, saved; every notification, the result screen title, the super confirmation warning and confirmations are styled in voice only, facts word for word (unit test at every level and kind, e2e level 1 vs 5); disclosed in the setting and the first-run guide; Show emojis in dialogs switch, on by default, adds one CSS emoji beside each dialog title (e2e on and off, saved, narrow-window fit). See `docs/features/appearance/funny-levels.md` |
 | `personal-vocabulary` | Finished | Settings, Personal wording: always-visible file picker with no-file, loaded, refused, replace and clear states, in settings search and the command palette; the version-1 file is validated in full (256 KB, depth 8, duplicate and unsafe keys, 160 and 1,000 character limits, control characters) before anything applies; applied to every shown word, later content, tooltips, screen-reader names, native dialogs, Windows notifications and the window title, never to code or paths; kept only in the app data folder, a damaged copy is removed, Clear restores everything; copies, exports and histories keep the original words ([docs](features/appearance/personal-wording.md)). Narration and school mode do not exist in this app. |
 | `vocabulary-drop-apply` | Finished | Drop one JSON file anywhere on the window: the same checks as Settings, applied at once and kept for the next start; refused drops change nothing and say why; a full-window headline from the file (or "Personal wording applied") for about 3 seconds that never takes input, a still notice for the same time with motion off or reduced motion, a polite screen-reader announcement, Windows tada on success and the default beep on refusal under the sounds switch ([docs](features/appearance/personal-wording.md)). |
 | `school-mode` | Not started | |

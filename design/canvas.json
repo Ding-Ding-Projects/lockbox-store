@@ -625,6 +625,14 @@
       "w": 1360,
       "x": 12360,
       "y": 0
+    },
+    "VividPhoneSettings.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Funny levels on a narrow phone window",
+      "w": 390,
+      "x": 12040,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -721,7 +729,8 @@
     "sticky-vividguidestore",
     "sticky-vividguidechangelog",
     "sticky-vividwebhost",
-    "sticky-vividwebstores"
+    "sticky-vividwebstores",
+    "sticky-vividphonesettings"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1067,7 +1076,7 @@
     "sticky-vividsettings": {
       "fill": "yellow",
       "page": "settings",
-      "text": "Redesigned Settings. Every setting is a glass tile with a coloured icon badge; tiles rise in one after another, slide and show a gradient edge on hover. Switches glow when on. The accent tile spans the full width.\nTry: accent, dark and motion Tweaks.",
+      "text": "Redesigned Settings. Every setting is a glass tile with a coloured icon badge; tiles rise in one after another, slide and show a gradient edge on hover. Switches glow when on. The accent tile spans the full width, and so does How funny messages are: two sliders from 1 to 5, one for English and one for Cantonese, each with its own reset and a live sample line. Show emojis in dialogs sits beside Motion.\nTry: accent, dark and motion Tweaks.",
       "w": 320,
       "x": 2000,
       "y": 0
@@ -1407,6 +1416,14 @@
       "w": 320,
       "x": 13760,
       "y": 0
+    },
+    "sticky-vividphonesettings": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "How funny messages are at 390 px: the sample line, then each slider with its number and its own reset button, all inside the tile. Level 1 adds nothing to a message; level 5 adds an opening and a closing; the facts stay word for word.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 12470,
+      "y": 0
     }
   },
   "order": [
@@ -1487,7 +1504,8 @@
     "VividGuideStore.dc.html",
     "VividGuideChangelog.dc.html",
     "VividWebHost.dc.html",
-    "VividWebStores.dc.html"
+    "VividWebStores.dc.html",
+    "VividPhoneSettings.dc.html"
   ],
   "pages": [
     {

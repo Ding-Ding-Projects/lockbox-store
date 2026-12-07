@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "c9414c84dea6fa5ef6b80008c50c2849ce0e3540",
+  "generatedFrom": "428d6a7a4c538bfe359cf43f12a7c3d5c201edfa",
   "versions": [
+    {
+      "version": "0.2.31",
+      "tag": "v0.2.31",
+      "released": "2026-12-07T19:03:44Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "428d6a7a4c538bfe359cf43f12a7c3d5c201edfa",
+          "date": "2026-12-07T14:01:28-05:00",
+          "category": "added",
+          "en": "Give every run-time list and web store field an info button",
+          "yue": "以前資訊按鈕淨係識頁面一開始已經有嘅嘢，網上商店檢查器、目錄行、通知全部冇人解釋。 而家指南可以共用：每個清單喺清單上面有一個，檢查器每種欄位用 data-gk 標記，一個指南 照顧晒同類欄位，各自有自己嘅面板。總共 217 個指南。第一次試每粒行按鈕都加，區塊清單 變咗聖誕樹，已經拆走。"
+        }
+      ]
+    },
     {
       "version": "0.2.30",
       "tag": "v0.2.30",

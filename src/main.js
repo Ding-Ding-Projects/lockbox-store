@@ -17,6 +17,7 @@ const { listTree } = require('./core/tar');
 const cheapLfs = require('./core/cheap-lfs');
 const webstore = require('./core/webstore');
 const accent = require('./core/accent');
+const voice = require('./core/voice');
 const squirrel = require('./core/squirrel');
 const { createUpdater } = require('./core/updates');
 const { createBuildWatch } = require('./core/build-watch');
@@ -74,6 +75,9 @@ const DEFAULTS = {
   theme: 'system',
   motion: true,
   sounds: true,
+  funnyEn: 5,
+  funnyYue: 5,
+  dialogEmoji: true,
   autoUpdate: true,
   buildWatch: true,
   cleanReminder: true,
@@ -140,7 +144,8 @@ async function saveSettings(patch) {
     } else if (k === 'appearanceHistory') {
       // The window may only clear History; entries are written here, never taken from a message.
       next.appearanceHistory = [];
-    } else if (k === 'autoUpdate' || k === 'cleanReminder' || k === 'buildWatch') next[k] = v !== false;
+    } else if (k === 'autoUpdate' || k === 'cleanReminder' || k === 'buildWatch' || k === 'dialogEmoji') next[k] = v !== false;
+    else if (k === 'funnyEn' || k === 'funnyYue') next[k] = voice.clampLevel(v);
     else if (k === 'cleanReminderHours') next[k] = reminder.cleanHours(v);
     else next[k] = v;
   }
@@ -993,6 +998,7 @@ async function captureAll(dir) {
     ['phone-coming-soon', `window.__capture('coming-soon')`, [390, 844]],
     ['phone-notifications', `window.__capture('notifications')`, [390, 844]],
     ['phone-reminder', `window.__capture('clean-reminder')`, [390, 844]],
+    ['phone-settings', `window.__capture('settings'); setTimeout(() => document.querySelector('.funny-setting').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
     ['web-builder-host', `window.__capture('web-host')`, [1600, 960], 3500],
     ['web-builder-stores', `window.__capture('web-stores')`, [1600, 960], 3500],

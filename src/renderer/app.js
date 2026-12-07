@@ -39,7 +39,16 @@ const NOTE_MAX = 300;
 const notes = { list: [], picked: new Set() };
 try { const saved = JSON.parse(localStorage.getItem(NOTE_KEY) || '[]'); if (Array.isArray(saved)) notes.list = saved.filter((n) => n && typeof n.id === 'string').slice(0, NOTE_MAX); } catch { notes.list = []; }
 function saveNotes() { try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes.list.slice(0, NOTE_MAX))); } catch { /* storage full: the centre keeps this session only */ } }
+// The funny level styles the voice of every message (notifications, results, confirmations and
+// warnings alike); the message itself is kept word for word.
+function voiceStyle(txt, kind = 'info') {
+  const fs0 = (typeof state !== 'undefined' && state.settings) || {};
+  return window.Voice ? window.Voice.style(txt, { kind, lang: fs0.language || 'en', en: fs0.funnyEn, yue: fs0.funnyYue }) : txt;
+}
+window.voiceStyle = voiceStyle;
 function notify({ title = '', body = '', kind = 'info', actions = [], toastIt = true } = {}) {
+  const styled = (txt) => voiceStyle(txt, kind);
+  if (body) body = styled(body); else if (title) title = styled(title);
   const entry = { id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, time: Date.now(), kind, title: String(title).slice(0, 300), body: String(body).slice(0, 2000), read: false };
   notes.list.unshift(entry);
   notes.list.length = Math.min(notes.list.length, NOTE_MAX);
@@ -122,6 +131,7 @@ function applySettings() {
   $('#s-theme').value = s.theme;
   $('#s-motion').checked = s.motion;
   $('#s-sounds').checked = s.sounds;
+  syncFunny(s);
   $('#s-remind').checked = s.cleanReminder !== false;
   fillRemindHours(s.cleanReminderHours);
   $('#s-autoupdate').checked = s.autoUpdate !== false;
@@ -150,6 +160,26 @@ $('#s-language').addEventListener('change', (e) => setSetting({ language: e.targ
 $('#s-theme').addEventListener('change', (e) => setSetting({ theme: e.target.value }));
 $('#s-motion').addEventListener('change', (e) => setSetting({ motion: e.target.checked }));
 $('#s-sounds').addEventListener('change', (e) => setSetting({ sounds: e.target.checked }));
+// Funny levels and the dialog emoji switch.
+function syncFunny(s) {
+  const en = window.Voice.clampLevel(s.funnyEn); const yue = window.Voice.clampLevel(s.funnyYue);
+  $('#s-funny-en').value = String(en); $('#s-funny-en-out').textContent = String(en);
+  $('#s-funny-yue').value = String(yue); $('#s-funny-yue-out').textContent = String(yue);
+  $('#s-dialog-emoji').checked = s.dialogEmoji !== false;
+  document.documentElement.dataset.dialogEmoji = s.dialogEmoji !== false ? 'on' : 'off';
+  funnySample(en, yue, s.language);
+}
+function funnySample(en, yue, lang) {
+  const sample = window.Voice.style(t('funnySampleText'), { kind: 'success', lang: lang || 'en', en, yue });
+  $('#s-funny-sample').textContent = `${t('funnySample')} ${sample}`;
+}
+for (const k of ['en', 'yue']) {
+  const box = $(`#s-funny-${k}`);
+  box.addEventListener('input', () => { $(`#s-funny-${k}-out`).textContent = box.value; funnySample(Number($('#s-funny-en').value), Number($('#s-funny-yue').value), state.settings.language); });
+  box.addEventListener('change', () => setSetting({ [k === 'en' ? 'funnyEn' : 'funnyYue']: Number(box.value) }));
+  $(`#s-funny-${k}-reset`).addEventListener('click', () => { setSetting({ [k === 'en' ? 'funnyEn' : 'funnyYue']: window.Voice.DEFAULT }); toast(t(k === 'en' ? 'funnyResetEnDone' : 'funnyResetYueDone'), 'success'); });
+}
+$('#s-dialog-emoji').addEventListener('change', (e) => setSetting({ dialogEmoji: e.target.checked }));
 $('#s-remind').addEventListener('change', (e) => setSetting({ cleanReminder: e.target.checked }));
 $('#s-remind-hours').addEventListener('change', (e) => setSetting({ cleanReminderHours: Number(e.target.value) }));
 $('#s-remind-reset').addEventListener('click', () => setSetting({ cleanReminder: true, cleanReminderHours: 3 }));
@@ -502,7 +532,7 @@ function takeover(ok, title, facts, output, help) {
   lastFocus = document.activeElement;
   const box = $('#takeover');
   box.className = `takeover ${ok ? 'success' : 'failure'}`;
-  $('#to-title').textContent = `${ok ? '✓' : '✕'} ${title}`;
+  $('#to-title').textContent = `${ok ? '✓' : '✕'} ${voiceStyle(title, ok ? 'success' : 'error')}`;
   $('#to-facts').replaceChildren(...facts.filter(Boolean).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
   const pre = $('#to-output');
   pre.hidden = !output?.length;
@@ -1594,7 +1624,7 @@ $('#lfs-recheck').addEventListener('click', () => lfsDo($('#lfs-recheck'), lfsRe
 $('#lfs-check').addEventListener('click', () => lfsDo($('#lfs-check'), async () => { lfsFacts(await call(api.lfsCheck($('#lfs-repo').value.trim()))); }));
 $('#lfs-create').addEventListener('click', () => lfsDo($('#lfs-create'), async () => {
   const repo = $('#lfs-repo').value.trim();
-  if (!confirm(window.wording ? window.wording.apply(tf('lfsCreateConfirm', { repo })) : tf('lfsCreateConfirm', { repo }))) return;
+  if (!confirm(voiceStyle(window.wording ? window.wording.apply(tf('lfsCreateConfirm', { repo })) : tf('lfsCreateConfirm', { repo }), 'warning'))) return;
   const r = await call(api.lfsCreate(repo));
   toast(r.created ? tf('lfsCreated', { repo: r.repository }) : tf('lfsExisted', { repo: r.repository }), 'success');
   lfsFacts(await call(api.lfsCheck(repo)));

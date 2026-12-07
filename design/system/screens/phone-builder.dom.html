@@ -7,7 +7,7 @@
       <button class="rail-item" data-view="builder" aria-current=""><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
       <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
       <div class="rail-spacer"></div>
-      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 8 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">8</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications"><span class="ico" aria-hidden="true">🔔</span><span data-i18n="notificationsShort">Alerts</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -35,7 +35,7 @@
             <details id="b-tree-wrap"><summary data-i18n="files">Files</summary><ul class="tree" id="b-tree"></ul></details>
           </fieldset>
           <fieldset id="vb"><legend data-i18n="step2v">2. Choose what runs</legend>
-            <p class="hint" data-i18n="vbHelp">Pick the file the Store will start after decrypting. Crate Shop reads each installer and suggests the silent arguments it documents.</p>
+            <p class="hint" data-i18n="vbHelp">Pick the file the Store will start after decrypting. Lockbox Store reads each installer and suggests the silent arguments it documents.</p>
             <span class="gi-wrap gi-block"><button type="button" class="gi-btn" data-guide-for="vb-files" aria-expanded="false" aria-label="About Runnable files in the folder" title="About Runnable files in the folder"><span class="gi-ico" aria-hidden="true">i</span></button><div class="vb-files" id="vb-files" role="radiogroup" aria-label="Runnable files in the folder" data-guided="vb-files"><button type="button" role="radio" class="vb-file on" aria-checked="true" tabindex="0"><span class="ficon k-exe" aria-hidden="true">⬢</span><span class="fmeta"><strong class="mono">npp.8.7.4.Installer.x64.exe</strong><small>5.8 MB · NSIS (Nullsoft)</small><span class="tag ok">Recommended</span></span></button><button type="button" role="radio" class="vb-file" aria-checked="false" tabindex="-1"><span class="ficon k-cmd" aria-hidden="true">›_</span><span class="fmeta"><strong class="mono">remove-old-version.cmd</strong><small>912 B · Script</small></span></button></div></span>
             <div class="row wrap align-end">
               <span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="vb-pick" aria-expanded="false" aria-label="About Choose another file" title="About Choose another file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" type="button" id="vb-pick" data-i18n="vbPick" data-guided="vb-pick">Choose another file…</button></span>
@@ -161,6 +161,8 @@
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal=""></p>
+  
+  
   
   
   

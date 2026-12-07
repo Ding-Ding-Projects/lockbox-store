@@ -835,3 +835,25 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 /* Lists that share one info button (web store lists, tables, notifications, repositories, installer files, options, argument chips, screenshots) keep their full width. */
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) { display: flex; width: 100%; align-items: stretch; }
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) > .gi-btn { align-self: flex-end; }
+/* Funny levels: two sliders with their value and a reset each. */
+.funny-ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 18px; width: min(560px, 100%); }
+.funny-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 3ch; align-items: end; gap: 12px; margin: 0; font-weight: 600; }
+.funny-row > span:first-child { padding-bottom: 6px; }
+.funny-row .gi-wrap.gi-wide { min-width: 0; width: 100%; }
+.funny-row input[type="range"] { width: 100%; min-width: 0; }
+.funny-row output { font-weight: 800; font-size: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; padding-bottom: 4px; color: var(--md-primary, currentColor); }
+.funny-ctl > .gi-wrap { align-self: end; }
+.funny-ctl .btn.tonal { white-space: nowrap; }
+.funny-sample { margin-top: 10px; font-style: italic; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.funny-setting > div:not(.funny-ctl) { max-width: 60ch; }
+@media (max-width: 760px) { .funny-ctl { width: 100%; grid-template-columns: 1fr; } .funny-ctl > .gi-wrap { justify-self: end; } }
+/* One decorative emoji beside each dialog title; the empty alternative text keeps it out of the accessible name. */
+:root[data-dialog-emoji="on"] :is(#wiz-h, #si-h, #lfs-h, #cr-h, #rp-h, #td-h, #edit-h, #cl-h)::before { margin-inline-end: .4em; }
+:root[data-dialog-emoji="on"] #wiz-h::before { content: "👋" / ""; }
+:root[data-dialog-emoji="on"] #si-h::before { content: "🐳" / ""; }
+:root[data-dialog-emoji="on"] #lfs-h::before { content: "📦" / ""; }
+:root[data-dialog-emoji="on"] #cr-h::before { content: "🗂️" / ""; }
+:root[data-dialog-emoji="on"] #rp-h::before { content: "📚" / ""; }
+:root[data-dialog-emoji="on"] #td-h::before { content: "🧪" / ""; }
+:root[data-dialog-emoji="on"] #edit-h::before { content: "✏️" / ""; }
+:root[data-dialog-emoji="on"] #cl-h::before { content: "📜" / ""; }

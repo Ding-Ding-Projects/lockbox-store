@@ -1427,6 +1427,28 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 /* Lists that share one info button (web store lists, tables, notifications, repositories, installer files, options, argument chips, screenshots) keep their full width. */
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) { display: flex; width: 100%; align-items: stretch; }
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) > .gi-btn { align-self: flex-end; }
+/* Funny levels: two sliders with their value and a reset each. */
+.funny-ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 18px; width: min(560px, 100%); }
+.funny-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 3ch; align-items: end; gap: 12px; margin: 0; font-weight: 600; }
+.funny-row > span:first-child { padding-bottom: 6px; }
+.funny-row .gi-wrap.gi-wide { min-width: 0; width: 100%; }
+.funny-row input[type="range"] { width: 100%; min-width: 0; }
+.funny-row output { font-weight: 800; font-size: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; padding-bottom: 4px; color: var(--md-primary, currentColor); }
+.funny-ctl > .gi-wrap { align-self: end; }
+.funny-ctl .btn.tonal { white-space: nowrap; }
+.funny-sample { margin-top: 10px; font-style: italic; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.funny-setting > div:not(.funny-ctl) { max-width: 60ch; }
+@media (max-width: 760px) { .funny-ctl { width: 100%; grid-template-columns: 1fr; } .funny-ctl > .gi-wrap { justify-self: end; } }
+/* One decorative emoji beside each dialog title; the empty alternative text keeps it out of the accessible name. */
+.lbs[data-dialog-emoji="on"] :is(#wiz-h, #si-h, #lfs-h, #cr-h, #rp-h, #td-h, #edit-h, #cl-h)::before { margin-inline-end: .4em; }
+.lbs[data-dialog-emoji="on"] #wiz-h::before { content: "👋" / ""; }
+.lbs[data-dialog-emoji="on"] #si-h::before { content: "🐳" / ""; }
+.lbs[data-dialog-emoji="on"] #lfs-h::before { content: "📦" / ""; }
+.lbs[data-dialog-emoji="on"] #cr-h::before { content: "🗂️" / ""; }
+.lbs[data-dialog-emoji="on"] #rp-h::before { content: "📚" / ""; }
+.lbs[data-dialog-emoji="on"] #td-h::before { content: "🧪" / ""; }
+.lbs[data-dialog-emoji="on"] #edit-h::before { content: "✏️" / ""; }
+.lbs[data-dialog-emoji="on"] #cl-h::before { content: "📜" / ""; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1448,7 +1470,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
       <button class="rail-item" data-view="builder"><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Workshop</span></button>
       <button class="rail-item" data-view="settings" aria-current=""><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Control room</span></button>
       <div class="rail-spacer"></div>
-      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 4 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">4</span></span><span data-i18n="notificationsShort">Inbox</span></button>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 6 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">6</span></span><span data-i18n="notificationsShort">Inbox</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -1462,7 +1484,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
       <!-- SETTINGS -->
       <section class="view view-enter" id="view-settings" aria-labelledby="settings-h">
         <header class="topbar"><div><h1 id="settings-h" data-i18n="settings">Control room</h1></div>
-          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-9j5dt settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="settings-search" aria-expanded="false" aria-label="About Search settings" title="About Search settings"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap" id="fold-settings-search-9j5dt" data-guided="settings-search"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="wording"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div></span>
+          <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="settings-search" aria-controls="fold-settings-search-s3dod settings-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="settings-search" aria-expanded="false" aria-label="About Search settings" title="About Search settings"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap" id="fold-settings-search-s3dod" data-guided="settings-search"><input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="Search settings" aria-label="Search settings" value="wording"><button class="icon-btn" id="settings-regex-btn" aria-expanded="false" aria-controls="settings-regex" title="Regular expression builder">.*</button></div></span>
         </header>
         
         <div class="settings card" id="settings-list">
@@ -1474,8 +1496,10 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
           
           
           
-          <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼" style="--i: 8;"><span class="vv-badge" aria-hidden="true" style="--o: 136;">❝</span><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows. Choose a JSON file here or drop it anywhere on the window: {"schemaVersion": 1, "entries": {"shown words": "your words"}}. It is checked in full first, stays on this computer, and never goes into exports, history or reports. Code, commands and paths keep their exact text.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-pick" aria-expanded="false" aria-label="About Choose a wording file" title="About Choose a wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="pw-pick" type="button" data-guided="pw-pick">Replace the file</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-clear" aria-expanded="false" aria-label="About Clear wording file" title="About Clear wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="pw-clear" type="button" data-guided="pw-clear">Clear</button></span></div><p class="pw-status" id="pw-status" role="status" aria-live="polite">Your wording file is applied: 5 replacements.</p></div></div>
           
+          
+          
+          <div class="setting setting-wide pw-tile" id="pw-tile" data-keywords="personal wording vocabulary words json file upload drop replace clear 自訂字眼 詞彙 字眼" style="--i: 11;"><span class="vv-badge" aria-hidden="true" style="--o: 87;">❝</span><div class="pw-body"><h3 data-i18n="pwSetting">Personal wording</h3><p id="pw-help" data-i18n="pwHelp">Use your own words for the words this app shows. Choose a JSON file here or drop it anywhere on the window: {"schemaVersion": 1, "entries": {"shown words": "your words"}}. It is checked in full first, stays on this computer, and never goes into exports, history or reports. Code, commands and paths keep their exact text.</p><div class="row pw-row"><input type="file" id="pw-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true"><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-pick" aria-expanded="false" aria-label="About Choose a wording file" title="About Choose a wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn tonal" id="pw-pick" type="button" data-guided="pw-pick">Replace the file</button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="pw-clear" aria-expanded="false" aria-label="About Clear wording file" title="About Clear wording file"><span class="gi-ico" aria-hidden="true">i</span></button><button class="btn text" id="pw-clear" type="button" data-guided="pw-clear">Clear</button></span></div><p class="pw-status" id="pw-status" role="status" aria-live="polite">Your wording file is applied: 5 replacements.</p></div></div>
           
           
           
@@ -1527,6 +1551,8 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
   
   
   <p class="sr-only" id="pw-live" role="status" aria-live="polite" data-literal="">My own words</p>
+  
+  
   
   
   

@@ -8,7 +8,7 @@
   "author": "Ding Ding Projects",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/core.test.js test/docker-auth.test.js test/detect.test.js test/install-options.test.js test/cheap-lfs.test.js test/hidden-catalog.test.js test/screenshots.test.js test/webstore.test.js test/accent.test.js test/vivid.test.js test/squirrel.test.js test/runner-guard.test.js test/reminder.test.js test/build-watch.test.js test/shortcuts.test.js test/changelog.test.js test/local-git.test.js test/vocabulary.test.js test/guides.test.js",
+    "test": "node --test test/core.test.js test/voice.test.js test/docker-auth.test.js test/detect.test.js test/install-options.test.js test/cheap-lfs.test.js test/hidden-catalog.test.js test/screenshots.test.js test/webstore.test.js test/accent.test.js test/vivid.test.js test/squirrel.test.js test/runner-guard.test.js test/reminder.test.js test/build-watch.test.js test/shortcuts.test.js test/changelog.test.js test/local-git.test.js test/vocabulary.test.js test/guides.test.js",
     "e2e": "node scripts/run-e2e.js",
     "make": "electron-forge make"
   },

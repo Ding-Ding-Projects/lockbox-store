@@ -1427,6 +1427,28 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
 /* Lists that share one info button (web store lists, tables, notifications, repositories, installer files, options, argument chips, screenshots) keep their full width. */
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) { display: flex; width: 100%; align-items: stretch; }
 .gi-wrap:has(> #wsb-pages, > #wsb-layers, > #wsb-palette, > #wsb-stores, > .wsb-faq, > .tblwrap, > #nc-list, > #rp-list, > #vb-files, > #vb-detect, > #vb-opts-body, > #vb-args, > #b-shots, > #e-shots) > .gi-btn { align-self: flex-end; }
+/* Funny levels: two sliders with their value and a reset each. */
+.funny-ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 18px; width: min(560px, 100%); }
+.funny-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 3ch; align-items: end; gap: 12px; margin: 0; font-weight: 600; }
+.funny-row > span:first-child { padding-bottom: 6px; }
+.funny-row .gi-wrap.gi-wide { min-width: 0; width: 100%; }
+.funny-row input[type="range"] { width: 100%; min-width: 0; }
+.funny-row output { font-weight: 800; font-size: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; padding-bottom: 4px; color: var(--md-primary, currentColor); }
+.funny-ctl > .gi-wrap { align-self: end; }
+.funny-ctl .btn.tonal { white-space: nowrap; }
+.funny-sample { margin-top: 10px; font-style: italic; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.funny-setting > div:not(.funny-ctl) { max-width: 60ch; }
+@media (max-width: 760px) { .funny-ctl { width: 100%; grid-template-columns: 1fr; } .funny-ctl > .gi-wrap { justify-self: end; } }
+/* One decorative emoji beside each dialog title; the empty alternative text keeps it out of the accessible name. */
+.lbs[data-dialog-emoji="on"] :is(#wiz-h, #si-h, #lfs-h, #cr-h, #rp-h, #td-h, #edit-h, #cl-h)::before { margin-inline-end: .4em; }
+.lbs[data-dialog-emoji="on"] #wiz-h::before { content: "👋" / ""; }
+.lbs[data-dialog-emoji="on"] #si-h::before { content: "🐳" / ""; }
+.lbs[data-dialog-emoji="on"] #lfs-h::before { content: "📦" / ""; }
+.lbs[data-dialog-emoji="on"] #cr-h::before { content: "🗂️" / ""; }
+.lbs[data-dialog-emoji="on"] #rp-h::before { content: "📚" / ""; }
+.lbs[data-dialog-emoji="on"] #td-h::before { content: "🧪" / ""; }
+.lbs[data-dialog-emoji="on"] #edit-h::before { content: "✏️" / ""; }
+.lbs[data-dialog-emoji="on"] #cl-h::before { content: "📜" / ""; }
 
 .lbs { background: var(--surface); color: var(--on-surface); font: 14px/1.45 var(--font); }
 .lbs .shell { height: 100%; overflow: hidden; }
@@ -1448,7 +1470,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
       <button class="rail-item" data-view="builder" aria-current=""><span class="ico" aria-hidden="true">⚒</span><span data-i18n="builder">Builder</span></button>
       <button class="rail-item" data-view="settings"><span class="ico" aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></button>
       <div class="rail-spacer"></div>
-      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications, 8 unread"><span class="ico" aria-hidden="true">🔔<span class="nc-badge" id="nc-badge">8</span></span><span data-i18n="notificationsShort">Alerts</span></button>
+      <button class="rail-item" id="nc-open" aria-expanded="false" aria-controls="nc-panel" aria-label="Notifications"><span class="ico" aria-hidden="true">🔔</span><span data-i18n="notificationsShort">Alerts</span></button>
       <button class="rail-item" id="palette-open" title="Ctrl+Shift+F"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="commands">Commands</span></button>
     </nav>
 
@@ -1468,7 +1490,7 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
           
           <div id="mgr-body">
             <div class="toolbar">
-              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-rt5c5 mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-rt5c5" data-guided="mgr-search">
+              <span class="fold-box"><button type="button" class="icon-btn fold-btn" data-fold="catalog-search" aria-controls="fold-catalog-search-r5oxt mgr-regex" aria-expanded="true" aria-label="Hide the search" title="Hide the search"><span class="fold-ico" aria-hidden="true">▾</span><span class="fold-label fold-short" aria-hidden="true">Search</span></button></span><span class="gi-wrap"><button type="button" class="gi-btn" data-guide-for="mgr-search" aria-expanded="false" aria-label="About Search the catalog" title="About Search the catalog"><span class="gi-ico" aria-hidden="true">i</span></button><div class="search-wrap grow" id="fold-catalog-search-r5oxt" data-guided="mgr-search">
                 <input id="mgr-search" type="search" data-i18n-placeholder="searchCatalog" placeholder="Search by name, ID, publisher or command" aria-label="Search the catalog">
                 <button class="icon-btn" id="mgr-regex-btn" aria-expanded="false" aria-controls="mgr-regex" title="Regular expression builder">.*</button>
               </div></span>
@@ -1573,9 +1595,11 @@ label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
   
   
   
+  
+  
 
 
-<div class="supercf" role="dialog" aria-modal="false" aria-labelledby="sc-title" style="left: 968px; top: 371px;"><h3 id="sc-title"><span class="sc-warn" aria-hidden="true">⚠</span>Remove PuTTY 0.82</h3><ul class="sc-items"><li>PuTTY leaves the catalog. Stores stop showing it the next time they refresh.</li></ul><p class="sc-details">Computers that already installed it keep it. The encrypted data stays in the registry under an opaque tag until you delete that tag there.</p><p class="sc-note">This cannot be undone.</p><div class="sc-keys"><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 1</button><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 2</button></div><div class="sc-track"><div class="sc-fill" aria-hidden="true"></div><input type="range" class="sc-slider" min="0" max="100" value="0" step="1" disabled="" aria-label="Slide all the way to confirm"></div><div class="sc-row"><p class="sc-status" role="status" aria-live="polite">Turn both keys to unlock the slider.</p><button type="button" class="btn tonal sc-exit">Emergency exit</button></div></div>
+<div class="supercf" role="dialog" aria-modal="false" aria-labelledby="sc-title" style="left: 968px; top: 352px;"><h3 id="sc-title"><span class="sc-warn" aria-hidden="true">⚠</span>Remove PuTTY 0.82</h3><ul class="sc-items"><li>PuTTY leaves the catalog. Stores stop showing it the next time they refresh.</li></ul><p class="sc-details">Computers that already installed it keep it. The encrypted data stays in the registry under an opaque tag until you delete that tag there.</p><p class="sc-note">Whoa there, partner: This cannot be undone. Read that twice, it matters.</p><div class="sc-keys"><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 1</button><button type="button" class="sc-key" aria-pressed="false"><span class="sc-key-ico" aria-hidden="true"></span>Key 2</button></div><div class="sc-track"><div class="sc-fill" aria-hidden="true"></div><input type="range" class="sc-slider" min="0" max="100" value="0" step="1" disabled="" aria-label="Slide all the way to confirm"></div><div class="sc-row"><p class="sc-status" role="status" aria-live="polite">Turn both keys to unlock the slider.</p><button type="button" class="btn tonal sc-exit">Emergency exit</button></div></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2f5fb3","options":["#2f5fb3","#1b6b52","#b3261e","#6b3fa0"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1360,"height":880}}'>
