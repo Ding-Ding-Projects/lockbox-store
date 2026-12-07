@@ -163,7 +163,18 @@
     target.dataset.guided = id;
     const button = mk('button', { type: 'button', class: 'gi-btn', 'data-guide-for': id, 'aria-expanded': 'false' }, mk('span', { class: 'gi-ico', 'aria-hidden': 'true', text: 'i' }));
     const wrap = mk('span', { class: 'gi-wrap' });
-    if (target.tagName === 'SELECT' || target.tagName === 'LABEL' || (target.tagName === 'INPUT' && !target.classList.contains('switch') && target.type !== 'file')) wrap.classList.add('gi-wide');
+    if (['SELECT', 'LABEL', 'TEXTAREA'].includes(target.tagName) || (target.tagName === 'INPUT' && !target.classList.contains('switch') && target.type !== 'file')) wrap.classList.add('gi-wide');
+    // A block-level control in normal flow (a search bar, a tab list, a fieldset) stays a full row.
+    if (target.parentElement) {
+      const own = getComputedStyle(target).display;
+      const pcs = getComputedStyle(target.parentElement);
+      let parent = pcs.display;
+      if (parent === 'none') parent = 'block'; // a hidden container (closed dialog or panel) lays out as a block or column once shown
+      const column = parent.includes('flex') && pcs.flexDirection.startsWith('column');
+      if (!own.startsWith('inline') && own !== 'none' && (['block', 'flow-root', 'list-item'].includes(parent) || column) && target.parentElement.tagName !== 'LABEL') wrap.classList.add('gi-block');
+    }
+    // Keep a pushed-to-the-end button at the end of its row.
+    if (target.classList.contains('push-end')) wrap.classList.add('gi-end');
     target.before(wrap);
     wrap.append(button, target);
     const prev = entries.get(id);
@@ -190,7 +201,7 @@
   }
 
   let queued = false;
-  new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); })
+  new MutationObserver(() => { if (queued) return; queued = true; setTimeout(() => { queued = false; scan(); }, 16); }) // a timer, not a frame: a background window paints no frames
     .observe(document.body, { childList: true, subtree: true });
   scan();
   window.Guide = { scan, refresh, open, close, ids: () => [...entries.keys()], L };

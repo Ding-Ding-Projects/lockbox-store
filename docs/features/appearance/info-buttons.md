@@ -33,22 +33,27 @@ the panel throws it away, and reopening starts from the example again.
 
 Settings guides live in `src/renderer/guides.js`; Store, catalog, notification and changelog
 guides live in `src/renderer/guides-views.js`; the Builder's Publish form, the web store builder
-and the Store's Update all and Clear history live in `src/renderer/guides-builder.js`. `test/guides.test.js` reads every control in those
-five areas and fails when one has no guide, when a guide is missing a part, or when a
+and the Store's Update all and Clear history live in `src/renderer/guides-builder.js`. `test/guides.test.js` reads every control in the Settings,
+Store and Builder views, the notification centre and every dialog (read whole, nested tags counted) and fails when one has no guide, when a guide is missing a part, or when a
 guide's Cantonese is just its English repeated. The end-to-end test fails when a rendered button is
 missing or not directly above its control.
 
-Settings, the Store (header, unlock form, tabs, sort, refresh, bulk bar and install queue), the
-Builder (tabs, catalog search, add, export, write access and bulk bar), the notification centre and
-the changelog are covered in full: 114 guides. That includes the whole Publish form (folder,
-command, vendor switch, arguments, presets, install options, test, package details, destination
-and Encrypt and publish) and the web store builder toolbar. A search box and its regular expression button share
-one guide, and so do a row of related buttons (argument presets, templates, preview widths).
-Outside Settings a guide opens as a full-width section under its row, never inside a label, so
-clicking the panel cannot change the real control. Two controls deliberately have no info button and are listed with the reason in
-`window.GUIDE_EXEMPT`: the notification centre and changelog close buttons, because a guide would
-only repeat their name.
+Every control written into the page is covered: Settings (including its search box), the Store
+(header, unlock form, tabs, sort, refresh, bulk bar, install queue and the package detail buttons
+Install, Download only, Edit app and New version), the Builder (tabs, catalog search, add, export,
+write access, bulk bar, the whole Publish form and the web store builder toolbar), the notification
+centre, the changelog, and every dialog: first-run wizard, Docker sign-in, second destination,
+create catalog, repository picker, test install, screenshot viewer, package editor, command palette
+and the install result. That is 173 guides. Dialog guides live in `src/renderer/guides-dialogs.js`.
+A search box and its regular expression button share one guide, and so do a row of related buttons
+(argument presets, templates, preview widths, wizard roles). Outside Settings a guide opens as a
+full-width section under its row, never inside a label, so clicking the panel cannot change the real
+control; inside a dialog it opens inside that dialog. Ten close and cancel buttons deliberately have
+no info button and are listed with the reason in `window.GUIDE_EXEMPT`, because a guide would only
+repeat their name.
 
-Not built yet: info buttons inside the other dialogs (first-run wizard, Docker sign-in, large file
-storage, create catalog, repository picker, test, screenshot, package editor and command palette);
+Not built yet: controls repeated on every row of a list (a catalog row's Edit, Download and Remove,
+an installed row's Update, a notification's Mark read, a repository's Check, an argument chip's move
+and remove buttons, a screenshot's move and remove buttons, toast actions and the install option
+builder's per-option fields). They need one shared guide per kind of row rather than one per row;
 see the feature inventory.

@@ -319,7 +319,7 @@
     <h2 id="wiz-h" data-i18n="welcome">Welcome to Lockbox Store</h2>
     <ol class="wiz-steps"><li data-step="0" data-i18n="wizStep1">Choose a role</li><li data-step="1" data-i18n="wizStep2">Connect</li><li data-step="2" data-i18n="wizStep3">Done</li></ol>
     <div class="wiz-page" data-page="0"><p data-i18n="wizRole">Do you want to install software from a catalog, or publish software to one?</p>
-      <div class="row"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button><button class="btn tonal" data-role="create" data-i18n="roleCreate">Create a new catalog</button></div></div>
+      <div class="row" id="wiz-roles"><button class="btn tonal" data-role="store" data-i18n="roleInstall">Install software</button><button class="btn tonal" data-role="builder" data-i18n="rolePublish">Publish software</button><button class="btn tonal" data-role="create" data-i18n="roleCreate">Create a new catalog</button></div></div>
     <div class="wiz-page" data-page="1" hidden><label><span data-i18n="registry">Registry</span><input id="w-registry"></label><label><span data-i18n="repository">Repository</span><input id="w-repo" placeholder="yourname/catalog"></label><p class="hint" data-i18n="wizConnectHelp">Docker Hub is the default registry. Any registry that stores container images works.</p></div>
     <div class="wiz-page" data-page="2" hidden><p data-i18n="wizDone">All set. You can change these any time in Settings.</p></div>
     <div class="row end"><button class="btn text" id="wiz-skip" data-i18n="skip2">Skip</button><button class="btn text" id="wiz-back" data-i18n="back">Back</button><button class="btn filled" id="wiz-next" data-i18n="next">Next</button></div>
@@ -398,7 +398,7 @@
         <label><span data-i18n="repoName">Repository name</span><input id="cr-name" value="catalog" spellcheck="false"></label>
       </div>
       <label><span data-i18n="catalogName">Catalog name</span><input id="cr-title" placeholder="Family apps"></label>
-      <fieldset class="seg"><legend data-i18n="visibility">Visibility</legend>
+      <fieldset class="seg" id="cr-vis"><legend data-i18n="visibility">Visibility</legend>
         <label><input type="radio" name="cr-vis" value="private" checked> <span data-i18n="visPrivate">Private: only accounts you add can download the encrypted data</span></label>
         <label><input type="radio" name="cr-vis" value="public"> <span data-i18n="visPublic">Public: anyone can download it, but only the password opens it</span></label>
       </fieldset>
@@ -481,7 +481,7 @@
       <h3 data-i18n="earlierVersions">Earlier versions</h3>
       <ul class="hist" id="e-history"></ul>
       <p class="err" id="e-err" role="alert"></p>
-      <div class="row end"><button class="btn text" value="cancel" formnovalidate data-i18n="cancel">Cancel</button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges">Save changes</button></div>
+      <div class="row end"><button class="btn text" id="edit-cancel" value="cancel" formnovalidate data-i18n="cancel">Cancel</button><button class="btn filled" id="e-save" value="save" data-i18n="saveChanges">Save changes</button></div>
     </form>
   </dialog>
 
@@ -577,6 +577,7 @@
   <script src="guides.js"></script>
   <script src="guides-views.js"></script>
   <script src="guides-builder.js"></script>
+  <script src="guides-dialogs.js"></script>
   <script src="guide.js"></script>
 </body>
 </html>

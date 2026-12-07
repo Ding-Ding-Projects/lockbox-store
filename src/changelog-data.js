@@ -5,13 +5,73 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "1b18156d1ebd413fa71667116cf991940edaf0de",
+  "generatedFrom": "e507fda9c05cfd6e951d66ac86c161f02236bf07",
   "versions": [
     {
-      "version": "next",
-      "tag": "",
-      "released": "",
-      "dateSource": "none",
+      "version": "0.2.27",
+      "tag": "v0.2.27",
+      "released": "2026-12-07T17:38:17Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "e507fda9c05cfd6e951d66ac86c161f02236bf07",
+          "date": "2026-12-07T12:36:09-05:00",
+          "category": "added",
+          "en": "Add info buttons to the Store, Builder, notifications and changelog",
+          "yue": "商店、建立器、通知中心同更新內容，而家每個控制項上面都有資訊掣： 解釋、步驟、例子，仲有淨係玩樣本嘅練習區，總共 114 個。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.26",
+      "tag": "v0.2.26",
+      "released": "2026-12-07T17:09:01Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "1b18156d1ebd413fa71667116cf991940edaf0de",
+          "date": "2026-12-07T12:06:31-05:00",
+          "category": "added",
+          "en": "Add info buttons with guides above every Settings control",
+          "yue": "設定頁每個控制項上面都有個細資訊掣，撳開有解釋、步驟、例子同練習區。 練習區淨係玩樣本，真設定一粒塵都唔會郁。漏咗個控制項冇說明？單元測試 即刻紅燈。主題顏色揀選器差啲變咗摩天大廈，已經拉返落地。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.25",
+      "tag": "v0.2.25",
+      "released": "2026-12-07T16:35:17Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "eca9b4f5d99c61bb63f20f86e5785911508c630a",
+          "date": "2026-12-07T11:31:18-05:00",
+          "category": "changed",
+          "en": "Fold away search bars, filters and catalog statistics",
+          "yue": "搜尋欄、篩選同目錄數字而家可以收埋。收埋咗嘅搜尋如果仲喺度篩緊， 會老實講出嚟，仲有個「清除」掣，唔會扮冇事。收埋嘅數字面板唔再留低 一大條空玻璃，睇落順眼好多。"
+        }
+      ]
+    },
+    {
+      "version": "0.2.24",
+      "tag": "v0.2.24",
+      "released": "2026-12-07T16:08:20Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "1aa48d5f3370fcee590195a260cf80d2086108e7",
+          "date": "2026-12-07T11:06:10-05:00",
+          "category": "changed",
+          "en": "Let people use their own words: personal wording from a JSON file",
+          "yue": "用自己嘅字眼：自訂字眼檔"
+        }
+      ]
+    },
+    {
+      "version": "0.2.23",
+      "tag": "v0.2.23",
+      "released": "2026-12-07T15:55:05Z",
+      "dateSource": "release",
       "entries": [
         {
           "sha": "1f93489d1cb2715591246af93279e7dd4fae5e60",
@@ -19,27 +79,6 @@
           "category": "changed",
           "en": "Rename the app from Settings, with a Git history of every name",
           "yue": "改個名都要有家譜。"
-        },
-        {
-          "sha": "1aa48d5f3370fcee590195a260cf80d2086108e7",
-          "date": "2026-12-07T11:06:10-05:00",
-          "category": "changed",
-          "en": "Let people use their own words: personal wording from a JSON file",
-          "yue": "用自己嘅字眼：自訂字眼檔"
-        },
-        {
-          "sha": "eca9b4f5d99c61bb63f20f86e5785911508c630a",
-          "date": "2026-12-07T11:31:18-05:00",
-          "category": "changed",
-          "en": "Fold away search bars, filters and catalog statistics",
-          "yue": "搜尋欄、篩選同目錄數字而家可以收埋。收埋咗嘅搜尋如果仲喺度篩緊， 會老實講出嚟，仲有個「清除」掣，唔會扮冇事。收埋嘅數字面板唔再留低 一大條空玻璃，睇落順眼好多。"
-        },
-        {
-          "sha": "1b18156d1ebd413fa71667116cf991940edaf0de",
-          "date": "2026-12-07T12:06:31-05:00",
-          "category": "added",
-          "en": "Add info buttons with guides above every Settings control",
-          "yue": "設定頁每個控制項上面都有個細資訊掣，撳開有解釋、步驟、例子同練習區。 練習區淨係玩樣本，真設定一粒塵都唔會郁。漏咗個控制項冇說明？單元測試 即刻紅燈。主題顏色揀選器差啲變咗摩天大廈，已經拉返落地。"
         }
       ]
     },

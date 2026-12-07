@@ -71,7 +71,8 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 - [x] Folding search bars, filter rows and the Store statistics, remembered, with a still-on notice and Clear when a folded area still filters
 - [x] Info buttons above every Settings control, with explanation, steps, worked example and a sample-only playground
 - [x] Info buttons for Store, Builder, notification and changelog controls
-- [ ] Info buttons inside the wizard, sign-in, create catalog, repository picker, editor and other dialogs
+- [x] Info buttons inside the wizard, sign-in, create catalog, repository picker, editor and other dialogs
+- [ ] One shared info button per kind of repeated row control (catalog rows, installed rows, notifications, repositories, argument chips, screenshots, toasts, install option fields)
 - [x] Website on GitHub Pages with guided walkthroughs (live, interaction checked)
 - [ ] PDF edition of the documentation
 - [ ] Portable documentation companion

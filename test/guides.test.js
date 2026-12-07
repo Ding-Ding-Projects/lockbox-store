@@ -14,14 +14,16 @@ function loadGuides() {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/vocabulary.js'), 'utf8'), { window, module: undefined, globalThis: window });
   window.Vocabulary = window.Vocabulary || globalThis.Vocabulary;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/core/changelog.js'), 'utf8'), { window, module: undefined, globalThis: window });
-  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
+  for (const f of ['guides.js', 'guides-views.js', 'guides-builder.js', 'guides-dialogs.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'src/renderer', f), 'utf8'), { window });
   loadGuides.exempt = window.GUIDE_EXEMPT;
   return window.GUIDES;
 }
 
 // The controls in Settings, the Store, the Builder, the notification centre and the changelog,
 // read from the page itself.
-const AREAS = [['settings-list', '</div>'], ['view-store', '</section>'], ['view-builder', '</section>'], ['nc-panel', '</aside>'], ['cl-dlg', '</dialog>']];
+const AREAS = [['view-settings', '</section>'], ['view-store', '</section>'], ['view-builder', '</section>'], ['nc-panel', '</aside>'], ['cl-dlg', '</dialog>'],
+  ['wizard', '</dialog>'], ['signin-dlg', '</dialog>'], ['lfs-dlg', '</dialog>'], ['create-dlg', '</dialog>'], ['repo-dlg', '</dialog>'],
+  ['test-dlg', '</dialog>'], ['shot-dlg', '</dialog>'], ['edit-dlg', '</dialog>'], ['palette', '</dialog>'], ['takeover', '</div>']];
 function areaControls([area, end]) {
   const start = html.indexOf(`id="${area}"`);
   assert.ok(start > 0, `area ${area} not found`);
@@ -41,6 +43,8 @@ function areaControls([area, end]) {
     if (/role="tab"/.test(attrs)) ids.push(`tabs-in-${area}`); // one guide per tab list
     else if (id) ids.push(id);
     else if (/data-w=/.test(attrs)) ids.push('wsb-widths'); // the preview width buttons share one guide
+    else if (/data-role=/.test(attrs)) ids.push('wiz-roles'); // the wizard role buttons share one guide
+    else if (/name="cr-vis"/.test(attrs)) ids.push('cr-vis'); // the visibility radios too
     else if (/data-args=/.test(attrs)) ids.push('vb-presets'); // and the argument preset buttons
     else if (/data-template=/.test(attrs)) ids.push('wsb-templates'); // so do the template buttons
     else if (/type="submit"/.test(attrs)) ids.push('unlock-submit');

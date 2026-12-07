@@ -239,6 +239,35 @@
     },
 
     // ---------- Notification centre ----------
+    'settings-search': searchGuide('settings-search', 'settings-search', 'settings-regex-btn', ['Search settings', '搜尋設定'], ['Language', 'Theme', 'Automatic updates', 'Forget saved secrets'], 'settings', '設定'),
+    'install-btn': {
+      target: '#install-btn', name: ['Install this app', '安裝呢個程式'],
+      what: ['Downloads the selected app from the catalog, checks it, and runs its installer on this computer. It says Update when a newer version is in the catalog and Reinstall when this version is already here.', '由目錄下載揀咗嘅程式、檢查，然後喺呢部電腦執行安裝程式。目錄有新版會寫「更新」，已經裝咗同一版會寫「重新安裝」。'],
+      steps: [['Pick an app in the list.', '喺清單揀一個程式。'], ['Press Install; the queue shows progress and the result appears when it ends.', '撳「安裝」；佇列顯示進度，完咗會顯示結果。']],
+      example: press('Sample: 7-Zip 24.09 installed, exit code 0.', '樣本：7-Zip 24.09 裝好咗，結束碼 0。'),
+      play: sampleButton(['Install (sample)', '安裝（樣本）'], ok('Sample app: 7-Zip 24.09, not installed.', '樣本程式：7-Zip 24.09，未安裝。'), () => ok('Sample: downloaded, checked, installed with exit code 0. Nothing was installed.', '樣本：下載、檢查、安裝，結束碼 0。冇真係安裝任何嘢。')),
+    },
+    'save-btn': {
+      target: '#save-btn', name: ['Download only', '只下載'],
+      what: ['Downloads and checks the installer without running it, and saves it in the folder you chose, so you can install it later or on another computer.', '下載同檢查安裝程式但唔執行，儲存喺你揀嘅資料夾，之後或者喺第二部電腦先安裝。'],
+      steps: [['Pick an app.', '揀一個程式。'], ['Press Download only and choose a folder if asked.', '撳「只下載」，有問就揀資料夾。']],
+      example: press('Sample: 7z2409-x64.exe saved to Downloads.', '樣本：7z2409-x64.exe 儲存咗喺 Downloads。'),
+      play: sampleButton(['Download only (sample)', '只下載（樣本）'], ok('Sample app: 7-Zip 24.09.', '樣本程式：7-Zip 24.09。'), () => ok('Sample: 7z2409-x64.exe saved and checked. Nothing was downloaded.', '樣本：7z2409-x64.exe 儲存同檢查咗。冇真係下載任何嘢。')),
+    },
+    'detail-edit': {
+      target: '#detail-edit', name: ['Edit this app', '編輯呢個程式'],
+      what: ['Opens the package editor for this app so you can change its name, publisher, description, command and install switches. Needs write access to the catalog.', '打開呢個程式嘅套件編輯器，改名、發行者、描述、指令同安裝開關。要有目錄寫入權限。'],
+      steps: [['Press Edit app.', '撳「編輯程式」。'], ['Change the fields and press Save; the catalog is published again.', '改好欄位撳「儲存」；目錄會重新發佈。']],
+      example: press('Sample: the editor opens for 7-Zip.', '樣本：7-Zip 嘅編輯器打開。'),
+      play: sampleButton(['Edit app (sample)', '編輯程式（樣本）'], ok('Sample app: 7-Zip.', '樣本程式：7-Zip。'), () => ok('Sample: editor opened with Name 7-Zip and Publisher Igor Pavlov. Nothing changed.', '樣本：編輯器打開，名稱 7-Zip，發行者 Igor Pavlov。冇改任何嘢。')),
+    },
+    'detail-newver': {
+      target: '#detail-newver', name: ['New version of this app', '呢個程式嘅新版本'],
+      what: ['Opens the Builder with this app’s details already filled in, so you only pick the new installer and raise the version number.', '打開建立器，已經填好呢個程式嘅資料，你只需要揀新安裝程式同提高版本號。'],
+      steps: [['Press New version.', '撳「新版本」。'], ['Pick the new installer folder, change the version and publish.', '揀新安裝程式資料夾，改版本號再發佈。']],
+      example: press('Sample: Builder opens with 7-Zip 24.09 filled in.', '樣本：建立器打開，填好 7-Zip 24.09。'),
+      play: sampleButton(['New version (sample)', '新版本（樣本）'], ok('Sample app: 7-Zip 24.09.', '樣本程式：7-Zip 24.09。'), () => ok('Sample: Builder filled with 7-Zip; version 24.09 ready to raise. Nothing was published.', '樣本：建立器填好 7-Zip；版本 24.09 等你提高。冇發佈任何嘢。')),
+    },
     'nc-search': searchGuide('nc-search', 'nc-search', 'nc-regex-btn', ['Search notifications', '搜尋通知'], ['Installed 7-Zip', 'Install failed: Office Tools', 'Update ready', 'Catalog unlocked'], 'notifications', '通知'),
     'nc-kind': {
       target: '#nc-kind', name: ['Which notifications', '邊類通知'],

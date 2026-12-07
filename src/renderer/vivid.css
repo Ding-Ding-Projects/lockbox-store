@@ -771,6 +771,12 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-motion.on::after { animation: gi-bounce 1s ease-in-out infinite alternate; }
 @keyframes gi-bounce { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
 @media (max-width: 600px) { .gi-wrap.gi-wide { min-width: 0; width: 100%; } }
+/* Block-level controls (search bars, tab lists, fieldsets) keep their full row under the info button. */
+.gi-wrap.gi-block, .gi-wrap.gi-block:has(> .search-wrap) { display: flex; align-items: stretch; width: 100%; max-width: none; flex: none; }
+.gi-wrap.gi-block > .gi-btn { align-self: flex-end; }
+.gi-wrap.gi-end { margin-left: auto; }
+.repo-field > .gi-wrap { flex: 1 1 auto; min-width: 0; }
+.gi-wrap.gi-wide > textarea { width: 100%; max-width: none; }
 .gi-wrap:has(> [hidden]) { display: none; }
 .inline-field:has(.gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
 .inline-field:has(.gi-wrap) > span { padding-bottom: 12px; }
@@ -788,3 +794,8 @@ dialog.cl-dlg[open] { display: flex; }
 .gi-wrap:has(> .search-wrap) > .gi-btn { align-self: flex-end; }
 label.sort:has(> .gi-wrap), label.inline-field:has(> .gi-wrap) { display: inline-flex; align-items: flex-end; gap: 8px; }
 label.sort:has(> .gi-wrap) > span:first-child { padding-bottom: 12px; }
+
+/* Repository picker rows wrap on narrow screens so the name keeps its width. */
+.rp-item { flex-wrap: wrap; }
+.rp-item .rp-text { flex: 1 1 160px; }
+.rp-item .rp-acc { flex: 1 1 auto; }
