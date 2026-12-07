@@ -74,7 +74,7 @@ function place(add) {
   const canvas = JSON.parse(fs.readFileSync(path.join(D, 'canvas.json'), 'utf8'));
   for (const [f, [x, y, w, h, title, page, note]] of Object.entries(add)) {
     canvas.boards[f] = { x, y, w, h, title, page };
-    canvas.notes[`sticky-${f.replace('.dc.html', '').toLowerCase()}`] = { x: x + w + 80, y, w: 320, fill: 'yellow', page, text: note };
+    canvas.notes[`sticky-${f.replace('.dc.html', '').toLowerCase()}`] = { x: x + w + 80, y, w: 320, fill: 'orange', page, text: note };
   }
   fs.writeFileSync(path.join(D, 'canvas.json'), `${JSON.stringify(canvas, null, 2)}
 `);
