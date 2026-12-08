@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "a096578d6ef322595904e8550af5b24848080ec3",
+  "generatedFrom": "cc08ebe7c2de8a7ce1c3c6215e17521bcb476832",
   "versions": [
+    {
+      "version": "0.2.39",
+      "tag": "v0.2.39",
+      "released": "2026-12-07T23:34:52Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "cc08ebe7c2de8a7ce1c3c6215e17521bcb476832",
+          "date": "2026-12-07T18:32:47-05:00",
+          "category": "changed",
+          "en": "Schedules: ask open windows only, alert once, fix narrow layout, add docs",
+          "yue": "排程而家淨係問開咗嘅時段，同一個錯誤唔會再一路彈通知。清單唔再縮埋 半邊，刪除掣個交叉睇得返，手機版唔再切邊，編輯器嘅時間又排返好隊。 加埋說明文件同設計板。鬧鐘終於唔會喺會議未開始就狂響。"
+        }
+      ]
+    },
     {
       "version": "0.2.38",
       "tag": "v0.2.38",

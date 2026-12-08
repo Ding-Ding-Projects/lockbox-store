@@ -987,3 +987,29 @@ html[data-motion="off"] label.sc-day span, html[data-motion="off"] .sc-item { tr
 /* Field pairs and whole groups in the schedule editor keep the full dialog width inside their info wrapper. */
 #sc-dlg .gi-wrap:has(> .sc-pair), #sc-dlg .gi-wrap:has(> fieldset) { display: flex; align-items: stretch; width: 100%; }
 #sc-dlg .gi-wrap:has(> .sc-pair) > .gi-btn, #sc-dlg .gi-wrap:has(> fieldset) > .gi-btn { align-self: flex-end; }
+
+/* Shared classroom mode tile and dialog */
+.school-tile .school-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
+.school-tile h3 { display: flex; align-items: center; gap: 8px; }
+.school-help, .school-note { margin: 0; overflow-wrap: anywhere; }
+.school-state { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; justify-self: start; padding: 6px 12px; border-radius: 999px; background: color-mix(in oklab, var(--on-surface) 7%, transparent); }
+.school-state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.school-state[data-on="on"] { background: color-mix(in oklab, var(--primary) 16%, transparent); color: var(--on-surface); }
+.school-state[data-on="on"]::before { background: var(--primary); box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 60%, transparent); animation: school-pulse 2.4s ease-out infinite; }
+@keyframes school-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .school-state[data-on="on"]::before { animation: none; } }
+html[data-motion="off"] .school-state[data-on="on"]::before { animation: none; }
+.school-warn { margin: 0; padding: 8px 12px; border-radius: 12px; background: color-mix(in oklab, var(--error) 14%, transparent); color: var(--on-surface); overflow-wrap: anywhere; }
+.school-actions { flex-wrap: wrap; gap: 8px; }
+.school-form { display: grid; gap: 12px; min-width: min(440px, 80vw); }
+.school-field { display: grid; gap: 4px; }
+.school-field input { width: 100%; box-sizing: border-box; }
+.school-msg { margin: 0; min-height: 1.2em; color: var(--error); font-size: 13px; }
+.school-msg:empty { min-height: 0; }
+.gi-wrap:has(> #school-kind-set), .gi-wrap:has(> #school-dlg-actions) { display: flex; align-items: stretch; width: 100%; }
+.gi-wrap:has(> #school-kind-set) > .gi-btn, .gi-wrap:has(> #school-dlg-actions) > .gi-btn { align-self: flex-end; }
+#school-dlg { width: min(560px, calc(100vw - 24px)); }
+#school-dlg fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+#school-dlg legend { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+#school-dlg .school-form { min-width: 0; }
+#school-dlg-actions { justify-content: flex-end; align-items: center; width: 100%; }

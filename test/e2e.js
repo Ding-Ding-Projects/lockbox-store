@@ -1201,6 +1201,73 @@ module.exports = async function runE2E(win, app) {
         await new Promise((r) => srv.close(r));
       }
     }
+
+    // ---------- School mode: one shared switch, hidden controls, answer to turn off ----------
+    {
+      const rec = path.join(app.getPath('userData'), 'school-test', 'SharedPresentation', 'school-mode-v1.json');
+      const fill = (pairs) => js(`(() => { for (const [s, v] of ${JSON.stringify(pairs)}) { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input')); } document.querySelector('#school-form').requestSubmit(); return true; })()`);
+      const hiddenWords = /cantonese|廣東話|粵|funny|bilingual|personal wording|wording file|dim sum/i;
+      try {
+        await js(`setSetting({ language: 'yue', funnyEn: 4 }).then(() => { show('settings'); return true; })`);
+        await until(`!!document.querySelector('#school-tile') && /is off|熄咗/.test(document.querySelector('#school-state').textContent)`, 'the classroom switch to read its state');
+        check('the classroom tile starts off, with a disclaimer naming the shared record', await js(`/speed bump|減速帶/.test(document.querySelector('#school-note').textContent) && /school-mode-v1\\.json/.test(document.querySelector('#school-note').textContent)`));
+        check('the tile says passkeys are not offered yet', await js(`/passkey|通行密鑰/i.test(document.querySelector('#school-note').textContent)`));
+        await js(`document.querySelector('#school-on').click(); true`);
+        await until(`document.querySelector('#school-dlg').open && !document.querySelector('#school-new-row').hidden`, 'the answer setup');
+        await fill([['#school-new', '2468'], ['#school-again', '2469']]);
+        check('two different entries are refused', await js(`document.querySelector('#school-dlg').open && document.querySelector('#school-msg').textContent.length > 0`));
+        await fill([['#school-new', '2468'], ['#school-again', '2468']]);
+        await until(`!document.querySelector('#school-dlg').open && window.lockboxSchool.on()`, 'the mode to turn on', 20000);
+        check('turning on writes the shared record without the answer', fs.existsSync(rec) && !fs.readFileSync(rec, 'utf8').includes('2468') && JSON.parse(fs.readFileSync(rec, 'utf8')).enabled === true);
+        check('while on the app shows English and plain messages', await js(`i18n.lang() === 'en' && state.settings.funnyEn === 1 && state.settings.funnyYue === 1`));
+        check('the saved choices are kept underneath', await js(`state.base.language === 'yue' && state.base.funnyEn === 4`));
+        check('hidden controls are gone from the page, not greyed out', await js(`!document.querySelector('[data-cap]') && !document.getElementById('s-language') && !document.getElementById('s-funny-en') && !document.getElementById('pw-pick') && !document.getElementById('wiz-funny-en')`));
+        check('settings no longer mention anything the mode hides', await js(`!${hiddenWords}.test(document.querySelector('#view-settings').innerText)`), await js(`(document.querySelector('#view-settings').innerText.match(${hiddenWords}) || [''])[0]`));
+        await js(`openPalette(); true`);
+        check('the command palette leaves out the hidden commands', await js(`(() => { const t = [...document.querySelectorAll('#palette-list li')].map((l) => l.textContent); document.querySelector('#palette').close(); return t.length > 5 && !t.some((x) => /^Language:|Personal wording/.test(x)) && t.some((x) => /^School mode: settings$/.test(x)); })()`));
+        check('the schedule editor offers no language or funny fields', await js(`!document.getElementById('sc-v-language') && !document.getElementById('sc-v-funnyEn') && !!document.querySelector('[data-only-school]')?.isConnected`));
+        check('no text anywhere in the window, dialogs included, names what the mode hides', await js(`(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((n) => n.remove()); return !${hiddenWords}.test(c.textContent); })()`), await js(`(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((n) => n.remove()); const m = c.textContent.match(new RegExp('.{0,60}(' + ${hiddenWords}.source + ').{0,30}', 'i')); return m ? m[0] : ''; })()`));
+        await js(`window.changelogView.open(); true`);
+        await until(`document.querySelector('#cl-dlg').open && document.querySelectorAll('#cl-list .cl-entry').length > 0`, 'the changelog');
+        check('the changelog leaves out changes about what the mode hides', await js(`(() => { const ok = !${hiddenWords}.test(document.querySelector('#cl-list').textContent); document.querySelector('#cl-dlg').close(); return ok; })()`));
+        check('a personal wording file cannot be loaded while on', await js(`window.lockbox.vocabularyImport('{"version":1}').then((r) => r && r.ok === false && r.error.code === 'SCHOOL_MODE')`));
+        // Rename: from then on only the chosen name appears.
+        await js(`document.querySelector('#school-rename').click(); true`);
+        await until(`document.querySelector('#school-dlg').open && !document.querySelector('#school-name-row').hidden`, 'the rename dialog');
+        check('renaming while on asks for the answer', await js(`!document.querySelector('#school-current-row').hidden`));
+        await fill([['#school-name', 'Class time'], ['#school-current', '2468']]);
+        await until(`!document.querySelector('#school-dlg').open && document.querySelector('#school-h').textContent === 'Class time'`, 'the new name');
+        check('after a rename the shipped name appears nowhere in the window', await js(`!/school mode/i.test(document.body.innerText) && !/school mode/i.test(document.querySelector('#school-tile').dataset.keywords)`));
+        await js(`openPalette(); true`);
+        check('the palette uses the chosen name', await js(`(() => { const t = [...document.querySelectorAll('#palette-list li')].map((l) => l.textContent); document.querySelector('#palette').close(); return t.includes('Class time: settings') && !t.some((x) => /school mode/i.test(x)); })()`));
+        // A wrong answer keeps it on; the right one turns it off and brings everything back.
+        await js(`document.querySelector('#school-off').click(); true`);
+        await until(`document.querySelector('#school-dlg').open && !document.querySelector('#school-current-row').hidden`, 'the turn-off dialog');
+        await fill([['#school-current', '1111']]);
+        await until(`/not the answer/.test(document.querySelector('#school-msg').textContent)`, 'the wrong answer message');
+        check('a wrong answer is refused and the mode stays on', await js(`window.lockboxSchool.on() && document.querySelector('#school-dlg').open`));
+        await fill([['#school-current', '2468']]);
+        await until(`!document.querySelector('#school-dlg').open && !window.lockboxSchool.on()`, 'the mode to turn off');
+        check('turning off brings the controls and saved choices back', await js(`!!document.getElementById('s-language')?.isConnected && !!document.getElementById('pw-pick')?.isConnected && i18n.lang() === 'yue' && state.settings.funnyEn === 4 && !document.querySelector('[data-only-school]')?.isConnected`));
+        check('the chosen name stays after turning off', await js(`document.querySelector('#school-h').textContent === 'Class time'`));
+        // Another app changes the record: this window follows at once.
+        const cur = JSON.parse(fs.readFileSync(rec, 'utf8'));
+        fs.writeFileSync(rec, JSON.stringify({ ...cur, enabled: true, revision: cur.revision + 1, updatedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }));
+        await until(`window.lockboxSchool.on() && i18n.lang() === 'en'`, 'a change made by another app', 10000);
+        check('a change written by another app turns it on here without a restart', true);
+        fs.writeFileSync(rec, 'not json at all');
+        await until(`window.lockboxSchool.view().status === 'unreadable'`, 'the unreadable record', 10000);
+        check('an unreadable record keeps the mode on and says so', await js(`window.lockboxSchool.on() && /cannot be read/.test(document.querySelector('#school-state').textContent) && !document.getElementById('s-language')`));
+        fs.rmSync(rec);
+        await until(`!window.lockboxSchool.on()`, 'the deleted record', 10000);
+        check('deleting the shared record turns the mode off, as the tile says', await js(`!!document.getElementById('s-language')?.isConnected`));
+      } catch (err) {
+        check('school mode completed', false, err.message);
+      } finally {
+        try { fs.rmSync(rec, { force: true }); } catch { /* already gone */ }
+        await js(`setSetting({ language: 'en', funnyEn: 5 }).then(() => true)`).catch(() => {});
+      }
+    }
   } catch (err) {
     check('run completed', false, err.message);
   } finally {

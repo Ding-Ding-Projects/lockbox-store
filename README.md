@@ -8,6 +8,7 @@ Lockbox Store is a Windows desktop app for running your own private software cat
 - **Store:** connect to the same repository, unlock it with the same password, browse the catalog, and install any package with one click. The package is downloaded, verified, decrypted into a temporary folder, and its install command runs silently. The result, the exit code and the time taken are shown, and the temporary files are removed.
 - **Several at once:** select packages and install them as a queue, or download them without installing. The Installed and Updates tabs show what this computer installed and what has a newer version, with Update all.
 - **Catalog management:** the Builder's Catalog tab edits a package's details and install command without uploading it again, rolls back to an earlier version, downloads, removes with a named confirmation, and exports the list.
+- **School mode:** one switch shared with the other Ding Ding Projects apps. While it is on the app shows English with plain messages and leaves out the playful and personal-wording settings until it is turned off with a shared PIN or password. It is a speed bump, not a lock, and says so. See [School mode](docs/features/security/school-mode.md).
 
 One password protects the whole catalog. The registry only ever stores encrypted bytes under random tags, so package names, versions and commands are not visible to anyone who can read the repository.
 
@@ -24,6 +25,8 @@ One password protects the whole catalog. The registry only ever stores encrypted
 | ![Accent colour picker](docs/screenshots/accent-custom-light.png) | ![Rainbow settings](docs/screenshots/accent-rainbow-dark.png) |
 | **Accent History with Restore** | |
 | ![Accent history](docs/screenshots/accent-history-light.png) | |
+| **School mode, on and renamed** | **Choosing its PIN or password** |
+| ![School mode on](docs/screenshots/school-on-dark.png) | ![School mode PIN setup](docs/screenshots/school-dialog-dark.png) |
 | **Web store builder** | **Host the web store on your network** |
 | ![Web store builder](docs/screenshots/web-builder-light.png) | ![Web store host panel](docs/screenshots/web-builder-host-light.png) |
 

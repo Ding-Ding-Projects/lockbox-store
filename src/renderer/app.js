@@ -2,7 +2,8 @@
 /* global RegexBuilder, i18n, InstallOptions */
 const api = window.lockbox;
 const { t, tf } = i18n;
-const $ = (s, r = document) => r.querySelector(s);
+// Controls School mode has taken out of the page are still found by the code that owns them.
+const $ = (s, r = document) => r.querySelector(s) || (r === document && window.__hiddenStore ? window.__hiddenStore.querySelector(s) : null);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const state = { settings: {}, base: {}, overlay: {}, catalog: null, selected: null, installing: null, hasSaved: [], picked: new Set(), catPicked: new Set(), stab: 'all', installed: { packages: {}, history: [] }, queue: null };
@@ -123,6 +124,7 @@ function setBase(base) {
   const eff = { ...state.base };
   for (const k of ['language', 'theme', 'motion', 'sounds', 'funnyEn', 'funnyYue', 'dialogEmoji', 'displayName']) if (k in o) eff[k] = o[k];
   if (o.accent) eff.appearance = { ...(state.base.appearance || {}), mode: 'custom', color: o.accent };
+  window.lockboxSchool?.effective(eff); // School mode wins over saved values and schedules
   state.settings = eff;
   return eff;
 }
@@ -452,7 +454,9 @@ function renderNoteBadge() {
 function noteMatches() {
   const m = ncRx.matcher();
   const kind = $('#nc-kind').value;
-  return notes.list.filter((n) => (kind === 'all' || (kind === 'unread' ? !n.read : n.kind === kind)) && m(`${n.title} ${n.body}`));
+  // While School mode is on, notes about what it hides are kept but not shown.
+  const school = window.lockboxSchool?.on() ? window.lockboxSchool : null;
+  return notes.list.filter((n) => (kind === 'all' || (kind === 'unread' ? !n.read : n.kind === kind)) && m(`${n.title} ${n.body}`) && !(school && school.mentionsHidden(`${n.title} ${n.body}`)));
 }
 function fmtNoteTime(ms) { const d = new Date(ms); return `${d.toLocaleDateString()} ${d.toTimeString().slice(0, 8)}`; }
 function renderNotes() {
@@ -1521,13 +1525,13 @@ const COMMANDS = [
   ['Refresh catalog', () => $('#refresh-btn').click()],
   ['Toggle dark theme', () => setSetting({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })],
   ['Toggle motion', () => setSetting({ motion: !state.settings.motion })],
-  ['Language: English', () => setSetting({ language: 'en' })],
-  ['Language: 廣東話', () => setSetting({ language: 'yue' })],
-  ['Language: both', () => setSetting({ language: 'both' })],
+  ['Language: English', () => setSetting({ language: 'en' }), 'cantonese'],
+  ['Language: 廣東話', () => setSetting({ language: 'yue' }), 'cantonese'],
+  ['Language: both', () => setSetting({ language: 'both' }), 'cantonese'],
   ['Show first-run guide', () => openWizard()],
   ['Rename the app (App name)', () => { show('settings'); $('#dn-input').focus(); }],
-  ['Personal wording: choose a wording file', () => { show('settings'); $('#pw-pick').focus(); $('#pw-pick').click(); }],
-  ['Personal wording: clear it', () => { show('settings'); $('#pw-clear').focus(); if (!$('#pw-clear').disabled) $('#pw-clear').click(); }],
+  ['Personal wording: choose a wording file', () => { show('settings'); $('#pw-pick').focus(); $('#pw-pick').click(); }, 'vocabulary'],
+  ['Personal wording: clear it', () => { show('settings'); $('#pw-clear').focus(); if (!$('#pw-clear').disabled) $('#pw-clear').click(); }, 'vocabulary'],
   ["What's new: the changelog of every version", () => window.changelogView?.open()],
 ];
 function openPalette() {
@@ -1539,7 +1543,11 @@ function openPalette() {
 }
 function renderPalette() {
   const q = $('#palette-input').value.toLowerCase();
-  $('#palette-list').replaceChildren(...COMMANDS.filter(([n]) => n.toLowerCase().includes(q)).map(([n, fn], i) =>
+  // School mode leaves out the commands for what it hides, so they are not even found by search.
+  const list = COMMANDS.filter(([, , cap]) => !cap || window.lockboxSchool?.allows(cap) !== false);
+  // School mode's own entry carries whatever name it has been given.
+  if (window.lockboxSchool) list.push([`${window.lockboxSchool.name()}: settings`, () => { show('settings'); const tile = document.querySelector('#school-tile'); tile?.scrollIntoView({ block: 'center' }); document.querySelector('#school-tile button:not([hidden])')?.focus(); }]);
+  $('#palette-list').replaceChildren(...list.filter(([n]) => n.toLowerCase().includes(q)).map(([n, fn], i) =>
     el('li', { role: 'option', tabindex: '0', 'aria-selected': String(i === 0), onclick: () => { $('#palette').close(); fn(); }, onkeydown: (e) => { if (e.key === 'Enter') { $('#palette').close(); fn(); } } }, n)));
 }
 $('#palette-input').addEventListener('input', renderPalette);
@@ -1965,7 +1973,7 @@ if (api.isCapture) {
   };
   const banner = el('div', { class: 'demo-banner', role: 'note' }, 'Demonstration data: screenshots for documentation. Nothing was installed.');
   document.body.prepend(banner);
-  window.__captureTheme = (theme) => { state.settings.theme = theme; state.settings.onboarded = true; state.settings.motion = false; applySettings(); if ($('#wizard').open) $('#wizard').close(); };
+  window.__captureTheme = (theme) => { state.base = { ...(state.base || {}), theme, onboarded: true, motion: false }; state.settings.theme = theme; state.settings.onboarded = true; state.settings.motion = false; applySettings(); if ($('#wizard').open) $('#wizard').close(); };
   const DEMO_INSTALLED = {
     packages: {
       'notepad-plus-plus': { id: 'notepad-plus-plus', name: 'Notepad++', version: '8.7.1', at: '2026-11-21T09:14:00Z', ok: true, exitCode: 0, ms: 9000 },

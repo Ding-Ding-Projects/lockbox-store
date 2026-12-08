@@ -125,7 +125,7 @@
     const badge = document.createElement('span');
     badge.className = 'vv-badge';
     badge.setAttribute('aria-hidden', 'true');
-    badge.textContent = BADGE[key] || '•';
+    badge.textContent = BADGE[key] || s.dataset.badge || '•';
     badge.style.setProperty('--o', String((i * 37) % 160));
     s.prepend(badge);
   });

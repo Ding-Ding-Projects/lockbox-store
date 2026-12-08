@@ -135,7 +135,7 @@ ContextMenu.addProvider(() => [
   { label: t('clOpen'), run: () => window.changelogView?.open() },
   ...(unlocked() ? [{ label: t('refresh'), shortcut: 'refresh', run: () => $('#refresh-btn').click() }, { label: t('lock'), shortcut: 'lock', run: () => $('#lock-btn').click() }, { label: t('cmExportCsv'), run: () => exportList('csv') }] : []),
   { label: t('theme'), choice: { options: [['system', t('system')], ['light', t('light')], ['dark', t('dark')]], get: () => state.settings.theme, set: (v) => setSetting({ theme: v }) } },
-  { label: t('language'), choice: { options: [['en', 'English'], ['yue', '廣東話'], ['both', 'EN + 粵']], get: () => state.settings.language, set: (v) => setSetting({ language: v }) } },
+  ...(window.lockboxSchool?.allows('cantonese') === false ? [] : [{ label: t('language'), choice: { options: [['en', 'English'], ['yue', '廣東話'], ['both', 'EN + 粵']], get: () => state.settings.language, set: (v) => setSetting({ language: v }) } }]),
   { label: t('motion'), toggle: { get: () => Boolean(state.settings.motion), set: (on) => setSetting({ motion: on }) } },
   { label: t('sounds'), toggle: { get: () => Boolean(state.settings.sounds), set: (on) => setSetting({ sounds: on }) } },
   { label: t('remindSetting'), toggle: { get: () => state.settings.cleanReminder !== false, set: (on) => setSetting({ cleanReminder: on }) } },

@@ -737,6 +737,38 @@
       "w": 390,
       "x": 16000,
       "y": 0
+    },
+    "VividSchoolOff.dc.html": {
+      "h": 880,
+      "page": "school",
+      "title": "School mode, off: one switch shared by every Ding Ding Projects app",
+      "w": 1360,
+      "x": 600,
+      "y": 0
+    },
+    "VividSchoolSetup.dc.html": {
+      "h": 880,
+      "page": "school",
+      "title": "Choosing the PIN or password that turns it off",
+      "w": 1360,
+      "x": 2560,
+      "y": 0
+    },
+    "VividSchoolOn.dc.html": {
+      "h": 880,
+      "page": "school",
+      "title": "On and renamed: English, plain messages, hidden controls gone",
+      "w": 1360,
+      "x": 4520,
+      "y": 0
+    },
+    "VividPhoneSchool.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "School mode on a narrow phone window",
+      "w": 390,
+      "x": 16990,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -847,7 +879,11 @@
     "sticky-vividphonedatafolders",
     "sticky-vividschedules",
     "sticky-vividscheduleeditor",
-    "sticky-vividphoneschedules"
+    "sticky-vividphoneschedules",
+    "sticky-vividschooloff",
+    "sticky-vividschoolsetup",
+    "sticky-vividschoolon",
+    "sticky-vividphoneschool"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1645,6 +1681,38 @@
       "w": 320,
       "x": 16430,
       "y": 0
+    },
+    "sticky-vividschooloff": {
+      "fill": "yellow",
+      "page": "school",
+      "text": "Settings, the School mode tile while off: its name, what it does, a live off status, Turn on, Rename, Set a PIN or password, and the honest note that it is a speed bump and deleting the shared record turns it off. Passkeys are said to be unavailable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "sticky-vividschoolsetup": {
+      "fill": "yellow",
+      "page": "school",
+      "text": "PIN (4 to 32 digits) or password (8 to 1,024 bytes), typed twice. Only a salted 600,000-round check value goes to Windows Credential Manager, in the layout every Ding Ding Projects app reads.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 3960,
+      "y": 0
+    },
+    "sticky-vividschoolon": {
+      "fill": "yellow",
+      "page": "school",
+      "text": "Renamed to Class time and on: the pulsing on status, Turn off and Rename. The language, funny-level and personal wording tiles are taken out of the page, the palette leaves out their commands, and no surface shows the shipped name.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 5920,
+      "y": 0
+    },
+    "sticky-vividphoneschool": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the status, buttons and note wrap inside the tile; every action stays reachable.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 17420,
+      "y": 0
     }
   },
   "order": [
@@ -1739,7 +1807,11 @@
     "VividPhoneDataFolders.dc.html",
     "VividSchedules.dc.html",
     "VividScheduleEditor.dc.html",
-    "VividPhoneSchedules.dc.html"
+    "VividPhoneSchedules.dc.html",
+    "VividSchoolOff.dc.html",
+    "VividSchoolSetup.dc.html",
+    "VividSchoolOn.dc.html",
+    "VividPhoneSchool.dc.html"
   ],
   "pages": [
     {
@@ -1781,6 +1853,10 @@
     {
       "id": "schedules",
       "name": "Schedules"
+    },
+    {
+      "id": "school",
+      "name": "School mode"
     },
     {
       "id": "about",

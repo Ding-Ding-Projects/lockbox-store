@@ -53,7 +53,10 @@
   }
 
   function render() {
-    state.view = C.filter(DATA, { from: state.from, to: state.to, match: matcher() });
+    // While School mode is on, changes that talk about what it hides are left out of the list.
+    const school = window.lockboxSchool;
+    const data = school?.on() ? { ...DATA, versions: DATA.versions.map((v) => ({ ...v, entries: v.entries.filter((e) => !school.mentionsHidden(`${e.en} ${e.yue || ''}`)) })) } : DATA;
+    state.view = C.filter(data, { from: state.from, to: state.to, match: matcher() });
     const { versions, count } = state.view;
     const sections = versions.map((v) => {
       const body = [];

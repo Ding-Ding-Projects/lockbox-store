@@ -104,12 +104,13 @@
   // block list) handle their drops first; only drops nobody else took arrive here.
   const isJsonFile = (f) => f && (/\.json$/i.test(f.name) || f.type === 'application/json');
   window.addEventListener('dragover', (e) => {
-    if (e.defaultPrevented || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+    if (window.lockboxSchool?.on() || e.defaultPrevented || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
   });
   window.addEventListener('drop', async (e) => {
-    if (e.defaultPrevented || !e.dataTransfer) return;
+    // While School mode is on personal wording is not part of the app, so a dropped file is ignored.
+    if (window.lockboxSchool?.on() || e.defaultPrevented || !e.dataTransfer) return;
     const files = [...(e.dataTransfer.files || [])];
     if (!files.length) return;
     e.preventDefault();
@@ -126,7 +127,7 @@
   async function load() {
     try {
       current = await unwrap(await api.vocabularyGet());
-      if (current.loaded) window.wording.setEntries(current.entries);
+      if (current.loaded && !window.lockboxSchool?.on()) window.wording.setEntries(current.entries);
       if (current.cleared) { lastMessage = { key: 'pwCorrupt', bad: true }; toast(t('pwCorrupt'), 'error'); }
     } catch { current = { loaded: false }; }
     sync();

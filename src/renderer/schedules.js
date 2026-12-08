@@ -5,7 +5,7 @@
 // never changed by a schedule.
 /* global i18n, api, toast, notify */
 (() => {
-  const $ = (s) => document.querySelector(s);
+  const $ = (s) => document.querySelector(s) || window.__hiddenStore?.querySelector(s) || null;
   const t = (k) => i18n.t(k);
   const tf = (k, v) => i18n.tf(k, v);
   const S = api.schedules;

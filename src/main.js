@@ -28,8 +28,12 @@ const dataFolders = require('./core/data-folders');
 const { createFolders } = require('./folders');
 const { createSchedules } = require('./schedules');
 const scheduleCore = require('./core/schedule');
+const { createSchool, createFileVault } = require('./school');
+const { createWindowsVault } = require('./win-credentials');
 let schedules = null; // scheduled settings, made with the rest of the window's services
 let folders = null; // the profile and save folder service, made once the live folder is known
+let schoolMode = null; // School mode, shared with the other apps through one record
+const schoolOn = () => Boolean(schoolMode && schoolMode.view().on);
 let profileBoot = null;
 
 // The shipped name is the app's identity: its data folder, installer, package ids and update feed
@@ -50,7 +54,8 @@ function loadVocabulary() {
   vocabulary = { entries: r.entries, count: r.count, headline: r.headline, apply: Vocabulary.compile(r.entries) };
   return vocabulary;
 }
-const worded = (s) => { const v = loadVocabulary(); return v ? v.apply(s) : s; };
+// While School mode is on the personal wording is suspended: everything shows its shipped words.
+const worded = (s) => { if (schoolOn()) return s; const v = loadVocabulary(); return v ? v.apply(s) : s; };
 const vocabularyState = () => { const v = loadVocabulary(); const cleared = vocabularyCleared; vocabularyCleared = false; return v ? { loaded: true, count: v.count, headline: v.headline, entries: v.entries } : { loaded: false, cleared }; };
 // Native dialogs show the same words as the window: titles, labels and messages pass through
 // the personal wording on their way to Windows. File paths and file names are left alone.
@@ -339,6 +344,16 @@ function registerIpc() {
   schedules.register();
   folders = createFolders({ app, handle, send, loadSettings, saveSettings, loadSecrets, saveSecret, githubToken, fetchImpl: (url, opts) => lfsFetch()(url, opts), isolated: Boolean(isolated), boot: profileBoot });
   folders.register();
+  const schoolHome = path.join(app.getPath('userData'), 'school-test');
+  schoolMode = createSchool({
+    handle, send,
+    // Isolated test and capture runs use a private folder and a file stand-in, never the real
+    // shared record or Credential Manager.
+    dir: isolated ? path.join(schoolHome, 'SharedPresentation') : undefined,
+    vault: isolated ? createFileVault(path.join(schoolHome, 'vault.json')) : createWindowsVault(),
+    onChange: () => { if (win && !win.isDestroyed()) win.setTitle(worded(shownName())); },
+  });
+  schoolMode.register();
   handle('settings:get', async () => ({ settings: loadSettings(), hasSaved: Object.keys(loadSecrets()), protectedStorage: safeStorage.isEncryptionAvailable() }));
   // Renaming the app: every rename, change and reset is first recorded as its own commit in the
   // app's local history repository; only then is the new name saved and reported. If the history
@@ -373,6 +388,7 @@ function registerIpc() {
   // checked in full first; a refused file changes nothing and its contents are never repeated.
   handle('vocabulary:get', async () => vocabularyState());
   handle('vocabulary:import', async ({ text }) => {
+    if (schoolOn()) { const e = new Error('Personal wording cannot be loaded while School mode is on.'); e.code = 'SCHOOL_MODE'; throw e; }
     const r = Vocabulary.validate(text);
     if (!r.ok) { const e = new Error(Vocabulary.message(r.code, loadSettings().language)); e.code = r.code; throw e; }
     await fsp.mkdir(path.dirname(vocabularyPath()), { recursive: true });
@@ -1067,6 +1083,10 @@ async function captureAll(dir) {
     ['schedules', `window.__capture('settings'); setTimeout(async () => { const seed = async () => { const S = window.lockbox.schedules; const v = await S.get(); if ((v.value || v).schedules.rules.length) return; await S.saveRule({ rule: { label: 'Night mode', enabled: true, startTime: '00:00', endTime: '00:00', days: 'all', source: { kind: 'local' }, values: { theme: 'dark', sounds: false, funnyEn: 2 } } }); await S.saveRule({ rule: { label: 'Weekend colours', enabled: true, startTime: '09:00', endTime: '18:00', days: [0, 6], source: { kind: 'local' }, values: { accent: '#ff6f00', displayName: 'Weekend Store' } } }); await S.saveRule({ rule: { label: 'Movie time', enabled: true, startTime: '19:00', endTime: '23:30', days: 'all', source: { kind: 'ha', baseUrl: 'https://homeassistant.local:8123', entity: 'input_boolean.movie_time' }, values: { motion: false, sounds: false } } }); await S.saveRule({ rule: { label: 'Office policy', enabled: false, startTime: '08:00', endTime: '17:00', days: [1, 2, 3, 4, 5], source: { kind: 'api', url: 'https://example.com/lockbox-settings.json' }, values: {} } }); await window.lockboxSchedules.load(); }; await seed(); document.querySelector('#sc-tile').scrollIntoView({ block: 'start' }); }, 600)`, null, 3000],
     ['schedules-phone', `window.__capture('settings'); setTimeout(async () => { const seed = async () => { const S = window.lockbox.schedules; const v = await S.get(); if ((v.value || v).schedules.rules.length) return; await S.saveRule({ rule: { label: 'Night mode', enabled: true, startTime: '00:00', endTime: '00:00', days: 'all', source: { kind: 'local' }, values: { theme: 'dark', sounds: false, funnyEn: 2 } } }); await S.saveRule({ rule: { label: 'Weekend colours', enabled: true, startTime: '09:00', endTime: '18:00', days: [0, 6], source: { kind: 'local' }, values: { accent: '#ff6f00', displayName: 'Weekend Store' } } }); await S.saveRule({ rule: { label: 'Movie time', enabled: true, startTime: '19:00', endTime: '23:30', days: 'all', source: { kind: 'ha', baseUrl: 'https://homeassistant.local:8123', entity: 'input_boolean.movie_time' }, values: { motion: false, sounds: false } } }); await S.saveRule({ rule: { label: 'Office policy', enabled: false, startTime: '08:00', endTime: '17:00', days: [1, 2, 3, 4, 5], source: { kind: 'api', url: 'https://example.com/lockbox-settings.json' }, values: {} } }); await window.lockboxSchedules.load(); }; await seed(); document.querySelector('#sc-tile').scrollIntoView({ block: 'start' }); }, 600)`, [390, 844], 3000],
     ['schedule-editor', `window.__capture('settings'); setTimeout(async () => { const seed = async () => { const S = window.lockbox.schedules; const v = await S.get(); if ((v.value || v).schedules.rules.length) return; await S.saveRule({ rule: { label: 'Night mode', enabled: true, startTime: '00:00', endTime: '00:00', days: 'all', source: { kind: 'local' }, values: { theme: 'dark', sounds: false, funnyEn: 2 } } }); await S.saveRule({ rule: { label: 'Weekend colours', enabled: true, startTime: '09:00', endTime: '18:00', days: [0, 6], source: { kind: 'local' }, values: { accent: '#ff6f00', displayName: 'Weekend Store' } } }); await S.saveRule({ rule: { label: 'Movie time', enabled: true, startTime: '19:00', endTime: '23:30', days: 'all', source: { kind: 'ha', baseUrl: 'https://homeassistant.local:8123', entity: 'input_boolean.movie_time' }, values: { motion: false, sounds: false } } }); await S.saveRule({ rule: { label: 'Office policy', enabled: false, startTime: '08:00', endTime: '17:00', days: [1, 2, 3, 4, 5], source: { kind: 'api', url: 'https://example.com/lockbox-settings.json' }, values: {} } }); await window.lockboxSchedules.load(); }; await seed(); const v = await window.lockbox.schedules.get(); window.lockboxSchedules.openEditor((v.value || v).schedules.rules[2]); }, 600)`, null, 3000],
+    ['school-off', `window.__capture('settings'); setTimeout(() => { document.querySelector('#school-tile').scrollIntoView({ block: 'start' }); }, 600)`, null, 2500],
+    ['school-dialog', `window.__capture('settings'); setTimeout(() => { document.querySelector('#school-tile').scrollIntoView({ block: 'start' }); window.lockboxSchoolOpen('setup'); }, 600)`, null, 2500],
+    ['school-on', `window.__capture('settings'); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); setTimeout(async () => { const S = window.lockbox.school; const u = (r) => r.value || r; let v = u(await S.get()); if (!v.credential.configured) v = u(await S.setAnswer({ kind: 'pin', answer: '2468' })); if (!v.on) v = u(await S.enable()); if (v.name !== 'Class time') await S.rename('Class time', '2468'); setTimeout(() => document.querySelector('#school-tile').scrollIntoView({ block: 'start' }), 400); }, 600)`, null, 4000],
+    ['school-phone', `window.__capture('settings'); setTimeout(async () => { const S = window.lockbox.school; const u = (r) => r.value || r; let v = u(await S.get()); if (!v.credential.configured) v = u(await S.setAnswer({ kind: 'pin', answer: '2468' })); if (!v.on) v = u(await S.enable()); if (v.name !== 'Class time') await S.rename('Class time', '2468'); setTimeout(() => document.querySelector('#school-tile').scrollIntoView({ block: 'start' }), 400); }, 600)`, [390, 844], 4000],
     ['folder-backup', `window.__capture('settings'); setTimeout(() => window.LockboxFolders.openBackup(), 600)`, null, 2200],
     ['phone-settings', `window.__capture('settings'); setTimeout(() => document.querySelector('.funny-setting').scrollIntoView({ block: 'start' }), 600)`, [390, 844], 1800],
     ['web-builder', `window.__capture('web')`, [1600, 960], 3500],
@@ -1235,7 +1255,7 @@ if (squirrelEvent && squirrelEvent !== 'firstrun') {
   if (!isolated && !app.requestSingleInstanceLock()) app.quit();
   else {
     app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-    app.whenReady().then(() => { registerIpc(); createWindow(); folders.start().catch((err) => console.error('Profile folder start failed:', err.message)); schedules.start(); if (!isolated) { startUpdates(); startReminder(); } });
+    app.whenReady().then(() => { registerIpc(); createWindow(); folders.start().catch((err) => console.error('Profile folder start failed:', err.message)); schedules.start(); schoolMode.start().catch((err) => console.error('School mode start failed:', err.message)); if (!isolated) { startUpdates(); startReminder(); } });
     app.on('window-all-closed', () => app.quit());
   }
 }

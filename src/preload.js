@@ -25,6 +25,15 @@ contextBridge.exposeInMainWorld('lockbox', {
     refresh: () => invoke('build:refresh'),
     onState: (fn) => on('build:state', fn),
   },
+  school: {
+    get: () => invoke('school:get'),
+    setAnswer: (input) => invoke('school:set-answer', input),
+    forgetAnswer: (answer) => invoke('school:forget-answer', { answer }),
+    enable: (name) => invoke('school:enable', { name }),
+    disable: (answer) => invoke('school:disable', { answer }),
+    rename: (name, answer) => invoke('school:rename', { name, answer }),
+    onChanged: (fn) => on('school:changed', fn),
+  },
   schedules: {
     get: () => invoke('schedules:get'),
     saveRule: (input) => invoke('schedules:save-rule', input),

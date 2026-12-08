@@ -89,6 +89,13 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 - The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
 - Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.
 
+## School mode
+
+- Pure rules in `src/core/school.js` (record parse and serialise, names, the 70-byte verifier, effective settings, wrong-answer waits); the main-process side is `src/school.js` (watch, locked writes, IPC); Credential Manager access is `src/win-credentials.js` (PowerShell P/Invoke over standard input). The window side is `src/renderer/school.js`, guides in `src/renderer/guides-school.js`.
+- Hidden controls carry `data-cap="cantonese|funny|vocabulary"`; while on they are moved into a document fragment (`window.__hiddenStore`), and `$` in `app.js` and `schedules.js` still finds them there. Plain-English twins carry `data-only-school`. Notes, toasts and changelog entries that mention hidden things are filtered with `lockboxSchool.mentionsHidden`.
+- Isolated runs (`LOCKBOX_CAPTURE`, `LOCKBOX_E2E`) use `userData/school-test` and a file stand-in vault, never the real record or Credential Manager.
+- Scenes `school-off`, `school-dialog`, `school-on` and `school-phone` set a sample PIN 2468 in the throwaway capture profile.
+
 ## Schedules
 
 - Rules and checks are pure functions in `src/core/schedule.js` (window rules, precedence, answer checks); the main-process runner is `src/schedules.js` (asks open sources, keeps the last good answer, one alert per failure, sends the overlay); the window side is `src/renderer/schedules.js` and the guides are in `src/renderer/guides-schedules.js`.
