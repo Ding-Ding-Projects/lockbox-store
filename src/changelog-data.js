@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "7035ba6a7bdf048dafdbd5b444ec612eeef5800a",
+  "generatedFrom": "57531b7f3f8edf6e37ab8615519c30770d4ec9e0",
   "versions": [
+    {
+      "version": "0.2.42",
+      "tag": "v0.2.42",
+      "released": "2026-12-08T00:57:19Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "57531b7f3f8edf6e37ab8615519c30770d4ec9e0",
+          "date": "2026-12-07T19:55:10-05:00",
+          "category": "added",
+          "en": "Give every release a dim sum code name, and stop test runs inheriting old profiles",
+          "yue": "每次發佈而家都有個點心代號：由公開點心相簿揀下一味未用過、有相嘅點心， 記喺發佈說明入面，保證同一籠點心唔會上兩次枱。關於頁、更新內容同網站都 睇得到。順手捉咗三隻搞到測試時好時壞嘅蟲：Windows 會重用進程編號， 測試竟然會執到上一次嘅設定嚟用，好似食咗人哋嘅剩菜咁。"
+        }
+      ]
+    },
     {
       "version": "0.2.41",
       "tag": "v0.2.41",

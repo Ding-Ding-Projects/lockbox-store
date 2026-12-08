@@ -19,6 +19,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so the line counter can attribute every surviving line with git blame.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,6 +40,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release-code-name.js --repo "${{ github.repository }}" --json src/release-code-name.json --notes code-name.md
+      # The line count table comes from the committed counter, run over this exact commit.
+      - name: Count lines
+        run: node scripts/count-lines.js > line-count.md
       - run: npx electron-forge make --platform=win32 --arch=x64
       - name: Publish release
         shell: pwsh
@@ -47,8 +53,16 @@ jobs:
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
           $dir = 'out/make/squirrel.windows/x64'
           $files = Get-ChildItem $dir -File | ForEach-Object { $_.FullName }
-          $notes = "Windows installer built from $env:GITHUB_SHA. Run LockboxStoreSetup.exe. The installer is not signed, so Windows shows an unknown publisher warning.`n`n" + (Get-Content code-name.md -Raw)
+          $notes = "Windows installer built from $env:GITHUB_SHA. Run LockboxStoreSetup.exe. The installer is not signed, so Windows shows an unknown publisher warning.`n`n" + (Get-Content code-name.md -Raw) + "`n" + (Get-Content line-count.md -Raw)
           Set-Content release-notes.md $notes -Encoding utf8
           $exists = gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
           else { gh release create $tag @files --title "Lockbox Store $tag" --notes-file release-notes.md --target $env:GITHUB_SHA }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # Timing runs from the first job's start in the run record to the end of publication.
+          $completed = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+          $started = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/jobs" --jq '[.jobs[].started_at] | sort | .[0]'
+          $timing = node scripts/release-timing.js --started "$started" --completed "$completed"
+          $notes = $notes + "`n### Workflow timing`n`n" + (($timing | ForEach-Object { "- $_" }) -join "`n") + "`n"
+          Set-Content release-notes.md $notes -Encoding utf8
+          gh release edit $tag --notes-file release-notes.md
