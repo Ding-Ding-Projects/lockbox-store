@@ -5,6 +5,7 @@
 - [Accent colour, colour picker and rainbow](accent-colour.md)
 - [Visual layer: aurora, glass and motion](visual-layer.md)
 - [Clean-up reminder](clean-up-reminder.md)
+- [Dim sum surprise](dim-sum-surprise.md)
 - [Personal wording](personal-wording.md)
 - [Folding search bars, filters and statistics](folding-panels.md)
 - [Info buttons and guides](info-buttons.md)

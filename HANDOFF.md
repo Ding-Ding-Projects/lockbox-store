@@ -89,6 +89,13 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 - The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
 - Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.
 
+## Dim sum surprise
+
+- Pure rules in `src/core/dimsum.js` (draw, published-only filter, skip rules, names); the main-process side is `src/dimsum.js` (weekly catalog refresh at an exact commit, photo cache in `userData/dimsum`, one decision per launch); the window side is `src/renderer/dimsum.js`, guide in `src/renderer/guides-dimsum.js`.
+- E2E runs never fetch (`fetchImpl` rejects under `LOCKBOX_E2E`); the test seeds `userData/dimsum/catalog.json` and a PNG. Capture runs read the real public catalog. `dimsum:test-launch` exists only in isolated runs.
+- Never add a dim sum photo or catalog copy to this repository.
+- Scenes `dimsum`, `dimsum-nophoto` and `dimsum-phone`.
+
 ## School mode
 
 - Pure rules in `src/core/school.js` (record parse and serialise, names, the 70-byte verifier, effective settings, wrong-answer waits); the main-process side is `src/school.js` (watch, locked writes, IPC); Credential Manager access is `src/win-credentials.js` (PowerShell P/Invoke over standard input). The window side is `src/renderer/school.js`, guides in `src/renderer/guides-school.js`.

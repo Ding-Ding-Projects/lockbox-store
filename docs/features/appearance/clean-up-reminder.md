@@ -17,7 +17,7 @@ Every few hours a small note asks **"Did you clean the mess yet?"** (Cantonese: 
 
 ## Not available
 
-The app has no quiet hours, do-not-disturb, low-stimulation or school mode yet, so the reminder cannot follow them. When those settings arrive, the reminder must skip itself during quiet hours rather than save itself up.
+The app has no quiet hours, do-not-disturb or low-stimulation setting yet, so the reminder cannot follow them. When those settings arrive, the reminder must skip itself during quiet hours rather than save itself up.
 
 ## Verification
 

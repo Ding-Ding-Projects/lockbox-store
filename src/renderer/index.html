@@ -306,6 +306,7 @@
           <div class="setting setting-wide" data-keywords="accent colour color rainbow picker hue appearance 顏色 彩虹"><div><h3 data-i18n="apAccent">Accent colour</h3><p data-i18n="apAccentHelp">Pick a colour, choose any colour with the picker, or let a rainbow cycle through every colour.</p></div><div id="s-accent" class="ap"></div></div>
           <div class="setting" data-keywords="motion animation reduced 動畫"><div><h3 data-i18n="motion">Motion</h3><p data-i18n="motionHelp">Animations and transitions. Windows reduced motion always wins.</p></div><input type="checkbox" id="s-motion" class="switch"></div>
           <div class="setting" data-keywords="emoji dialog message box title 表情 對話框"><div><h3 data-i18n="dialogEmoji">Show emojis in dialogs and message boxes</h3><p data-i18n="dialogEmojiHelp">Adds one emoji beside each dialog's title, never in its buttons or in what a screen reader announces. On by default.</p></div><input type="checkbox" id="s-dialog-emoji" class="switch"></div>
+          <div class="setting" id="ds-tile" data-cap="dimsum" data-keywords="dim sum surprise dumpling 點心 驚喜"><div><h3 data-i18n="dsSetting">Dim sum surprise</h3><p data-i18n="dsHelp">Now and then, when the app starts, a dim sum dish says hello for a few seconds. Photos come from the public dim sum catalog.</p><p class="sr-only" id="ds-live" role="status" aria-live="polite"></p></div><input type="checkbox" id="s-dimsum" class="switch" checked aria-describedby="ds-live"></div>
           <div class="setting" data-keywords="sound audio 聲效"><div><h3 data-i18n="sounds">Action sounds</h3><p data-i18n="soundsHelp">Short sounds when an install succeeds or fails.</p></div><input type="checkbox" id="s-sounds" class="switch"></div>
           <div class="setting" data-keywords="update updates version restart 更新 版本"><div><h3 data-i18n="autoUpdate">Automatic updates</h3><p data-i18n="autoUpdateHelp">Download new versions in the background. They apply when you restart the app.</p><p class="update-status" id="update-status" role="status" aria-live="polite"></p><div class="row"><button class="btn tonal" id="update-check" data-i18n="updateCheck">Check now</button><button class="btn filled" id="update-restart" hidden data-i18n="updateRestart">Restart to update</button></div></div><input type="checkbox" id="s-autoupdate" class="switch"></div>
           <div class="setting" id="s-remind-tile" data-keywords="clean mess reminder tidy brother 執嘢 提醒 執咗"><div><h3 data-i18n="remindSetting">Clean-up reminder</h3><p data-i18n="remindHelp">A small note asks "Did you clean the mess yet?" at most once every few hours.</p><p class="remind-why" data-i18n="remindWhy">Your brother's expectations are sky high. Even an atom growing wrong will start a war!</p><div class="row"><label class="inline-field"><span data-i18n="remindEvery">Every</span> <select id="s-remind-hours" aria-label="Clean-up reminder interval"></select></label><button class="btn text" id="s-remind-reset" data-i18n="resetOne">Reset</button></div></div><input type="checkbox" id="s-remind" class="switch" aria-label="Clean-up reminder"></div>
@@ -738,7 +739,9 @@
   <script src="guides-folders.js"></script>
   <script src="guides-schedules.js"></script>
   <script src="school.js"></script>
+  <script src="dimsum.js"></script>
   <script src="guides-school.js"></script>
+  <script src="guides-dimsum.js"></script>
   <script src="quick-add.js"></script>
   <script src="guide.js"></script>
 </body>

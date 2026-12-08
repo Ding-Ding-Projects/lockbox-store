@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('lockbox', {
     refresh: () => invoke('build:refresh'),
     onState: (fn) => on('build:state', fn),
   },
+  dimsum: {
+    launch: (input) => invoke('dimsum:launch', input),
+    testLaunch: (input) => invoke('dimsum:test-launch', input),
+  },
   school: {
     get: () => invoke('school:get'),
     setAnswer: (input) => invoke('school:set-answer', input),

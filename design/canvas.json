@@ -769,6 +769,30 @@
       "w": 390,
       "x": 16990,
       "y": 0
+    },
+    "VividDimSum.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Dim sum surprise: a dish says hello, and its switch cannot be turned off",
+      "w": 1360,
+      "x": 17680,
+      "y": 0
+    },
+    "VividDimSumNoPhoto.dc.html": {
+      "h": 880,
+      "page": "settings",
+      "title": "Dim sum surprise when the public photo is unavailable",
+      "w": 1360,
+      "x": 19640,
+      "y": 0
+    },
+    "VividPhoneDimSum.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Dim sum surprise on a narrow phone window",
+      "w": 390,
+      "x": 17980,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -883,7 +907,10 @@
     "sticky-vividschooloff",
     "sticky-vividschoolsetup",
     "sticky-vividschoolon",
-    "sticky-vividphoneschool"
+    "sticky-vividphoneschool",
+    "sticky-vividdimsum",
+    "sticky-vividdimsumnophoto",
+    "sticky-vividphonedimsum"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1713,6 +1740,30 @@
       "w": 320,
       "x": 17420,
       "y": 0
+    },
+    "sticky-vividdimsum": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "About one launch in ten, a dim sum dish from the public dim sum catalog slides in at the bottom left with its photo and its English and Chinese names. It never takes focus, never covers a dialog, skips the first run, updates and School mode, and leaves by itself. Turning its switch off slides it straight back on and says so.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 19080,
+      "y": 0
+    },
+    "sticky-vividdimsumnophoto": {
+      "fill": "yellow",
+      "page": "settings",
+      "text": "If the public catalog photo cannot be fetched, the card shows the dish name alone and says the photo is unavailable. Nothing is filled in locally.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 21040,
+      "y": 0
+    },
+    "sticky-vividphonedimsum": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the card sits above the demonstration banner and the bottom bar, and the dish name wraps instead of being cut.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 18410,
+      "y": 0
     }
   },
   "order": [
@@ -1811,7 +1862,10 @@
     "VividSchoolOff.dc.html",
     "VividSchoolSetup.dc.html",
     "VividSchoolOn.dc.html",
-    "VividPhoneSchool.dc.html"
+    "VividPhoneSchool.dc.html",
+    "VividDimSum.dc.html",
+    "VividDimSumNoPhoto.dc.html",
+    "VividPhoneDimSum.dc.html"
   ],
   "pages": [
     {

@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "cc08ebe7c2de8a7ce1c3c6215e17521bcb476832",
+  "generatedFrom": "e19e9a51d66d9b341037186e61147263544c6f23",
   "versions": [
+    {
+      "version": "0.2.40",
+      "tag": "v0.2.40",
+      "released": "2026-12-08T00:03:33Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "e19e9a51d66d9b341037186e61147263544c6f23",
+          "date": "2026-12-07T19:01:43-05:00",
+          "category": "added",
+          "en": "Add School mode, the shared classroom switch",
+          "yue": "學校模式嚟咗：一個掣管晒全部 Ding Ding Projects App。一開，Lockbox Store 即刻講返正經英文，笑話跌到第一級，廣東話、雙語、搞笑程度同自訂字眼成個 消失，唔係變灰咁簡單。想熄？要用共用 PIN 或者密碼，淨係存加鹽檢查值喺 Windows 認證管理員。改咗名，舊名喺邊度都搵唔返。佢係減速帶唔係夾萬， 個掣自己都老實講：刪咗共用記錄就熄。記錄即時睇住，讀唔到就保持開住。"
+        }
+      ]
+    },
     {
       "version": "0.2.39",
       "tag": "v0.2.39",

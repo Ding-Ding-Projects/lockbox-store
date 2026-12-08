@@ -118,7 +118,7 @@
   new MutationObserver(refreshHero).observe(document.getElementById('store-body'), { attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- Settings tiles: stagger order and an icon badge for each ----------
-  const BADGE = { language: '文', funny: '☺', dialogEmoji: '✿', theme: '◐', apAccent: '✺', motion: '≋', sounds: '♪', autoUpdate: '⟳', csSetting: '⇡', remindSetting: '✧', keepFiles: '⧉', workFolder: '▤', foldersH: '⌂', dockerSignIn: '⇥', createH: '✚', lfsH: '⇄', savedSecrets: '⚿', reset: '↺', dnSetting: '✎', clSetting: 'ⓘ', pwSetting: '❝', scH: '◷' };
+  const BADGE = { language: '文', funny: '☺', dialogEmoji: '✿', theme: '◐', apAccent: '✺', motion: '≋', sounds: '♪', autoUpdate: '⟳', csSetting: '⇡', remindSetting: '✧', keepFiles: '⧉', workFolder: '▤', foldersH: '⌂', dockerSignIn: '⇥', createH: '✚', lfsH: '⇄', savedSecrets: '⚿', reset: '↺', dnSetting: '✎', clSetting: 'ⓘ', pwSetting: '❝', scH: '◷', dsSetting: '❀' };
   document.querySelectorAll('.settings .setting').forEach((s, i) => {
     s.style.setProperty('--i', String(i));
     const key = s.querySelector('h3')?.dataset.i18n;

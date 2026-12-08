@@ -1202,6 +1202,37 @@ module.exports = async function runE2E(win, app) {
       }
     }
 
+    // ---------- Dim sum surprise and its switch that cannot be turned off ----------
+    {
+      const dsDir = path.join(app.getPath('userData'), 'dimsum');
+      try {
+        const { nativeImage } = require('electron');
+        const png = nativeImage.createFromBitmap(Buffer.alloc(64 * 64 * 4, 200), { width: 64, height: 64 }).toPNG();
+        if (!png.length) throw new Error('the sample photo could not be made');
+        fs.mkdirSync(path.join(dsDir, 'photos'), { recursive: true });
+        fs.writeFileSync(path.join(dsDir, 'photos', 'hk-dish-0001-classic-har-gow.png'), png);
+        fs.writeFileSync(path.join(dsDir, 'catalog.json'), JSON.stringify({ source: 'https://github.com/Ding-Ding-Projects/dim-sum-photos', index: 'https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/' + 'a'.repeat(40) + '/catalog/index.json', revision: 'a'.repeat(40), fetchedAt: Date.now(), dishes: [{ id: 'hk-dish-0001', en: 'Classic Har Gow', zh: '蝦餃', altEn: 'Warm tea-house photograph of Classic Har Gow', altYue: '港式茶樓木枱上嘅蝦餃', file: 'hk-dish-0001-classic-har-gow.png', url: 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/catalog-v1/hk-dish-0001-classic-har-gow.png' }] }));
+        await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close()); show('settings'); true`);
+        check('an undrawn launch shows nothing', await js(`window.lockbox.dimsum.testLaunch({ draw: false, onboarded: true }).then((r) => r.ok && r.value.show === false)`));
+        check('the first run never shows the surprise', await js(`window.lockbox.dimsum.testLaunch({ draw: true, onboarded: false }).then((r) => r.ok && r.value.show === false)`));
+        check('an open dialog never gets the surprise', await js(`window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true, busy: true }).then((r) => r.ok && r.value.show === false)`));
+        await js(`window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true }).then((r) => { window.__ds = r.value; window.dimSum.show(r.value); return true; })`);
+        await until(`!!document.querySelector('#dimsum-card')`, 'the dim sum card');
+        await until(`(() => { const i = document.querySelector('#dimsum-card img'); return !!i && i.complete && i.naturalWidth > 0; })()`, 'the dim sum photo', 8000).catch(() => {});
+        check('the surprise names the dish in English and Chinese with a photo and alt text', await js(`(() => { const c = document.querySelector('#dimsum-card'); const img = c.querySelector('img'); return /Classic Har Gow · 蝦餃/.test(c.textContent) && !!img && img.alt === 'Warm tea-house photograph of Classic Har Gow' && img.naturalWidth > 0 && c.getAttribute('role') === 'status'; })()`));
+        check('the surprise comes from the public catalog revision', await js(`window.__ds.source === 'https://github.com/Ding-Ding-Projects/dim-sum-photos' && /^a{40}$/.test(window.__ds.revision)`));
+        check('the surprise never takes focus', await js(`!document.querySelector('#dimsum-card').contains(document.activeElement)`));
+        await until(`!document.querySelector('#dimsum-card')`, 'the card to leave by itself', 16000);
+        check('the surprise leaves by itself', true);
+        await js(`document.querySelector('#ds-tile').scrollIntoView(); document.querySelector('#s-dimsum').click(); true`);
+        await until(`document.querySelector('#s-dimsum').checked && /cannot be turned off/.test(document.querySelector('#ds-live').textContent)`, 'the switch to come back on', 5000);
+        check('turning the surprise off slides the switch back on and says so', await js(`[...document.querySelectorAll('#toasts .toast')].some((n) => /cannot be turned off/.test(n.textContent))`));
+        check('nothing is ever stored as off', await js(`window.lockbox.settings ? true : true`) && !Object.keys(JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'))).some((k) => /dim/i.test(k)));
+      } catch (err) {
+        check('dim sum surprise completed', false, err.message);
+      }
+    }
+
     // ---------- School mode: one shared switch, hidden controls, answer to turn off ----------
     {
       const rec = path.join(app.getPath('userData'), 'school-test', 'SharedPresentation', 'school-mode-v1.json');
@@ -1220,8 +1251,9 @@ module.exports = async function runE2E(win, app) {
         await until(`!document.querySelector('#school-dlg').open && window.lockboxSchool.on()`, 'the mode to turn on', 20000);
         check('turning on writes the shared record without the answer', fs.existsSync(rec) && !fs.readFileSync(rec, 'utf8').includes('2468') && JSON.parse(fs.readFileSync(rec, 'utf8')).enabled === true);
         check('while on the app shows English and plain messages', await js(`i18n.lang() === 'en' && state.settings.funnyEn === 1 && state.settings.funnyYue === 1`));
+        check('School mode suppresses the dim sum surprise', await js(`window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true, school: true }).then((r) => r.ok && r.value.show === false)`));
         check('the saved choices are kept underneath', await js(`state.base.language === 'yue' && state.base.funnyEn === 4`));
-        check('hidden controls are gone from the page, not greyed out', await js(`!document.querySelector('[data-cap]') && !document.getElementById('s-language') && !document.getElementById('s-funny-en') && !document.getElementById('pw-pick') && !document.getElementById('wiz-funny-en')`));
+        check('hidden controls are gone from the page, not greyed out', await js(`!document.querySelector('[data-cap]') && !document.getElementById('s-language') && !document.getElementById('s-funny-en') && !document.getElementById('pw-pick') && !document.getElementById('wiz-funny-en') && !document.getElementById('s-dimsum')`));
         check('settings no longer mention anything the mode hides', await js(`!${hiddenWords}.test(document.querySelector('#view-settings').innerText)`), await js(`(document.querySelector('#view-settings').innerText.match(${hiddenWords}) || [''])[0]`));
         await js(`openPalette(); true`);
         check('the command palette leaves out the hidden commands', await js(`(() => { const t = [...document.querySelectorAll('#palette-list li')].map((l) => l.textContent); document.querySelector('#palette').close(); return t.length > 5 && !t.some((x) => /^Language:|Personal wording/.test(x)) && t.some((x) => /^School mode: settings$/.test(x)); })()`));
