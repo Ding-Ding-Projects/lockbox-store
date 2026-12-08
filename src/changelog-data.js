@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "57531b7f3f8edf6e37ab8615519c30770d4ec9e0",
+  "generatedFrom": "42b88ffae92d19d37de2f28a635d610010665636",
   "versions": [
+    {
+      "version": "0.2.43",
+      "tag": "v0.2.43",
+      "released": "2026-12-08T01:09:44Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "42b88ffae92d19d37de2f28a635d610010665636",
+          "date": "2026-12-07T20:07:08-05:00",
+          "category": "changed",
+          "en": "Count every release's lines and time its workflow, by the workflow itself",
+          "yue": "每個 release 而家會自己數行數同計時：count-lines.js 喺發佈嗰個 commit 上面數， 源碼、測試、樣式、腳本、設定、文件分開列，lockfile 同自動生成嘅嘢唔計入項目 總數但照樣擺出嚟。行數數兩次（同空樹 diff 一次，git blame 一次），對唔上就 唔准發佈，張表冇得自己呃自己。發佈完再加開始、完成同總時長，時間由 run 記錄 讀出嚟，冇記錄就照直講，唔會作個數出嚟。人手估算寫明係估算，因為冇人真係 手打咗兩萬六千行去驗證。"
+        }
+      ]
+    },
     {
       "version": "0.2.42",
       "tag": "v0.2.42",

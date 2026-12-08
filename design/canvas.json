@@ -809,6 +809,14 @@
       "w": 1360,
       "x": 6480,
       "y": 0
+    },
+    "VividStoreSetup.dc.html": {
+      "h": 880,
+      "page": "builder",
+      "title": "Web store setup: arrow-key form with live checks, captured from the real host script",
+      "w": 1360,
+      "x": 16280,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -928,7 +936,8 @@
     "sticky-vividdimsumnophoto",
     "sticky-vividphonedimsum",
     "sticky-vividphonecodename",
-    "sticky-vividcodename"
+    "sticky-vividcodename",
+    "sticky-vividstoresetup"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1798,6 +1807,14 @@
       "w": 320,
       "x": 7880,
       "y": 0
+    },
+    "sticky-vividstoresetup": {
+      "fill": "yellow",
+      "page": "builder",
+      "text": "The generated web store asks for its settings in an arrow-key form instead of plain questions. Every row shows its value and a live check; editing a row re-checks on every key, secrets show only stars, typing replaces the old value. Save is refused, naming the rows to fix, until every check passes; Make a new passcode fills in a word passcode. Esc writes nothing. Plain questions remain for small or dumb terminals. Captured from host.ps1 in a hidden console with real keys (scripts/design/capture-store-setup.js).\nTry: accent Tweak recolours the window edges; motion Tweak stops the blinking cursor and the rise.",
+      "w": 320,
+      "x": 17680,
+      "y": 0
     }
   },
   "order": [
@@ -1901,7 +1918,8 @@
     "VividDimSumNoPhoto.dc.html",
     "VividPhoneDimSum.dc.html",
     "VividPhoneCodeName.dc.html",
-    "VividCodeName.dc.html"
+    "VividCodeName.dc.html",
+    "VividStoreSetup.dc.html"
   ],
   "pages": [
     {

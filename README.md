@@ -71,6 +71,25 @@ npm run e2e
 
 The end-to-end check opens the real app window (hidden) against a local test registry and drives it: unlock, select two packages, install them as a queue with real `.cmd` installers, check the Installed tab, edit a package in the Builder catalog, remove one, and reinstall to prove the edited arguments run.
 
+## Size
+
+Figures from the [v0.2.43 release notes](https://github.com/Ding-Ding-Projects/lockbox-store/releases/tag/v0.2.43), counted by the release workflow with `node scripts/count-lines.js` at commit 42b88ff. Every release carries the full table.
+
+| Group | Lines | Non-blank |
+| --- | ---: | ---: |
+| App and website source | 17,014 | 16,270 |
+| Tests | 4,429 | 4,145 |
+| Styles and markup | 2,699 | 2,595 |
+| Build and design scripts | 1,898 | 1,795 |
+| Workflows and config | 156 | 148 |
+| Documentation | 2,257 | 1,646 |
+| **Project total** | 28,453 | 26,599 |
+| Grand total, with the lockfile, generated files and evidence records | 191,184 | 172,293 |
+
+All 28,453 surviving project lines were written by agents, by the rule in the release notes (`git blame`, counting a line as agent-written when its commit author is an automation identity or carries a Co-Authored-By trailer naming an agent).
+
+**How long by hand (an estimate, not a measurement):** roughly 766 to 1,532 working hours, about 19 to 38 weeks at 40 hours a week, for one person to write the project total. Method: the 26,599 non-blank project lines divided by an assumed rate of finished, tested work per group (app source 15 to 30 lines an hour, tests and scripts 20 to 40, styles and markup 25 to 50, config 30 to 60, documentation 40 to 80). Generated files, the lockfile and evidence records are left out. These figures are refreshed only from a published release.
+
 ## Project documents
 
 - [Roadmap](ROADMAP.md)

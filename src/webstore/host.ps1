@@ -4,7 +4,9 @@
 #   host.bat --logs      start if needed, then watch live status and logs
 #   host.bat --status    show whether it is running and answering
 #   host.bat --stop      stop the store (the container is kept)
-#   host.bat --setup     ask again for the settings in .env
+#   host.bat --setup     ask again for the settings in .env (arrow-key form with live checks;
+#                        set LOCKBOX_PLAIN_SETUP=1 for plain line-by-line questions)
+#   host.bat --validate NAME VALUE  check one setting the way setup does
 # Works with Windows PowerShell 5.1 and PowerShell 7.
 $Mode = ''
 if ($args.Count -gt 0) { $Mode = [string]$args[0] }
@@ -63,6 +65,140 @@ function Read-Hidden([string]$Label, [bool]$Keep) {
   return $p
 }
 
+# Checks one setting against the others. Returns '' when it is fine, or what is wrong with it.
+function Test-Setting([string]$Key, [string]$Value, $map) {
+  switch ($Key) {
+    'REGISTRY' {
+      if (-not $Value) { return 'Enter the registry host, for example registry-1.docker.io.' }
+      if ($Value -notmatch '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$') { return 'Use a host name with an optional :port, without https:// or a path.' }
+    }
+    'REPOSITORY' {
+      if (-not $Value) { return 'Enter the catalog repository, for example yourname/catalog.' }
+      if ($Value -cnotmatch '^[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)+$') { return 'Use lowercase owner/name, for example yourname/catalog.' }
+    }
+    'PULL_USER' { if ($Value -match '\s') { return 'A user name has no spaces.' } }
+    'PULL_TOKEN' { if ($map -and $map['PULL_USER'] -and -not $Value) { return 'A private repository needs an access token.' } }
+    'CATALOG_PASSWORD' { if (-not $Value) { return 'Enter the catalog password.' } }
+    'STORE_PASSCODE' { if ($Value.Length -lt 8) { return 'Use at least 8 characters, or choose Make a new passcode.' } }
+  }
+  return ''
+}
+function Get-SettingProblems($map) {
+  $out = @()
+  foreach ($k in 'REGISTRY','REPOSITORY','PULL_USER','PULL_TOKEN','CATALOG_PASSWORD','STORE_PASSCODE') {
+    $e = Test-Setting $k ([string]$map[$k]) $map
+    if ($e) { $out += "${k}: $e" }
+  }
+  return $out
+}
+
+# The arrow-key form needs a real console window; anything else gets the line-by-line questions.
+function Test-Tui {
+  if ($env:LOCKBOX_PLAIN_SETUP) { return $false }
+  try { return ([Console]::WindowWidth -ge 50 -and [Console]::WindowHeight -ge 16) } catch { return $false }
+}
+function Fit([string]$s, [int]$w) { if ($s.Length -gt $w) { return $s.Substring(0, $w) }; return $s.PadRight($w) }
+
+# Edits one row in place. Every key re-checks the value and shows the result under it.
+# Returns the new value, or $null to leave the row as it was (Esc, or Enter on an empty secret).
+function Read-Field([string]$Key, [string]$Label, [bool]$Hidden, $map) {
+  $text = ''
+  if (-not $Hidden) { $text = [string]$map[$Key] }
+  $fresh = $true   # the first key typed replaces the old value; Backspace edits it instead
+  Write-Host "`n"
+  $top = [Console]::CursorTop - 2
+  $w = [Math]::Max(20, [Console]::WindowWidth - 1)
+  while ($true) {
+    $probe = @{}; foreach ($k in $map.Keys) { $probe[$k] = $map[$k] }
+    $keep = $Hidden -and -not $text -and [bool]$map[$Key]
+    if (-not $keep) { $probe[$Key] = $text }
+    $err = Test-Setting $Key ([string]$probe[$Key]) $probe
+    $shown = $text
+    if ($Hidden) { $shown = '*' * $text.Length }
+    $l1 = "  ${Label}: $shown"
+    $l2 = '  ok'; $color = 'Green'
+    if ($keep) { $l2 = '  Enter keeps the saved one.' } elseif ($err) { $l2 = "  ! $err"; $color = 'Yellow' }
+    [Console]::SetCursorPosition(0, $top)
+    Write-Host (Fit $l1 $w)
+    Write-Host (Fit $l2 $w) -ForegroundColor $color -NoNewline
+    [Console]::SetCursorPosition([Math]::Min($l1.Length, $w), $top)
+    $k = [Console]::ReadKey($true)
+    if ($k.Key -eq 'Enter') { if ($keep) { return $null }; return $text.Trim() }
+    if ($k.Key -eq 'Escape') { return $null }
+    if ($k.Key -eq 'Backspace') { $fresh = $false; if ($text.Length) { $text = $text.Substring(0, $text.Length - 1) }; continue }
+    if ($k.KeyChar -and -not [char]::IsControl($k.KeyChar)) { if ($fresh) { $text = '' }; $fresh = $false; $text += $k.KeyChar }
+  }
+}
+
+function Invoke-SetupForm($map) {
+  $sel = 0; $note = ''; $gen = $false
+  while ($true) {
+    $rows = @(
+      @{ k = 'REGISTRY'; l = 'Registry' },
+      @{ k = 'REPOSITORY'; l = 'Catalog repository' },
+      @{ k = 'PULL_USER'; l = 'Registry user (empty if public)' }
+    )
+    if ($map['PULL_USER']) { $rows += @{ k = 'PULL_TOKEN'; l = 'Access token'; h = $true } }
+    $rows += @{ k = 'CATALOG_PASSWORD'; l = 'Catalog password'; h = $true }
+    $rows += @{ k = 'STORE_PASSCODE'; l = 'Visitor passcode' }
+    $rows += @{ a = 'new'; l = 'Make a new passcode' }
+    $rows += @{ a = 'save'; l = 'Save' }
+    $rows += @{ a = 'quit'; l = 'Quit without saving' }
+    if ($sel -ge $rows.Count) { $sel = $rows.Count - 1 }
+    $bad = @($rows | Where-Object { $_.k -and (Test-Setting $_.k ([string]$map[$_.k]) $map) })
+    Clear-Host
+    Say "Set up $Title" 'Cyan'
+    Say 'Up and Down (or j and k, Tab) choose a row, Enter changes it, Esc quits without saving.' 'DarkGray'
+    Say ''
+    for ($i = 0; $i -lt $rows.Count; $i++) {
+      $r = $rows[$i]
+      $mark = ' '; $color = 'Gray'
+      if ($i -eq $sel) { $mark = '>'; $color = 'White' }
+      if ($r.k) {
+        $v = [string]$map[$r.k]
+        $shown = $v
+        if ($r.h) { $shown = $(if ($v) { 'saved' } else { 'not set' }) } elseif (-not $v) { $shown = '(empty)' }
+        if ($r.k -eq 'STORE_PASSCODE' -and $gen) { $shown += '  (new: write it down)' }
+        $err = Test-Setting $r.k $v $map
+        Write-Host (" $mark {0,-33} {1}" -f $r.l, $shown) -ForegroundColor $color -NoNewline
+        if ($err) { Write-Host "   ! $err" -ForegroundColor Yellow } else { Write-Host '   ok' -ForegroundColor Green }
+      } else {
+        if ($r.a -eq 'new') { Say '' }
+        Say " $mark [$($r.l)]" $color
+      }
+    }
+    Say ''
+    if ($note) { Say $note 'Yellow' }
+    $key = [Console]::ReadKey($true)
+    $note = ''
+    $ch = [string]$key.KeyChar
+    if ($key.Key -eq 'UpArrow' -or $ch -ceq 'k' -or ($key.Key -eq 'Tab' -and ($key.Modifiers -band [ConsoleModifiers]::Shift))) { $sel = ($sel - 1 + $rows.Count) % $rows.Count; continue }
+    if ($key.Key -eq 'DownArrow' -or $ch -ceq 'j' -or $key.Key -eq 'Tab') { $sel = ($sel + 1) % $rows.Count; continue }
+    if ($key.Key -eq 'Escape') { Clear-Host; Fail 'Setup cancelled. Nothing was written.' }
+    if ($key.Key -ne 'Enter') { continue }
+    $r = $rows[$sel]
+    if ($r.k) {
+      Say "Change $($r.l). Typing replaces it, Backspace edits it, Enter keeps it, Esc leaves the row as it was." 'DarkGray'
+      $v = Read-Field $r.k $r.l ([bool]$r.h) $map
+      if ($null -ne $v) { $map[$r.k] = $v; if ($r.k -eq 'STORE_PASSCODE') { $gen = $false } }
+      if ($r.k -eq 'PULL_USER' -and -not $map['PULL_USER']) { $map['PULL_TOKEN'] = '' }
+    } elseif ($r.a -eq 'new') {
+      $map['STORE_PASSCODE'] = New-Passcode; $gen = $true
+      $note = 'Made a new visitor passcode. Write it down: after saving it is only in .env.'
+    } elseif ($r.a -eq 'quit') {
+      Clear-Host; Fail 'Setup cancelled. Nothing was written.'
+    } elseif ($bad.Count) {
+      $note = "Fix the rows marked ! first: $(($bad | ForEach-Object { $_.l }) -join ', ')."
+    } else {
+      Write-EnvFile $map
+      Clear-Host
+      Say 'Saved .env.' 'Green'
+      if ($gen) { Say "Visitor passcode: $($map['STORE_PASSCODE'])  (write it down)" 'Yellow' }
+      return
+    }
+  }
+}
+
 # Asks only for what is missing (or everything with -All), shows a review, then writes .env.
 # Without a console it takes the same names from the environment, or stops and names what is missing.
 function Invoke-Setup([bool]$All = $false) {
@@ -77,18 +213,21 @@ function Invoke-Setup([bool]$All = $false) {
     $made = $false
     if (-not $map['STORE_PASSCODE']) { $map['STORE_PASSCODE'] = New-Passcode; $made = $true }
     $missing = @($required | Where-Object { -not $map[$_] })
-    if ($made -and $missing.Count -eq 0) { Say "New visitor passcode: $($map['STORE_PASSCODE'])  (shown once; it is saved in .env)" 'Yellow' }
     if ($missing.Count) { Fail "Missing settings: $($missing -join ', '). Set them as environment variables or run host.bat in a console." }
+    foreach ($e in @(Get-SettingProblems $map)) { Say "! $e" 'Yellow' }
+    if ($made) { Say "New visitor passcode: $($map['STORE_PASSCODE'])  (shown once; it is saved in .env)" 'Yellow' }
     Write-EnvFile $map; return
   }
+  if (-not $map['REGISTRY']) { $map['REGISTRY'] = 'registry-1.docker.io' }
+  if (Test-Tui) { Invoke-SetupForm $map; return }
   Say ''
   Say "Set up $Title" 'Cyan'
   Say 'Press Enter to keep the value in brackets. Nothing is shown while you type a password or token.' 'DarkGray'
   while ($true) {
-    $map['REGISTRY'] = Read-Plain 'Registry' ($(if ($map['REGISTRY']) { $map['REGISTRY'] } else { 'registry-1.docker.io' }))
+    $map['REGISTRY'] = Read-Plain 'Registry' $map['REGISTRY']
     $map['REPOSITORY'] = Read-Plain 'Catalog repository (for example yourname/catalog)' $map['REPOSITORY']
     $map['PULL_USER'] = Read-Plain 'Registry user for a private repository (empty if public)' $map['PULL_USER']
-    if ($map['PULL_USER']) { $t = Read-Hidden 'Access token' ([bool]$map['PULL_TOKEN']); if ($t) { $map['PULL_TOKEN'] = $t } }
+    if ($map['PULL_USER']) { $t = Read-Hidden 'Access token' ([bool]$map['PULL_TOKEN']); if ($t) { $map['PULL_TOKEN'] = $t } } else { $map['PULL_TOKEN'] = '' }
     $p = Read-Hidden 'Catalog password' ([bool]$map['CATALOG_PASSWORD']); if ($p) { $map['CATALOG_PASSWORD'] = $p }
     $generated = $false
     $c = Read-Plain 'Passcode for visitors (Enter makes one)' $map['STORE_PASSCODE']
@@ -102,8 +241,8 @@ function Invoke-Setup([bool]$All = $false) {
     Say "  Token        $(if ($map['PULL_TOKEN']) { 'saved' } else { 'none' })"
     Say "  Password     $(if ($map['CATALOG_PASSWORD']) { 'saved' } else { 'MISSING' })"
     Say "  Passcode     $($map['STORE_PASSCODE'])$(if ($generated) { '  (new: write it down, it is shown once)' })"
-    $missing = @($required | Where-Object { -not $map[$_] })
-    if ($missing.Count) { Say "Still missing: $($missing -join ', ')" 'Yellow'; continue }
+    $problems = @(Get-SettingProblems $map)
+    if ($problems.Count) { foreach ($e in $problems) { Say "  ! $e" 'Yellow' }; Say 'Answer again to fix them.' 'Yellow'; continue }
     $a = Read-Host 'Save these settings? [Y]es, [B]ack to change them, [Q]uit without saving'
     if ($a -match '^[Qq]') { Fail 'Setup cancelled. Nothing was written.' }
     if ($a -match '^[Bb]') { continue }
@@ -206,25 +345,41 @@ function Watch-Logs {
 }
 
 function Show-Menu {
+  $items = @(
+    @{ n = '1'; l = 'Start in the background and show the links' },
+    @{ n = '2'; l = 'Start and watch live status and logs' },
+    @{ n = '3'; l = 'Status' },
+    @{ n = '4'; l = 'Stop' },
+    @{ n = '5'; l = 'Change the settings' },
+    @{ n = 'Q'; l = 'Quit' }
+  )
+  $sel = 0
   while ($true) {
     Say ''
     Say "$Title (port $Port)" 'Cyan'
-    Say '  [1] Start in the background and show the links'
-    Say '  [2] Start and watch live status and logs'
-    Say '  [3] Status'
-    Say '  [4] Stop'
-    Say '  [5] Change the settings'
-    Say '  [Q] Quit'
-    $k = [Console]::ReadKey($true).KeyChar
-    switch -regex ($k) {
+    Say 'Up and Down choose, Enter runs it, or press the number.' 'DarkGray'
+    for ($i = 0; $i -lt $items.Count; $i++) {
+      if ($i -eq $sel) { Say "> [$($items[$i].n)] $($items[$i].l)" 'White' } else { Say "  [$($items[$i].n)] $($items[$i].l)" }
+    }
+    $key = [Console]::ReadKey($true)
+    $pick = [string]$key.KeyChar
+    if ($key.Key -eq 'UpArrow' -or $pick -ceq 'k') { $sel = ($sel - 1 + $items.Count) % $items.Count; Clear-MenuLines ($items.Count + 3); continue }
+    if ($key.Key -eq 'DownArrow' -or $pick -ceq 'j' -or $key.Key -eq 'Tab') { $sel = ($sel + 1) % $items.Count; Clear-MenuLines ($items.Count + 3); continue }
+    if ($key.Key -eq 'Enter') { $pick = $items[$sel].n }
+    switch -regex ($pick) {
       '1' { Start-Store }
       '2' { if (-not (Test-Healthy)) { Start-Store }; Watch-Logs }
       '3' { Show-Status }
       '4' { Stop-Store }
       '5' { Invoke-Setup $true }
       '[qQ]' { return }
+      default { Clear-MenuLines ($items.Count + 3) }
     }
   }
+}
+# Moves back over the menu so choosing with the arrows redraws it in place.
+function Clear-MenuLines([int]$n) {
+  try { $top = [Math]::Max(0, [Console]::CursorTop - $n); [Console]::SetCursorPosition(0, $top) } catch { }
 }
 
 switch ($Mode.ToLowerInvariant()) {
@@ -233,6 +388,17 @@ switch ($Mode.ToLowerInvariant()) {
   '--status' { Show-Status; exit 0 }
   '--stop' { Stop-Store; exit 0 }
   '--setup' { Invoke-Setup $true; exit 0 }
+  '--validate' {
+    # host.bat --validate NAME VALUE checks one setting the way setup does, without writing anything.
+    $map = Read-EnvFile
+    if ($args.Count -lt 2) { Fail 'Use --validate NAME VALUE, for example --validate REPOSITORY yourname/catalog.' }
+    $value = ''
+    if ($args.Count -gt 2) { $value = [string]$args[2] }
+    $map[[string]$args[1]] = $value
+    $e = Test-Setting ([string]$args[1]) $value $map
+    if ($e) { Say $e 'Yellow'; exit 1 }
+    Say 'ok' 'Green'; exit 0
+  }
   '' { if (-not $Interactive) { Start-Store; exit 0 }; Show-Menu; exit 0 }
-  default { Fail "Unknown option $Mode. Use --detached, --logs, --status, --stop or --setup." }
+  default { Fail "Unknown option $Mode. Use --detached, --logs, --status, --stop, --setup or --validate." }
 }

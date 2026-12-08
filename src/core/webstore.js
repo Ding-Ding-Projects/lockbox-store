@@ -153,11 +153,12 @@ On Windows, double-click \`host.bat\` and pick a mode with the keyboard, or run 
     host.bat --logs       start if needed, then watch live status and logs (F, R, S, Q)
     host.bat --status     show whether it is running and answering
     host.bat --stop       stop it (the container and cache are kept)
-    host.bat --setup      change the settings in .env
+    host.bat --setup      change the settings in .env (arrow-key form with live checks)
+    host.bat --validate NAME VALUE   check one setting without writing anything
 
 On Linux or macOS use \`./host.sh\` with the same options.
 
-${wroteSecrets ? 'The settings are already in `.env`.' : 'The first start asks for any missing settings (registry, repository, catalog password, passcode) and writes `.env` for you. Without a console it reads them from environment variables of the same names.'}
+${wroteSecrets ? 'The settings are already in `.env`.' : 'The first start asks for any missing settings (registry, repository, catalog password, passcode) in an arrow-key form that checks each value as you type, and writes `.env` for you. Set `LOCKBOX_PLAIN_SETUP=1` for plain line-by-line questions. Without a console it reads them from environment variables of the same names.'}
 
 Or by hand: \`docker compose up -d --build\`, then open \`http://<this computer's address>:${port}/\` from another device on the network.
 

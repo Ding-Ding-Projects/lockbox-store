@@ -60,7 +60,7 @@ Ticked items are implemented and verified as described beside them. Unticked ite
 
 - [x] `build.bat` and `build-installer.bat`; Squirrel.Windows installer built locally
 - [x] Release workflow on GitHub Actions publishing the installer: every push to main publishes a normal release with its own build tag (first one: v0.2.0-build.3)
-- [ ] Line counts and workflow timing in every release: the workflow runs the committed counter and timing scripts (unit tests); waiting to be seen on a published release, then the README figures and human time estimate are copied from it
+- [x] Line counts and workflow timing in every release, first seen on v0.2.43; the README Size section and human time estimate are copied from that release
 - [x] Installer handles its install, update and uninstall events: Start menu and desktop shortcuts, a `lockbox-store` command on PATH, no window during setup, and removal of both (verified on a fresh Windows 11 virtual machine: docs/evidence/installer-lifecycle-2026-12-07.json)
 - [x] Installer verified: the app launches after install on a fresh machine (docs/evidence/self-update-2026-12-07.json)
 - [x] Automatic updates built: Settings switch, Check now, Restart to update; each build gets its own version (0.2.<build>)
@@ -98,7 +98,7 @@ The full list, with the state of each item, is in [docs/FEATURE_INVENTORY.md](do
 - [x] Update web store keeps the folder's `.env`
 - [x] Docker controls: status, restart, stop, logs and remove container
 - [x] Your web stores: every generated store with its port, state and links; refused port clashes
-- [ ] Arrow-key menus and live validation in the store's setup
+- [x] Arrow-key menus and live validation in the store's setup (PowerShell form driven with real keys in a test; the shell form's keys not yet driven by a test)
 - [ ] Published container image from the release workflow
 - [ ] Host a store on another computer over SSH
 - [ ] Tailscale sign-in page beside the store

@@ -1,0 +1,77 @@
+<style>
+.term-board { position: absolute; inset: 0; padding: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-content: start; background: radial-gradient(1200px 600px at 20% 0%, color-mix(in oklab, var(--primary) 26%, transparent), transparent), var(--surface); }
+.term-board h2 { grid-column: 1 / -1; margin: 0 0 4px; font: 600 22px/1.3 var(--font); color: var(--on-surface); }
+.term-board h2 small { display: block; font: 400 13px/1.4 var(--font); color: var(--on-surface-variant); }
+.term-win { border-radius: 14px; overflow: hidden; background: #0c0c0c; box-shadow: 0 18px 50px rgb(0 0 0 / .45), 0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent); animation: term-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.term-win:nth-child(3) { animation-delay: .08s } .term-win:nth-child(4) { animation-delay: .16s } .term-win:nth-child(5) { animation-delay: .24s }
+.term-bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 70%, #111), #1b1b1b); color: #f2f2f2; font: 600 12px/1.2 var(--font); }
+.term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #ffffff40; }
+.term-bar span { margin-left: 6px; }
+.term-win pre { margin: 0; padding: 12px 14px 16px; font: 9.6px/1.45 Consolas, 'Cascadia Mono', monospace; white-space: pre; color: #cccccc; }
+.term-cursor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -2px; background: #f2f2f2; animation: term-blink 1.1s steps(1) infinite; }
+@keyframes term-blink { 50% { opacity: 0 } }
+@keyframes term-rise { from { opacity: 0; transform: translateY(14px) scale(.98) } }
+.term-win .c0 { color: #0c0c0c; }
+.term-win .c1 { color: #3b78ff; }
+.term-win .c2 { color: #16c60c; }
+.term-win .c3 { color: #3a96dd; }
+.term-win .c4 { color: #e74856; }
+.term-win .c5 { color: #b4009e; }
+.term-win .c6 { color: #c19c00; }
+.term-win .c7 { color: #cccccc; }
+.term-win .c8 { color: #767676; }
+.term-win .c9 { color: #3b78ff; }
+.term-win .c10 { color: #16c60c; }
+.term-win .c11 { color: #61d6d6; }
+.term-win .c12 { color: #e74856; }
+.term-win .c13 { color: #b4009e; }
+.term-win .c14 { color: #f9f1a5; }
+.term-win .c15 { color: #f2f2f2; }
+</style>
+<div class="term-board">
+<h2>Web store setup in the console <small>Captured from the real host.ps1 in a hidden console with demonstration values. Up and Down (or j and k, Tab) choose a row, Enter edits it, Esc quits without writing anything.</small></h2>
+<section class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>host.bat --setup · Every row is checked as the form opens</span></div><pre><span class="c11">Set up Team Apps</span>
+<span class="c8">Up and Down (or j and k, Tab) choose a row, Enter changes it, Esc quits without saving.</span>
+
+<span class="c15"> &gt; Registry                          registry-1.docker.io</span><span class="c10">   ok</span>
+<span class="c7">   Catalog repository                Team/Apps</span><span class="c14">   ! Use lowercase owner/name, for example yourname/catalog.</span>
+<span class="c7">   Registry user (empty if public)   (empty)</span><span class="c10">   ok</span>
+<span class="c7">   Catalog password                  not set</span><span class="c14">   ! Enter the catalog password.</span>
+<span class="c7">   Visitor passcode                  1234</span><span class="c14">   ! Use at least 8 characters, or choose Make a new passcode.</span>
+
+<span class="c7">   [Make a new passcode]</span>
+<span class="c7">   [Save]</span>
+<span class="c7">   [Quit without saving]</span></pre></section>
+<section class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>host.bat --setup · Editing a row: the check runs again on every key</span></div><pre><span class="c11">Set up Team Apps</span>
+<span class="c8">Up and Down (or j and k, Tab) choose a row, Enter changes it, Esc quits without saving.</span>
+
+<span class="c7">   Registry                          registry-1.docker.io</span><span class="c10">   ok</span>
+<span class="c15"> &gt; Catalog repository                Team/Apps</span><span class="c14">   ! Use lowercase owner/name, for example yourname/catalog.</span>
+<span class="c7">   Registry user (empty if public)   (empty)</span><span class="c10">   ok</span>
+<span class="c7">   Catalog password                  not set</span><span class="c14">   ! Enter the catalog password.</span>
+<span class="c7">   Visitor passcode                  1234</span><span class="c14">   ! Use at least 8 characters, or choose Make a new passcode.</span>
+
+<span class="c7">   [Make a new passcode]</span>
+<span class="c7">   [Save]</span>
+<span class="c7">   [Quit without saving]</span>
+
+<span class="c8">Change Catalog repository. Typing replaces it, Backspace edits it, Enter keeps it, Esc leaves the row as it was.</span>
+<span class="c6">  Catalog repository: team/ap</span><span class="term-cursor"></span>
+<span class="c10">  ok</span></pre></section>
+<section class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>host.bat --setup · Save waits until every check passes</span></div><pre><span class="c11">Set up Team Apps</span>
+<span class="c8">Up and Down (or j and k, Tab) choose a row, Enter changes it, Esc quits without saving.</span>
+
+<span class="c7">   Registry                          registry-1.docker.io</span><span class="c10">   ok</span>
+<span class="c7">   Catalog repository                team/apps</span><span class="c10">   ok</span>
+<span class="c7">   Registry user (empty if public)   (empty)</span><span class="c10">   ok</span>
+<span class="c7">   Catalog password                  saved</span><span class="c10">   ok</span>
+<span class="c7">   Visitor passcode                  1234</span><span class="c14">   ! Use at least 8 characters, or choose Make a new passcode.</span>
+
+<span class="c7">   [Make a new passcode]</span>
+<span class="c15"> &gt; [Save]</span>
+<span class="c7">   [Quit without saving]</span>
+
+<span class="c14">Fix the rows marked ! first: Visitor passcode.</span></pre></section>
+<section class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>host.bat --setup · Made a new passcode, then saved</span></div><pre><span class="c10">Saved .env.</span>
+<span class="c14">Visitor passcode: tide-amber-river-687  (write it down)</span></pre></section>
+</div>

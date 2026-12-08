@@ -60,25 +60,9 @@ The folder can be hosted without this app. On Windows double-click `host.bat` an
 | `--status` | Prints the container state and whether it answers, with the links. |
 | `--stop` | Stops the store and keeps its container and cache. |
 | `--setup` | Asks for every setting again. |
+| `--validate NAME VALUE` | Checks one setting the way setup does and prints what is wrong, without writing anything. Exits 0 when it is fine. |
 
-Setup asks only for what is missing, shows defaults in brackets, hides passwords and tokens while you type, makes a passcode and session secret when you leave them empty, and shows a review with Save, Back and Quit before it writes `.env` (UTF-8 without a byte order mark). Without a console it reads the same names from environment variables and stops with the names that are still missing. `host.sh` does the same on Linux and macOS.
-
-### What this hosted store still lacks
-
-| Duty | State |
-| --- | --- |
-| Generated folder with Dockerfile, `compose.yaml` and health check | Done |
-| `host.bat` with detached mode, live log view and keyboard menu | Done (checked by running it without a console; the live view has not been driven against a running Docker engine on this computer, because Docker Desktop was not running) |
-| Interactive setup instead of hand-editing `.env` | Done as line-by-line prompts with a review; arrow-key menus and live validation are not built |
-| Update in place, Docker controls, several stores on their own ports | Done |
-| A published container image built by the release workflow | Not started: the image is built locally from the folder |
-| Hosting on another computer over SSH | Not started |
-| Tailscale sign-in page beside the store | Not started |
-| Appliance OS image, VirtualBox, VMware, USB and Raspberry Pi targets | Not started |
-| AWS hosting behind a load balancer | Not started |
-| Portable setup wizard for the store | Not started |
-
-## Security
+Setup asks only for what is missing. In a console window it opens an arrow-key form: Up and Down (or j and k, Tab) choose a row, Enter edits it, Esc quits without writing anything. Every row shows its value and a live check: the registry must be a host name with an optional port, the repository lowercase owner/name, a private repository needs an access token, the catalog password must be set and the visitor passcode must be at least 8 characters. While a row is being edited the check runs again on every key, passwords and tokens show only stars, and Enter on an empty secret keeps the saved one. Make a new passcode fills in a word passcode; Save is refused, naming the rows to fix, until every check passes, and then writes `.env` (UTF-8 without a byte order mark) with a new session secret when there is none. When the console is too small, `TERM` is `dumb`, or `LOCKBOX_PLAIN_SETUP=1` is set, it asks line by line instead, with defaults in brackets, the same checks and a review with Save, Back and Quit. Without a console it reads the same names from environment variables, stops with the names that are still missing, and prints a warning for any value that fails a check. An existing `.env` whose values are complete keeps starting even if an older value (for example a short passcode) would fail a check now. `host.sh` does the same on Linux and macOS, and the main menu of both also follows the arrow keys.
 
 - The catalog password and registry token stay on the computer that runs the store. Visitors only ever see the passcode screen, the site and sanitized package details.
 - Downloads are decrypted and checked on the server before they are offered, and file paths are checked so nothing outside the package can be served.
