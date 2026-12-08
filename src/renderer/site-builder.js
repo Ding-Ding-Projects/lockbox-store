@@ -194,6 +194,8 @@
 
   function inspector() {
     const box = $('#wsb-inspector');
+    // A refresh can arrive (from a store list or a language change) before the saved design has loaded.
+    if (!S.design) { box.replaceChildren(el('p', { class: 'muted' }, 'Loading the web store design.')); return; }
     $$('#wsb-itabs [role="tab"]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.itab === S.itab)));
     if (S.itab === 'block') {
       const b = S.selected && findBlock(S.selected);

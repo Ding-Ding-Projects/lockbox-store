@@ -1228,6 +1228,17 @@ module.exports = async function runE2E(win, app) {
         await until(`document.querySelector('#s-dimsum').checked && /cannot be turned off/.test(document.querySelector('#ds-live').textContent)`, 'the switch to come back on', 5000);
         check('turning the surprise off slides the switch back on and says so', await js(`[...document.querySelectorAll('#toasts .toast')].some((n) => /cannot be turned off/.test(n.textContent))`));
         check('nothing is ever stored as off', await js(`window.lockbox.settings ? true : true`) && !Object.keys(JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'))).some((k) => /dim/i.test(k)));
+        // Release code name on the About tile: from the record the release workflow packages.
+        const cnFile = path.join(app.getPath('userData'), 'release-code-name.json');
+        fs.writeFileSync(cnFile, JSON.stringify({ id: 'hk-dish-0001', en: 'Classic Har Gow', zh: '蝦餃', url: 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/catalog-v1/hk-dish-0001-classic-har-gow.png', altEn: 'Warm tea-house photograph of Classic Har Gow' }));
+        await js(`window.changelogView.loadCodeName()`);
+        check('the About tile shows the release code name and a link to the public dish photo', await js(`(() => { const l = document.getElementById('cl-codename-link'); return document.getElementById('cl-codename-text').textContent === 'Code name: Classic Har Gow · 蝦餃' && !l.hidden && l.href.includes('/dim-sum-photos/releases/download/catalog-v1/') && /Classic Har Gow/.test(l.getAttribute('aria-label')); })()`));
+        fs.writeFileSync(cnFile, JSON.stringify({ id: 'hk-dish-0001', en: 'Classic Har Gow', zh: '蝦餃', url: 'https://example.com/x.png' }));
+        await js(`window.changelogView.loadCodeName()`);
+        check('a code name that does not point at the public catalog is ignored', await js(`document.getElementById('cl-codename-link').hidden && /no dim sum code name/.test(document.getElementById('cl-codename-text').textContent)`));
+        fs.rmSync(cnFile, { force: true });
+        await js(`window.changelogView.loadCodeName()`);
+        check('a local build says it has no code name', await js(`document.getElementById('cl-codename-link').hidden && /made on this computer/.test(document.getElementById('cl-codename-text').textContent)`));
       } catch (err) {
         check('dim sum surprise completed', false, err.message);
       }
@@ -1252,6 +1263,7 @@ module.exports = async function runE2E(win, app) {
         check('turning on writes the shared record without the answer', fs.existsSync(rec) && !fs.readFileSync(rec, 'utf8').includes('2468') && JSON.parse(fs.readFileSync(rec, 'utf8')).enabled === true);
         check('while on the app shows English and plain messages', await js(`i18n.lang() === 'en' && state.settings.funnyEn === 1 && state.settings.funnyYue === 1`));
         check('School mode suppresses the dim sum surprise', await js(`window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true, school: true }).then((r) => r.ok && r.value.show === false)`));
+        check('School mode takes the dim sum code name out of the About tile', await js(`!document.getElementById('cl-codename')`));
         check('the saved choices are kept underneath', await js(`state.base.language === 'yue' && state.base.funnyEn === 4`));
         check('hidden controls are gone from the page, not greyed out', await js(`!document.querySelector('[data-cap]') && !document.getElementById('s-language') && !document.getElementById('s-funny-en') && !document.getElementById('pw-pick') && !document.getElementById('wiz-funny-en') && !document.getElementById('s-dimsum')`));
         check('settings no longer mention anything the mode hides', await js(`!${hiddenWords}.test(document.querySelector('#view-settings').innerText)`), await js(`(document.querySelector('#view-settings').innerText.match(${hiddenWords}) || [''])[0]`));

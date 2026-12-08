@@ -4,3 +4,7 @@ dist/
 .agent/
 *.log
 /site/
+/src/release-code-name.json
+/latest-release.json
+/code-name.md
+/release-notes.md

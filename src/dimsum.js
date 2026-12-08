@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const core = require('./core/dimsum');
+const { fetchCatalog } = require('./dimsum-catalog');
 
 const WEEK = 7 * 24 * 3600 * 1000;
 const KEEP_PHOTOS = 8;
@@ -17,16 +18,6 @@ function createDimSum({ handle, dir, fetchImpl = globalThis.fetch, random = Math
 
   const readCache = () => { try { const c = JSON.parse(fs.readFileSync(catalogPath, 'utf8')); return core.validCache(c) ? c : null; } catch { return null; } };
 
-  async function getJson(url, max) {
-    const r = await fetchImpl(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'lockbox-store' }, signal: AbortSignal.timeout(60000), redirect: 'follow' });
-    if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
-    const len = Number(r.headers.get('content-length') || 0);
-    if (len > max) throw new Error('response too large');
-    const text = await r.text();
-    if (text.length > max) throw new Error('response too large');
-    return JSON.parse(text);
-  }
-
   // Refreshes the cached catalog at most once a week: the index at its newest commit, and the
   // asset lists of every catalog-v1* release so only published photos are ever picked.
   async function refresh(force = false) {
@@ -34,25 +25,7 @@ function createDimSum({ handle, dir, fetchImpl = globalThis.fetch, random = Math
     if (!force && c && now() - (c.fetchedAt || 0) < WEEK) return c;
     if (refreshing) return refreshing;
     refreshing = (async () => {
-      const api = `https://api.github.com/repos/${core.REPO}`;
-      const commits = await getJson(`${api}/commits?path=${core.INDEX_PATH}&per_page=1`, 1024 * 1024);
-      const sha = commits && commits[0] && /^[0-9a-f]{40}$/.test(commits[0].sha) ? commits[0].sha : null;
-      if (!sha) throw new Error('no catalog revision');
-      const index = await getJson(`https://raw.githubusercontent.com/${core.REPO}/${sha}/${core.INDEX_PATH}`, core.MAX_INDEX_BYTES);
-      const releases = [];
-      for (let page = 1; page <= 10; page++) {
-        const list = await getJson(`${api}/releases?per_page=100&page=${page}`, 8 * 1024 * 1024);
-        if (!Array.isArray(list) || !list.length) break;
-        releases.push(...list);
-        if (list.length < 100) break;
-      }
-      const assets = new Map();
-      for (const rel of releases) if (typeof rel.tag_name === 'string' && rel.tag_name.startsWith(core.RELEASE_PREFIX)) {
-        for (const a of rel.assets || []) if (typeof a.name === 'string' && typeof a.browser_download_url === 'string') assets.set(a.name, a.browser_download_url);
-      }
-      const dishes = core.slim(index, assets);
-      if (!dishes.length) throw new Error('no published photos');
-      const next = { source: `https://github.com/${core.REPO}`, index: `https://raw.githubusercontent.com/${core.REPO}/${sha}/${core.INDEX_PATH}`, revision: sha, fetchedAt: now(), dishes };
+      const next = { ...(await fetchCatalog(fetchImpl)), fetchedAt: now() };
       await fsp.mkdir(dir, { recursive: true });
       await fsp.writeFile(catalogPath + '.tmp', JSON.stringify(next));
       await fsp.rename(catalogPath + '.tmp', catalogPath);

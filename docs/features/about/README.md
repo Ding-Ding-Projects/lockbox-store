@@ -4,3 +4,4 @@
 
 - [The changelog viewer](changelog.md)
 - [Rename the app](app-name.md)
+- [Dim sum release code names](code-names.md)

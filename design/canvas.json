@@ -793,6 +793,22 @@
       "w": 390,
       "x": 17980,
       "y": 0
+    },
+    "VividPhoneCodeName.dc.html": {
+      "h": 844,
+      "page": "phone",
+      "title": "Release code name on a narrow phone window",
+      "w": 390,
+      "x": 18970,
+      "y": 0
+    },
+    "VividCodeName.dc.html": {
+      "h": 880,
+      "page": "about",
+      "title": "Release code name: the next unused dish, beside the version",
+      "w": 1360,
+      "x": 6480,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -910,7 +926,9 @@
     "sticky-vividphoneschool",
     "sticky-vividdimsum",
     "sticky-vividdimsumnophoto",
-    "sticky-vividphonedimsum"
+    "sticky-vividphonedimsum",
+    "sticky-vividphonecodename",
+    "sticky-vividcodename"
   ],
   "notes": {
     "note-1rrg6c": {
@@ -1764,6 +1782,22 @@
       "w": 320,
       "x": 18410,
       "y": 0
+    },
+    "sticky-vividphonecodename": {
+      "fill": "yellow",
+      "page": "phone",
+      "text": "At 390 px the code name and its link wrap inside the About tile; nothing is cut.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 19400,
+      "y": 0
+    },
+    "sticky-vividcodename": {
+      "fill": "yellow",
+      "page": "about",
+      "text": "Each released build takes the next unused dish with a published photo from the public dim sum catalog. The About tile shows it with a See the dish link to the public photo; the changelog shows each version code name; the release notes record it with a hidden marker so no dish is ever reused. A build made on this computer says it has none.\nTry: accent, dark and motion Tweaks.",
+      "w": 320,
+      "x": 7880,
+      "y": 0
     }
   },
   "order": [
@@ -1865,7 +1899,9 @@
     "VividPhoneSchool.dc.html",
     "VividDimSum.dc.html",
     "VividDimSumNoPhoto.dc.html",
-    "VividPhoneDimSum.dc.html"
+    "VividPhoneDimSum.dc.html",
+    "VividPhoneCodeName.dc.html",
+    "VividCodeName.dc.html"
   ],
   "pages": [
     {

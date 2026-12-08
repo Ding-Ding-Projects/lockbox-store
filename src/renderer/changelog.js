@@ -6,7 +6,8 @@
 (() => {
   const C = window.Changelog;
   const DATA = window.CHANGELOG_DATA || { versions: [], repository: '' };
-  const $ = (s, r = document) => r.querySelector(s);
+  // School mode parks some nodes outside the page; they are still found there.
+  const $ = (s, r = document) => r.querySelector(s) || (r === document && window.__hiddenStore ? window.__hiddenStore.querySelector(s) : null);
   const t = (k) => i18n.t(k);
   const tf = (k, v) => i18n.tf(k, v);
   const LOCALE = navigator.language || 'en-CA';
@@ -45,7 +46,20 @@
     if (v.version === 'next') return node('div', { class: 'cl-ver-head' }, node('h3', {}, t('clNext')));
     const when = C.formatDay(C.dayOf(v.released), LOCALE);
     return node('div', { class: 'cl-ver-head' }, node('h3', {}, v.version),
-      node('p', { class: 'cl-when' }, tf('clReleased', { d: when }), v.dateSource === 'commit' ? ` (${t('clCommitDate')})` : ''));
+      node('p', { class: 'cl-when' }, tf('clReleased', { d: when }), v.dateSource === 'commit' ? ` (${t('clCommitDate')})` : ''),
+      v.codeName ? codeNameLine(v.codeName, 'cl-code') : '');
+  }
+
+  // A release's dim sum code name: the exact catalog names (never styled by the funny level), in the
+  // order the language mode reads first, with a link to the dish's public photo.
+  function dishName(c) { return lang() === 'yue' ? `${c.zh} · ${c.en}` : `${c.en} · ${c.zh}`; }
+  function dishLink(c) {
+    const a = node('a', { href: c.url, class: 'cl-dish', 'aria-label': tf('cnSeeAria', { name: dishName(c) }) }, t('cnSee'));
+    a.addEventListener('click', (e) => { e.preventDefault(); api.openExternal(c.url).catch((err) => toast(err.message, 'error')); });
+    return a;
+  }
+  function codeNameLine(c, cls) {
+    return node('p', { class: cls }, tf('cnLabel', { name: dishName(c) }), ' ', dishLink(c));
   }
 
   function countText(n, v) {
@@ -53,9 +67,9 @@
   }
 
   function render() {
-    // While School mode is on, changes that talk about what it hides are left out of the list.
+    // While School mode is on, changes that talk about what it hides, and dim sum code names, are left out of the list.
     const school = window.lockboxSchool;
-    const data = school?.on() ? { ...DATA, versions: DATA.versions.map((v) => ({ ...v, entries: v.entries.filter((e) => !school.mentionsHidden(`${e.en} ${e.yue || ''}`)) })) } : DATA;
+    const data = school?.on() ? { ...DATA, versions: DATA.versions.map((v) => ({ ...v, codeName: null, entries: v.entries.filter((e) => !school.mentionsHidden(`${e.en} ${e.yue || ''}`)) })) } : DATA;
     state.view = C.filter(data, { from: state.from, to: state.to, match: matcher() });
     const { versions, count } = state.view;
     const sections = versions.map((v) => {
@@ -235,7 +249,17 @@
 
   // ---------- open, language ----------
   let version = '';
+  let codeName = null;
+  function syncCodeName() {
+    const link = $('#cl-codename-link');
+    if (!codeName) { $('#cl-codename-text').textContent = t('cnNone'); link.hidden = true; return; }
+    $('#cl-codename-text').textContent = tf('cnLabel', { name: dishName(codeName) });
+    link.hidden = false; link.href = codeName.url; link.textContent = t('cnSee');
+    link.setAttribute('aria-label', tf('cnSeeAria', { name: dishName(codeName) }));
+  }
+  $('#cl-codename-link').addEventListener('click', (e) => { e.preventDefault(); if (codeName) api.openExternal(codeName.url).catch((err) => toast(err.message, 'error')); });
   function sync() {
+    syncCodeName();
     $('#cl-tile-help').textContent = tf('clSettingHelp', { v: version || '' });
     $('#cl-copy').title = t('clCopyHelp');
     const ex = C.formatDay('2026-12-07', LOCALE);
@@ -250,7 +274,12 @@
   }
   $('#cl-open').addEventListener('click', open);
   $('#cl-close').addEventListener('click', () => dlg.close());
+  function loadCodeName() {
+    if (!api.appCodeName) return Promise.resolve(null);
+    return api.appCodeName().then((r) => { const v = r && typeof r === 'object' && 'value' in r ? r.value : r; codeName = v && v.en ? v : null; sync(); return codeName; }).catch(() => null);
+  }
+  loadCodeName();
   api.appVersion().then((r) => { version = r && typeof r === 'object' ? String(r.value || '') : String(r || ''); sync(); }).catch(() => sync());
   sync();
-  window.changelogView = { open, sync, setRange, render, state };
+  window.changelogView = { open, sync, setRange, render, state, loadCodeName };
 })();

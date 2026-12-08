@@ -362,6 +362,8 @@ function registerIpc() {
     dir: path.join(app.getPath('userData'), 'dimsum'),
     fetchImpl: process.env.LOCKBOX_E2E ? () => Promise.reject(new Error('offline in test runs')) : globalThis.fetch,
     updating: process.argv.some((a) => /^--squirrel-/.test(a)),
+    // Test and capture runs never draw by chance at start; they show the card only on request.
+    forced: isolated ? { draw: false } : null,
     image: (file) => { const img = nativeImage.createFromPath(file); return img.isEmpty() ? null : img.resize({ width: 320 }).toDataURL(); },
   });
   dimsum.register({ testing: Boolean(isolated) });
@@ -528,6 +530,11 @@ function registerIpc() {
     return { cancelled: false, count: Number(count) || 0, path: r.filePath };
   });
   handle('app:version', async () => app.getVersion());
+  // The dim sum code name of this build: written into the package by the release workflow, absent
+  // from local builds (test and capture runs read a stand-in from their throwaway profile). Only a well-formed record pointing at the public photo catalog is used.
+  handle('app:code-name', async () => {
+    try { const c = JSON.parse(fs.readFileSync(isolated ? path.join(app.getPath('userData'), 'release-code-name.json') : path.join(__dirname, 'release-code-name.json'), 'utf8')); return require('./core/codename').valid(c) ? { id: c.id, en: c.en, zh: c.zh, url: c.url, altEn: c.altEn || '', altYue: c.altYue || '' } : null; } catch { return null; }
+  });
   handle('catalog:export', async ({ catalog, format }) => {
     const ext = format === 'json' ? 'json' : 'csv';
     const r = await dialog.showSaveDialog(win, { title: 'Export the package list', defaultPath: `lockbox-catalog.${ext}`, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
@@ -1097,6 +1104,8 @@ async function captureAll(dir) {
     ['dimsum', `window.__capture('settings'); setTimeout(async () => { document.querySelector('#ds-tile').scrollIntoView({ block: 'center' }); const r = await window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true }); if (r.ok) window.dimSum.show(r.value, { stay: true }); }, 600)`, null, 45000],
     ['dimsum-phone', `window.__capture('settings'); setTimeout(async () => { document.querySelector('#ds-tile').scrollIntoView({ block: 'center' }); const r = await window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true }); if (r.ok) window.dimSum.show(r.value, { stay: true }); }, 600)`, [390, 844], 20000],
     ['dimsum-nophoto', `window.__capture('settings'); setTimeout(async () => { document.querySelector('#ds-tile').scrollIntoView({ block: 'center' }); const r = await window.lockbox.dimsum.testLaunch({ draw: true, onboarded: true }); if (r.ok) window.dimSum.show({ ...r.value, image: null }, { stay: true }); }, 600)`, null, 45000],
+    ['codename', `window.__capture('settings'); setTimeout(async () => { await window.changelogView.loadCodeName(); document.querySelector('#cl-tile').scrollIntoView({ block: 'center' }); }, 600)`, null, 2500],
+    ['codename-phone', `window.__capture('settings'); setTimeout(async () => { await window.changelogView.loadCodeName(); document.querySelector('#cl-tile').scrollIntoView({ block: 'center' }); }, 600)`, [390, 844], 2500],
     ['school-off', `window.__capture('settings'); setTimeout(() => { document.querySelector('#school-tile').scrollIntoView({ block: 'start' }); }, 600)`, null, 2500],
     ['school-dialog', `window.__capture('settings'); setTimeout(() => { document.querySelector('#school-tile').scrollIntoView({ block: 'start' }); window.lockboxSchoolOpen('setup'); }, 600)`, null, 2500],
     ['school-on', `window.__capture('settings'); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); setTimeout(async () => { const S = window.lockbox.school; const u = (r) => r.value || r; let v = u(await S.get()); if (!v.credential.configured) v = u(await S.setAnswer({ kind: 'pin', answer: '2468' })); if (!v.on) v = u(await S.enable()); if (v.name !== 'Class time') await S.rename('Class time', '2468'); setTimeout(() => document.querySelector('#school-tile').scrollIntoView({ block: 'start' }), 400); }, 600)`, null, 4000],
@@ -1127,6 +1136,10 @@ async function captureAll(dir) {
   const only = (process.env.LOCKBOX_CAPTURE_ONLY || '').split(',').filter(Boolean);
   for (const [name, js, size, wait] of shots.filter(([n]) => !only.length || only.includes(n))) {
     win.setContentSize(...(size || [1360, 880]));
+    // The code name scenes show a released build's About tile with a sample record from the public catalog.
+    const cnFile = path.join(app.getPath('userData'), 'release-code-name.json');
+    if (name.startsWith('codename')) fs.writeFileSync(cnFile, JSON.stringify({ id: 'hk-dish-0001', en: 'Classic Har Gow', zh: '蝦餃', url: 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/catalog-v1/hk-dish-0001-classic-har-gow.png', altEn: 'Warm tea-house photograph of Classic Har Gow' }));
+    else fs.rmSync(cnFile, { force: true });
     await win.webContents.executeJavaScript(`window.__captureTheme(${JSON.stringify(theme)}); ${js}`);
     await new Promise((r) => setTimeout(r, wait || 1200));
     // Captures are published, so this computer's own folder names are replaced with neutral ones in
@@ -1189,7 +1202,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
-  if (capture) win.webContents.on('console-message', (e) => console.log(`[renderer] ${e.message || e}`));
+  if (capture) win.webContents.on('console-message', (e) => console.log(`[renderer] ${e.message || e}${e.sourceId ? ` (${path.basename(e.sourceId)}:${e.lineNumber})` : ''}`));
   if (process.env.LOCKBOX_E2E) win.webContents.once('did-finish-load', () => setTimeout(() => require('../test/e2e')(win, app).catch((e) => { console.error(e); app.exit(1); }), 800));
   if (process.env.LOCKBOX_CAPTURE) win.webContents.once('did-finish-load', () => setTimeout(() => captureAll(process.env.LOCKBOX_CAPTURE).catch((e) => { console.error(e); app.exit(1); }), 800));
 }
@@ -1259,6 +1272,24 @@ if (squirrelEvent && squirrelEvent !== 'firstrun') {
   // The profile folder: the default data folder, or the one chosen in Settings. A move chosen
   // before the last restart runs here, before Chromium opens any file in either folder.
   const home = isolated ? (process.env.LOCKBOX_PROFILE_HOME || path.join(os.tmpdir(), `lockbox-capture-${process.pid}`)) : app.getPath('userData');
+  // A throwaway profile is named after the process id, and Windows reuses process ids, so a run
+  // could otherwise inherit an earlier run's settings and history. Start it empty and remove it
+  // when the run ends. A profile home given by the end-to-end test is left to the test.
+  if (isolated && !process.env.LOCKBOX_PROFILE_HOME) {
+    fs.rmSync(home, { recursive: true, force: true });
+    // Earlier runs' throwaway profiles that could not be removed at exit (files still held) are
+    // cleared here once they are a day old. Only folders this app names lockbox-capture-<pid>.
+    try {
+      for (const n of fs.readdirSync(os.tmpdir())) {
+        if (!/^lockbox-capture-\d+$/.test(n)) continue;
+        const p = path.join(os.tmpdir(), n);
+        if (Date.now() - fs.statSync(p).mtimeMs > 24 * 3600 * 1000) fs.rmSync(p, { recursive: true, force: true });
+      }
+    } catch { /* best effort */ }
+    const drop = () => { try { fs.rmSync(home, { recursive: true, force: true }); } catch { /* best effort: files still held are cleared at the next start */ } };
+    app.on('quit', drop);
+    process.on('exit', drop); // app.exit() skips the quit event
+  }
   if (isolated) app.setPath('userData', home);
   profileBoot = { home, ...dataFolders.applyPending(home) };
   if (path.resolve(profileBoot.folder).toLowerCase() !== path.resolve(home).toLowerCase()) app.setPath('userData', profileBoot.folder);

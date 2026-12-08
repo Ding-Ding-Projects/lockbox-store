@@ -8,6 +8,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { categorize } = require('../src/core/changelog');
+const { fromNotes } = require('../src/core/codename');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'src', 'changelog-data.js');
@@ -23,6 +24,17 @@ function releaseDates() {
     const list = JSON.parse(execFileSync('gh', ['release', 'list', '-L', '500', '--json', 'tagName,publishedAt,isDraft'], { cwd: ROOT, encoding: 'utf8' }));
     return Object.fromEntries(list.filter((r) => !r.isDraft).map((r) => [r.tagName, r.publishedAt]));
   } catch { return null; }
+}
+
+// Each release's dim sum code name, read back from the marker line in its notes (null when the
+// release list cannot be read; releases from before code names simply have none).
+function releaseCodeNames() {
+  try {
+    const out = execFileSync('gh', ['api', '--paginate', 'repos/Ding-Ding-Projects/lockbox-store/releases?per_page=100', '--jq', '.[] | {tag: .tag_name, body: (.body // "")} | @json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const map = {};
+    for (const line of out.split(String.fromCharCode(10)).map((l) => l.trim()).filter(Boolean)) { const r = JSON.parse(JSON.parse(line)); const c = fromNotes(r.body); if (c) map[r.tag] = c; }
+    return map;
+  } catch { return {}; }
 }
 
 function commits(range) {
@@ -42,12 +54,13 @@ function build() {
     .map((t) => ({ ...t, order: Number(git('rev-list', '--count', t.sha).trim()) }))
     .sort((a, b) => a.order - b.order);
   const dates = releaseDates();
+  const names = releaseCodeNames();
   const versions = [];
   let prev = null;
   for (const t of tags) {
     const entries = commits(prev ? [`${prev}..${t.sha}`] : [t.sha]);
     const released = dates?.[t.tag] || git('log', '-1', '--format=%aI', t.sha).trim();
-    versions.push({ version: t.tag.replace(/^v/, ''), tag: t.tag, released, dateSource: dates?.[t.tag] ? 'release' : 'commit', entries });
+    versions.push({ version: t.tag.replace(/^v/, ''), tag: t.tag, released, dateSource: dates?.[t.tag] ? 'release' : 'commit', ...(names[t.tag] ? { codeName: names[t.tag] } : {}), entries });
     prev = t.sha;
   }
   const pending = commits(prev ? [`${prev}..${head}`] : [head]);

@@ -5,8 +5,23 @@
   else window.CHANGELOG_DATA = data;
 })({
   "repository": "Ding-Ding-Projects/lockbox-store",
-  "generatedFrom": "e19e9a51d66d9b341037186e61147263544c6f23",
+  "generatedFrom": "7035ba6a7bdf048dafdbd5b444ec612eeef5800a",
   "versions": [
+    {
+      "version": "0.2.41",
+      "tag": "v0.2.41",
+      "released": "2026-12-08T00:28:03Z",
+      "dateSource": "release",
+      "entries": [
+        {
+          "sha": "7035ba6a7bdf048dafdbd5b444ec612eeef5800a",
+          "date": "2026-12-07T19:25:49-05:00",
+          "category": "added",
+          "en": "Add the dim sum surprise and its switch that refuses to turn off",
+          "yue": "點心驚喜正式開餐：大約每十次開機有一次，一籠點心會喺左下角同你打招呼， 有相、有中英文名，唔搶焦點，自己會走。相片同名全部嚟自公開點心相簿， 唔會偷偷收埋一份喺度。設定入面個掣想熄？佢會自己彈返上嚟，仲會好有禮貌 咁同你講「熄唔到㗎」。上學模式就乖乖收埋。"
+        }
+      ]
+    },
     {
       "version": "0.2.40",
       "tag": "v0.2.40",

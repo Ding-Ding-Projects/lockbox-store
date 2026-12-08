@@ -58,3 +58,9 @@ table { border-collapse: collapse; width: 100%; } th, td { text-align: left; pad
 .shots .phone img { max-width: 220px; }
 footer { text-align: center; padding: 30px; color: var(--m); }
 @media (max-width: 820px) { .hero, .flow, .docs-layout { grid-template-columns: 1fr; } .docs-layout aside { position: static; } .top { position: static; } }
+/* Latest release with its dim sum code name; the photo is the public catalog's own */
+.release { padding-top: 0; }
+.release-dish { display: flex; gap: 20px; align-items: center; margin: 0; padding: 16px; background: var(--s1); border-radius: 16px; }
+.release-dish img { width: 160px; height: 160px; object-fit: cover; border-radius: 12px; flex: none; }
+.release-dish p { margin: 0 0 6px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .release-dish { flex-direction: column; align-items: flex-start; } }

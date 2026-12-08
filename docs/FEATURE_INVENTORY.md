@@ -2,7 +2,7 @@
 
 This project owes the maintainer's full list of required product features. This file tracks every one of them, by identifier, with its real state. Nothing here is marked finished unless it is.
 
-Summary: 134 features. Finished: 18. Partial: 35. Not applicable: 11. Not started: 70.
+Summary: 134 features. Finished: 20. Partial: 35. Not applicable: 11. Not started: 68.
 
 | Feature | State | Notes |
 | --- | --- | --- |
@@ -116,8 +116,8 @@ Summary: 134 features. Finished: 18. Partial: 35. Not applicable: 11. Not starte
 | `release-workflow` | Partial | Every push to main builds the installer and publishes a normal release with its own tag |
 | `release-timing` | Not started | |
 | `release-line-counts` | Not started | |
-| `release-dim-sum-photo` | Not started | |
-| `dim-sum-code-names` | Not started | |
+| `release-dim-sum-photo` | Finished | Each release's notes link the dish's original photo in the public dim sum photo catalog (published `catalog-v1` assets only), with its exact English and Chinese names and alt text naming the dish, and record the dish id in a hidden marker so no code name is reused. No photo is attached to a release, tracked here, or kept as a second catalog. When no unused dish can be resolved (catalog unreadable or used up) the release is published on time with its version alone and its notes say why. Unit tests cover published-only choice, never-reuse (watched failing), read-back and the unavailable path ([docs](features/about/code-names.md)). |
+| `dim-sum-code-names` | Finished | The release workflow picks the next unused dish in catalog order from the public catalog's published photos, using `name.en` and `name.zhHant` exactly, and packages it into the build; the release notes record it. Shown in the release notes, the About tile (code name and See the dish link to the public photo; local builds say they have none), the changelog viewer (each version with a code name) and the website's latest release section (photo from the public catalog with alt text), which is rebuilt after each release. Names are never styled by the funny level; Cantonese mode reads the Chinese name first. Releases before this change have none and are left as they are. Unit and e2e tests; captured ([docs](features/about/code-names.md)). The first release that carries one will be the next build. |
 | `ci-bootstrap` | Not started | |
 | `runner-selection` | Not started | |
 | `encrypted-public-builder` | Not applicable | Applies to private repositories only. This repository is public and builds on its own public workflow. |

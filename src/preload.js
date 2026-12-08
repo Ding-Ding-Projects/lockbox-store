@@ -146,6 +146,7 @@ contextBridge.exposeInMainWorld('lockbox', {
   vocabularyClear: () => invoke('vocabulary:clear'),
   systemSound: (name) => invoke('sound:system', { name }),
   appVersion: () => invoke('app:version'),
+  appCodeName: () => invoke('app:code-name'),
   editCommand: (cmd) => invoke('edit:command', { cmd }),
   copyText: (text) => invoke('clipboard:write', { text }),
   lfsStatus: () => invoke('lfs:status'),

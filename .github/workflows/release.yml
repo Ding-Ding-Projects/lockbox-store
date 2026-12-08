@@ -30,6 +30,13 @@ jobs:
         run: |
           $base = (Get-Content package.json | ConvertFrom-Json).version -replace '\.\d+$', ''
           npm version "$base.$env:GITHUB_RUN_NUMBER" --no-git-tag-version --allow-same-version
+      # The next unused dish from the public dim sum photo catalog becomes this build's code name.
+      # The file is packaged so the About tile can show it; the catalog being unreachable never
+      # stops the release, which then carries its version alone and says so.
+      - name: Pick the dim sum code name
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-code-name.js --repo "${{ github.repository }}" --json src/release-code-name.json --notes code-name.md
       - run: npx electron-forge make --platform=win32 --arch=x64
       - name: Publish release
         shell: pwsh
@@ -40,6 +47,8 @@ jobs:
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
           $dir = 'out/make/squirrel.windows/x64'
           $files = Get-ChildItem $dir -File | ForEach-Object { $_.FullName }
+          $notes = "Windows installer built from $env:GITHUB_SHA. Run LockboxStoreSetup.exe. The installer is not signed, so Windows shows an unknown publisher warning.`n`n" + (Get-Content code-name.md -Raw)
+          Set-Content release-notes.md $notes -Encoding utf8
           $exists = gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
-          else { gh release create $tag @files --title "Lockbox Store $tag" --notes "Windows installer built from $env:GITHUB_SHA. Run LockboxStoreSetup.exe. The installer is not signed, so Windows shows an unknown publisher warning." --target $env:GITHUB_SHA }
+          else { gh release create $tag @files --title "Lockbox Store $tag" --notes-file release-notes.md --target $env:GITHUB_SHA }

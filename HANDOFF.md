@@ -89,6 +89,14 @@ Version 0.2.0. Store, Builder (publish, catalog management, web store builder), 
 - The Host tab refreshes the stores list in the background after an action; a blocking refresh kept Generate disabled for many seconds when Docker was not running.
 - Canvas boards are built from `design/system/screens/*.dom.html`: copy fresh `*.dom.html` captures there before `node scripts/build-vivid-boards.js`.
 
+## Dim sum release code names
+
+- Rules in `src/core/codename.js`; the catalog read is shared with the surprise in `src/dimsum-catalog.js`; `scripts/release-code-name.js` runs in `.github/workflows/release.yml` and writes `src/release-code-name.json` (packaged, ignored by Git) and `code-name.md` for the notes.
+- The record of used dishes is the hidden `<!-- dim-sum-code-name: id -->` line in each release's notes. Do not edit or remove it from published releases.
+- `scripts/build-changelog.js` reads code names back from release notes; `scripts/build-site.js` reads `latest-release.json`, which the website workflow saves. The website also rebuilds when the Release workflow completes.
+- Test and capture runs read a stand-in `release-code-name.json` from their throwaway profile; scenes `codename` and `codename-phone` write one.
+- Test and capture runs start from an empty throwaway profile (`%TEMP%\lockbox-capture-<pid>`): Windows reuses process ids, and an inherited profile made the end-to-end run fail now and then. Profiles left behind are removed by a later run once they are a day old.
+
 ## Dim sum surprise
 
 - Pure rules in `src/core/dimsum.js` (draw, published-only filter, skip rules, names); the main-process side is `src/dimsum.js` (weekly catalog refresh at an exact commit, photo cache in `userData/dimsum`, one decision per launch); the window side is `src/renderer/dimsum.js`, guide in `src/renderer/guides-dimsum.js`.

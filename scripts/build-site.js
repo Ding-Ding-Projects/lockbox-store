@@ -3,6 +3,7 @@
 // No dependencies: a small Markdown converter covers what the articles use.
 const fs = require('node:fs');
 const path = require('node:path');
+const { fromNotes } = require('../src/core/codename');
 
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'site');
@@ -89,9 +90,23 @@ const template = fs.readFileSync(path.join(root, 'docs/site/template.html'), 'ut
 const nav = articles.map((a) => `<li><a href="#${a.id}"><span class="kicker">${a.kicker}</span> ${esc(a.title)}</a></li>`).join('');
 const body = articles.map((a) => `<article id="${a.id}" class="article" data-search="${esc(a.title.toLowerCase())}"><p class="kicker">${a.kicker}</p><h2>${esc(a.title)}</h2>${a.html}<p class="src"><a href="https://github.com/Ding-Ding-Projects/lockbox-store/blob/main/${a.src}" rel="noopener">Source on GitHub</a></p></article>`).join('\n');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+// The newest release and its dim sum code name, from latest-release.json when the website workflow
+// saved it (gh api .../releases/latest). The photo is shown from the public catalog, never copied.
+function releaseSection() {
+  let rel = null;
+  try { rel = JSON.parse(fs.readFileSync(path.join(root, 'latest-release.json'), 'utf8')); } catch { return ''; }
+  if (!rel || typeof rel.tag_name !== 'string' || !/^v[\d.]+$/.test(rel.tag_name)) return '';
+  const tag = esc(rel.tag_name);
+  const link = `https://github.com/Ding-Ding-Projects/lockbox-store/releases/tag/${tag}`;
+  const c = fromNotes(rel.body || '');
+  if (!c) return `<section class="release" aria-labelledby="release-h"><h2 id="release-h">Latest release</h2><p><a href="${link}">${tag}</a>. This release has no dim sum code name.</p></section>`;
+  const name = `${esc(c.en)} · ${esc(c.zh)}`;
+  return `<section class="release" aria-labelledby="release-h"><h2 id="release-h">Latest release</h2><figure class="release-dish"><a href="${esc(c.url)}"><img src="${esc(c.url)}" alt="${esc(c.altEn)}" width="160" height="160" loading="lazy"></a><figcaption><p><a href="${link}">${tag}</a>, code name <strong lang="en">${esc(c.en)}</strong> · <strong lang="zh-Hant-HK">${esc(c.zh)}</strong>.</p><p>Each release takes the next unused dish from the public <a href="https://github.com/Ding-Ding-Projects/dim-sum-photos">dim sum photo catalog</a>; the photo is the catalog's own.</p></figcaption></figure></section>`;
+}
 const html = template
   .replace('{{NAV}}', nav)
   .replace('{{ARTICLES}}', body)
+  .replace('{{RELEASE}}', releaseSection())
   .replace(/\{\{VERSION\}\}/g, pkg.version)
   .replace('{{UPDATED}}', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
 
