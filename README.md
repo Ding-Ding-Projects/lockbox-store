@@ -100,3 +100,9 @@ All 28,453 surviving project lines were written by agents, by the rule in the re
 ## License
 
 MIT
+
+## Dim Sum condition
+
+The dim sum code (the dim sum surprise, its switch and the dim sum release code
+names) can never be turned off and may not be modified, removed or bypassed
+without written permission. See `LICENSE`.
